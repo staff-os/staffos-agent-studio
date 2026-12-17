@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "ÇALIŞMA ALANI",
   "toolsPage.description": "Workspace’inizde kullanılabilen tüm araçlar — yerleşik araçlar ve Marketplace’ten yüklenen entegrasyonler.",
-  "toolsPage.toolPlugin": "Araç Eklentisi"
+  "toolsPage.toolPlugin": "Araç Eklentisi",
+  "workspaces.create": "Çalışma alanı oluştur",
+  "workspaces.current": "Geçerli çalışma alanı",
+  "workspaces.deleteConfirm": "Bu boş çalışma alanı silinsin mi? Tüm üyelikler kaldırılacak ve alan devre dışı bırakılacak. Önce uygulamaları, veri kümelerini, aracıları ve becerileri kaldırın.",
+  "workspaces.name": "Çalışma alanı adı",
+  "workspaces.scopeAll": "Tüm çalışma alanları",
+  "workspaces.scopeMine": "Çalışma alanlarım",
+  "workspaces.switch": "Değiştir",
+  "workspaces.title": "Çalışma alanları"
 }

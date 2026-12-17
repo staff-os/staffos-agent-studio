@@ -1,6 +1,9 @@
 'use client'
 
 import type { SkillResponse } from '@dify/contracts/api/console/workspaces/types.gen'
+import { useQueryClient } from '@tanstack/react-query'
+import { usePortalAccessSkillAccessEntry } from '@/staffos/portal-access/skill-access'
+import { SkillMarketCardBadge } from '@/staffos/skill-market/card-badge'
 import {
   AlertDialog,
   AlertDialogBody,
@@ -211,6 +214,9 @@ export function SkillCard({
   const descriptionId = useId()
   const draftStatusId = useId()
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const invalidateList = () => queryClient.invalidateQueries({ queryKey: consoleQuery.workspaces.current.skills.get.key() })
+  const portalAccess = usePortalAccessSkillAccessEntry(skill.id, skill.display_name)
   const duplicateMutation = useMutation(
     consoleQuery.workspaces.current.skills.bySkillId.duplicate.post.mutationOptions({
       meta: { errorToast: false },
@@ -349,6 +355,7 @@ export function SkillCard({
                 />
                 <span>{tCommon(($) => $['operation.export'])}</span>
               </MenuItem>
+              {portalAccess.menuItem}
               {canDelete && (
                 <>
                   <MenuSeparator />
@@ -376,6 +383,8 @@ export function SkillCard({
         </div>
       </div>
       <DeleteSkillDialog skill={skill} open={isDeleteOpen} onOpenChange={setIsDeleteOpen} />
+      {portalAccess.dialog}
+      <SkillMarketCardBadge skillId={skill.id} displayName={skill.display_name} onUpdated={invalidateList} />
     </li>
   )
 }

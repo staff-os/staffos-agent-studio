@@ -5,6 +5,7 @@ import { PopoverClose } from '@langgenius/dify-ui/popover'
 import { StatusDot } from '@langgenius/dify-ui/status-dot'
 import { useTranslation } from 'react-i18next'
 import { CopyFeedback } from '@/app/components/base/copy-feedback'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { useDatasetApiAccessUrl } from '@/hooks/use-api-access-url'
 import Link from '@/next/link'
 
@@ -18,6 +19,7 @@ export function ServiceApiCard({ apiBaseUrl, apiReferenceUrl, canManageApiKey }:
   const { t } = useTranslation(['dataset'])
 
   const datasetApiReferenceUrl = useDatasetApiAccessUrl()
+  const docLinkEnabled = useDocLinkEnabled()
   const referenceUrl = apiReferenceUrl ?? datasetApiReferenceUrl
 
   return (
@@ -74,17 +76,22 @@ export function ServiceApiCard({ apiBaseUrl, apiReferenceUrl, canManageApiKey }:
             {t(($) => $['serviceApi.card.apiKey'], { ns: 'dataset' })}
           </span>
         </PopoverClose>
-        <Link
-          href={referenceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants({ variant: 'ghost', size: 'small' }), 'text-text-tertiary')}
-        >
-          <span aria-hidden className="i-ri-book-open-line size-3.5 shrink-0" />
-          <span className="system-xs-medium">
-            {t(($) => $['serviceApi.card.apiReference'], { ns: 'dataset' })}
-          </span>
-        </Link>
+        {docLinkEnabled && (
+          <Link
+            href={referenceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: 'ghost', size: 'small' }),
+              'text-text-tertiary',
+            )}
+          >
+            <span aria-hidden className="i-ri-book-open-line size-3.5 shrink-0" />
+            <span className="system-xs-medium">
+              {t(($) => $['serviceApi.card.apiReference'], { ns: 'dataset' })}
+            </span>
+          </Link>
+        )}
       </div>
     </div>
   )

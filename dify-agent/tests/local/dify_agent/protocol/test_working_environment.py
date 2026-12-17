@@ -27,6 +27,10 @@ def test_execution_binding_request_uses_opaque_backend_refs() -> None:
         "workspace_id": "workspace-1",
         "existing_workspace_ref": "opaque-workspace",
         "home_snapshot_ref": "opaque-home",
+        # [staffos] Per-sandbox container overrides. Present in the dump and None, which is
+        # the point: a caller that says nothing about it must stay distinguishable from one
+        # that asks for something in particular. See SandboxSpec in the protocol module.
+        "sandbox_spec": None,
     }
 
 

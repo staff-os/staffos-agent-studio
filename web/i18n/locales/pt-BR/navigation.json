@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Todas as ferramentas disponíveis no seu workspace — ferramentas integradas e integrações instalados pelo Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Criar espaço de trabalho",
+  "workspaces.current": "Espaço atual",
+  "workspaces.deleteConfirm": "Excluir este espaço vazio? Todos os vínculos de membros serão removidos e o espaço será desativado. Remova primeiro aplicativos, conjuntos de dados, agentes e habilidades.",
+  "workspaces.name": "Nome do espaço",
+  "workspaces.scopeAll": "Todos os espaços",
+  "workspaces.scopeMine": "Meus espaços",
+  "workspaces.switch": "Alternar",
+  "workspaces.title": "Espaços de trabalho"
 }

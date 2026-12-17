@@ -18,6 +18,16 @@ from .packaging import PackagingInfo
 from .remote_settings_sources import RemoteSettingsSource, RemoteSettingsSourceConfig, RemoteSettingsSourceName
 from .remote_settings_sources.apollo import ApolloSettingsSource
 from .remote_settings_sources.nacos import NacosSettingsSource
+from .staffos import (
+    StaffOSAccountConfig,
+    StaffOSAgentQualityConfig,
+    StaffOSBrandingConfig,
+    StaffOSDataScopingConfig,
+    StaffOSEnterpriseModeConfig,
+    StaffOSExtensionConfig,
+    StaffOSGovernanceConfig,
+    StaffOSPlatformConfig,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +88,16 @@ class DifyConfig(
     EnterpriseFeatureConfig,
     # Enterprise telemetry configs
     EnterpriseTelemetryConfig,
+    # [staffos] Enterprise configs. Keep last so upstream groups stay contiguous.
+    # The mode comes first: the switches below read it to fill their own unset value.
+    StaffOSEnterpriseModeConfig,
+    StaffOSAccountConfig,
+    StaffOSBrandingConfig,
+    StaffOSDataScopingConfig,
+    StaffOSExtensionConfig,
+    StaffOSPlatformConfig,
+    StaffOSGovernanceConfig,
+    StaffOSAgentQualityConfig,
 ):
     model_config = SettingsConfigDict(
         # read from dotenv format config file

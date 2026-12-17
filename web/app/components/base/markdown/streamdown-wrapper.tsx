@@ -17,6 +17,11 @@ import ThinkBlock from '@/app/components/base/markdown-blocks/think-block'
 import VideoBlock from '@/app/components/base/markdown-blocks/video-block'
 import { ALLOW_INLINE_STYLES, ENABLE_SINGLE_DOLLAR_LATEX } from '@/config'
 import { customUrlTransform } from './markdown-utils'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+// Side-effect import: appends `style` to the `strip` list of the schema this file spreads below,
+// so a `<style>` block in model output is discarded rather than unwrapped into a text paragraph.
+// Here rather than in a global entry point because this module already pulls in `streamdown`.
+import '@/staffos/markdown-sanitize'
 import 'katex/dist/katex.min.css'
 
 type PluggableList = NonNullable<StreamdownProps['rehypePlugins']>

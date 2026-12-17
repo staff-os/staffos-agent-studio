@@ -463,7 +463,7 @@ describe('WorkspaceCard', () => {
     expect(workspaceTrigger).toHaveFocus()
   })
 
-  it('opens account settings from workspace menu actions', async () => {
+  it('opens workspace management from the self-hosted workspace menu', async () => {
     const user = userEvent.setup()
     renderWorkspaceCard()
 
@@ -474,12 +474,12 @@ describe('WorkspaceCard', () => {
 
     await waitFor(() =>
       expect(onPricingUrlUpdate.mock.lastCall?.[0].searchParams.get('settings')).toBe(
-        ACCOUNT_SETTING_TAB.BILLING,
+        ACCOUNT_SETTING_TAB.WORKSPACES,
       ),
     )
   })
 
-  it('opens members settings from workspace menu when billing is disabled', async () => {
+  it('opens workspace management even when billing is disabled', async () => {
     const user = userEvent.setup()
     mockCurrentWorkspaceQuery({
       ...currentWorkspaceValue,
@@ -495,7 +495,7 @@ describe('WorkspaceCard', () => {
 
     await waitFor(() =>
       expect(onPricingUrlUpdate.mock.lastCall?.[0].searchParams.get('settings')).toBe(
-        ACCOUNT_SETTING_TAB.MEMBERS,
+        ACCOUNT_SETTING_TAB.WORKSPACES,
       ),
     )
     expect(

@@ -1,0 +1,21 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "title": "工作室", "x": 0, "y": 0, "w": 1440, "h": 900 },
+    { "file": "Agents.dc.html", "title": "智能体", "x": 1540, "y": 0, "w": 1440, "h": 900 },
+    { "file": "Knowledge.dc.html", "title": "知识库", "x": 3080, "y": 0, "w": 1440, "h": 900 },
+    { "file": "Models.dc.html", "title": "模型服务", "x": 0, "y": 1000, "w": 1440, "h": 900 },
+    { "file": "Tools.dc.html", "title": "工具", "x": 1540, "y": 1000, "w": 1440, "h": 900 },
+    { "file": "Nav.dc.html", "title": "主导航（组件）", "x": 3080, "y": 1000, "w": 248, "h": 900 },
+    { "file": "Spec.dc.html", "title": "导航改版说明", "x": 3428, "y": 1000, "w": 1000, "h": 900 }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "x": 0,
+      "y": -190,
+      "w": 620,
+      "text": "agent-studio 主导航改版 · 1440×900 桌面视口\n\n上排是三个「构建」页面，下排是两个「接入」页面。右下角是共用的侧边栏组件和一页改版说明。\n\n所有颜色、字号、圆角、阴影都取自 packages/dify-ui 的现有 token，没有新增调色板。"
+    }
+  ],
+  "launch": { "view": "canvas" }
+}

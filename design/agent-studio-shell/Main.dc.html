@@ -1,0 +1,976 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              system-ui,
+              -apple-system,
+              'Segoe UI',
+              'PingFang SC',
+              'Microsoft YaHei',
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #0033ff;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #002cde;
+          }
+          .card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 0.5px solid #ffffff;
+            background: #fcfcfd;
+            box-shadow: 0 1px 2px 0 rgba(9, 9, 11, 0.04);
+          }
+          .seg {
+            display: inline-flex;
+            align-items: center;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #676f83;
+          }
+          .seg.on {
+            background: #ffffff;
+            color: #101828;
+            font-weight: 600;
+            box-shadow: 0 1px 2px 0 rgba(9, 9, 11, 0.05);
+          }
+          .mark {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 auto;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+          }
+          .chip {
+            display: inline-flex;
+            align-items: center;
+            height: 18px;
+            padding: 0 6px;
+            border-radius: 5px;
+            font-size: 10px;
+            line-height: 12px;
+            font-weight: 500;
+          }
+          .desc {
+            padding: 0 16px 12px;
+            font-size: 12px;
+            line-height: 18px;
+            color: #676f83;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+          .foot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: auto;
+            padding: 8px 16px 12px;
+            font-size: 12px;
+            line-height: 16px;
+            color: #98a2b2;
+          }
+        </style>
+      </helmet>
+
+      <div
+        style="
+          display: flex;
+          width: 1440px;
+          height: 900px;
+          background: #f2f4f7;
+          box-sizing: border-box;
+          overflow: hidden;
+        "
+      >
+        <dc-import name="Nav" active="studio" hint-size="248px,900px"></dc-import>
+
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-width: 0;
+            overflow: hidden;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+              flex: 0 0 auto;
+              padding: 16px 32px 8px;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                min-height: 32px;
+              "
+            >
+              <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0">
+                <span style="font-size: 20px; line-height: 1.2; font-weight: 600; color: #101828"
+                  >工作室</span
+                >
+                <span style="font-size: 13px; line-height: 16px; color: #98a2b2"
+                  >编排应用与工作流，把智能体交付到业务</span
+                >
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex: 0 0 auto">
+                <button
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    height: 32px;
+                    padding: 0 12px;
+                    border: 0.5px solid rgba(16, 24, 40, 0.14);
+                    border-radius: 8px;
+                    background: #ffffff;
+                    color: #354052;
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 500;
+                    box-shadow: 0 1px 2px 0 rgba(9, 9, 11, 0.04);
+                  "
+                >
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <path
+                      d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  导入 DSL
+                </button>
+                <button
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    height: 32px;
+                    padding: 0 14px;
+                    border: 1px solid rgba(16, 24, 40, 0.04);
+                    border-radius: 8px;
+                    background: #0033ff;
+                    color: #ffffff;
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 500;
+                    box-shadow: 0 1px 2px 0 rgba(9, 9, 11, 0.05);
+                  "
+                >
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <path
+                      d="M12 5.5v13M5.5 12h13"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  创建应用
+                </button>
+              </div>
+            </div>
+
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; gap: 16px"
+            >
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 2px;
+                  padding: 2px;
+                  border-radius: 10px;
+                  background: rgba(200, 206, 218, 0.25);
+                "
+              >
+                <span class="seg on">全部</span>
+                <span class="seg">智能助手</span>
+                <span class="seg">对话流</span>
+                <span class="seg">工作流</span>
+                <span class="seg">文本生成</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    width: 240px;
+                    height: 32px;
+                    padding: 0 10px;
+                    border-radius: 8px;
+                    background: rgba(200, 206, 218, 0.25);
+                  "
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    style="width: 16px; height: 16px; color: #98a2b2; flex: 0 0 auto"
+                  >
+                    <circle cx="11" cy="11" r="6.25" stroke="currentColor" stroke-width="1.7" />
+                    <path
+                      d="m19 19-3.4-3.4"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <span style="font-size: 13px; line-height: 16px; color: #98a2b2">搜索应用</span>
+                </div>
+                <button
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    height: 32px;
+                    padding: 0 10px;
+                    border-radius: 8px;
+                    background: transparent;
+                    border: none;
+                    color: #495464;
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 500;
+                  "
+                >
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <path
+                      d="M4 6.5h16M7 12h10M10 17.5h4"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  全部标签
+                </button>
+                <button
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 4px;
+                    height: 32px;
+                    padding: 0 10px;
+                    border-radius: 8px;
+                    background: transparent;
+                    border: none;
+                    color: #495464;
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 500;
+                  "
+                >
+                  最近编辑
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    style="width: 16px; height: 16px; color: #98a2b2"
+                  >
+                    <path
+                      d="m8 10 4 4 4-4"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex: 1 1 auto; min-height: 0; padding: 8px 32px 24px; overflow: hidden">
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: center;
+                  gap: 6px;
+                  min-height: 168px;
+                  padding: 20px;
+                  border-radius: 12px;
+                  border: 1px dashed rgba(16, 24, 40, 0.14);
+                  background: rgba(255, 255, 255, 0.5);
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 8px;
+                    background: rgba(0, 51, 255, 0.08);
+                    color: #0033ff;
+                  "
+                >
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 18px; height: 18px">
+                    <path
+                      d="M12 5.5v13M5.5 12h13"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+                <div
+                  style="
+                    margin-top: 6px;
+                    font-size: 14px;
+                    line-height: 20px;
+                    font-weight: 600;
+                    color: #101828;
+                  "
+                >
+                  创建空白应用
+                </div>
+                <div style="font-size: 12px; line-height: 18px; color: #676f83">
+                  从智能助手、对话流或工作流开始编排
+                </div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(97, 114, 243, 0.12); color: #444ce7">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M20 13.2a2.6 2.6 0 0 1-2.6 2.6H9.8L5.6 19.2v-3.4A2.6 2.6 0 0 1 3 13.2V6.6A2.6 2.6 0 0 1 5.6 4h11.8A2.6 2.6 0 0 1 20 6.6v6.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M9.6 9.9h3.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <circle cx="8.1" cy="9.9" r="1.2" fill="currentColor" />
+                      <circle cx="14.9" cy="9.9" r="1.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      告警研判助手
+                    </div>
+                    <span class="chip" style="background: rgba(0, 51, 255, 0.08); color: #0033ff"
+                      >对话流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">
+                  接入 SOC 告警队列，按资产画像与历史工单给出处置建议与定级依据。
+                </div>
+                <div class="foot">陈工 · 2 小时前编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(46, 144, 250, 0.12); color: #1570ef">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M20 13.2a2.6 2.6 0 0 1-2.6 2.6H9.8L5.6 19.2v-3.4A2.6 2.6 0 0 1 3 13.2V6.6A2.6 2.6 0 0 1 5.6 4h11.8A2.6 2.6 0 0 1 20 6.6v6.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="m11.5 6.2 1.05 2.45 2.45 1.05-2.45 1.05-1.05 2.45-1.05-2.45L8 9.7l2.45-1.05L11.5 6.2Z"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      等保合规问答
+                    </div>
+                    <span class="chip" style="background: rgba(200, 206, 218, 0.25); color: #495464"
+                      >智能助手</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">基于等保 2.0 条款库回答测评问题，答案附条款出处与适用范围。</div>
+                <div class="foot">李工 · 昨天编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(135, 91, 247, 0.12); color: #7839ee">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <rect
+                        x="2.8"
+                        y="9.2"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="3.6"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="14.8"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 0 1.4-1.4V7.8a1.4 1.4 0 0 1 1.4-1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 1 1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      攻击链路溯源
+                    </div>
+                    <span class="chip" style="background: rgba(135, 91, 247, 0.12); color: #7839ee"
+                      >工作流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">
+                  串联流量日志、终端行为与威胁情报，输出攻击链时间线与失陷资产清单。
+                </div>
+                <div class="foot">王工 · 3 天前编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(239, 104, 32, 0.12); color: #ef6820">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <rect
+                        x="2.8"
+                        y="9.2"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="3.6"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="14.8"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 0 1.4-1.4V7.8a1.4 1.4 0 0 1 1.4-1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 1 1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      值班日报生成
+                    </div>
+                    <span class="chip" style="background: rgba(135, 91, 247, 0.12); color: #7839ee"
+                      >工作流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">
+                  汇总当班告警、处置结果与遗留风险，按模板生成可直接下发的日报。
+                </div>
+                <div class="foot">陈工 · 3 天前编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(23, 178, 106, 0.12); color: #079455">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M20 13.2a2.6 2.6 0 0 1-2.6 2.6H9.8L5.6 19.2v-3.4A2.6 2.6 0 0 1 3 13.2V6.6A2.6 2.6 0 0 1 5.6 4h11.8A2.6 2.6 0 0 1 20 6.6v6.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M9.6 9.9h3.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <circle cx="8.1" cy="9.9" r="1.2" fill="currentColor" />
+                      <circle cx="14.9" cy="9.9" r="1.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      漏洞影响面评估
+                    </div>
+                    <span class="chip" style="background: rgba(0, 51, 255, 0.08); color: #0033ff"
+                      >对话流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">输入 CVE 编号，结合资产台账判断受影响范围与修复优先级。</div>
+                <div class="foot">李工 · 上周编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(46, 144, 250, 0.12); color: #1570ef">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <rect
+                        x="2.8"
+                        y="9.2"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="3.6"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="14.8"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 0 1.4-1.4V7.8a1.4 1.4 0 0 1 1.4-1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 1 1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      工单摘要与分派
+                    </div>
+                    <span class="chip" style="background: rgba(135, 91, 247, 0.12); color: #7839ee"
+                      >工作流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">从工单正文提取要素，判定归属团队并回写分派结果到工单系统。</div>
+                <div class="foot">王工 · 上周编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(97, 114, 243, 0.12); color: #444ce7">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M20 13.2a2.6 2.6 0 0 1-2.6 2.6H9.8L5.6 19.2v-3.4A2.6 2.6 0 0 1 3 13.2V6.6A2.6 2.6 0 0 1 5.6 4h11.8A2.6 2.6 0 0 1 20 6.6v6.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="m11.5 6.2 1.05 2.45 2.45 1.05-2.45 1.05-1.05 2.45-1.05-2.45L8 9.7l2.45-1.05L11.5 6.2Z"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      威胁情报速览
+                    </div>
+                    <span class="chip" style="background: rgba(200, 206, 218, 0.25); color: #495464"
+                      >智能助手</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">每日汇总外部情报源，按行业与资产相关度排序并标注可执行动作。</div>
+                <div class="foot">陈工 · 上周编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(240, 68, 56, 0.1); color: #d92d20">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M20 13.2a2.6 2.6 0 0 1-2.6 2.6H9.8L5.6 19.2v-3.4A2.6 2.6 0 0 1 3 13.2V6.6A2.6 2.6 0 0 1 5.6 4h11.8A2.6 2.6 0 0 1 20 6.6v6.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="m11.5 6.2 1.05 2.45 2.45 1.05-2.45 1.05-1.05 2.45-1.05-2.45L8 9.7l2.45-1.05L11.5 6.2Z"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      应急处置预案问答
+                    </div>
+                    <span class="chip" style="background: rgba(200, 206, 218, 0.25); color: #495464"
+                      >智能助手</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">按事件类型检索内部预案，给出分步处置动作与需要联动的责任人。</div>
+                <div class="foot">李工 · 2 周前编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(23, 178, 106, 0.12); color: #079455">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <rect
+                        x="2.8"
+                        y="9.2"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="3.6"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="15"
+                        y="14.8"
+                        width="6.2"
+                        height="5.6"
+                        rx="1.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 0 1.4-1.4V7.8a1.4 1.4 0 0 1 1.4-1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <path
+                        d="M9 12h2.6a1.4 1.4 0 0 1 1.4 1.4v3.2a1.4 1.4 0 0 0 1.4 1.4H15"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      配置基线核查
+                    </div>
+                    <span class="chip" style="background: rgba(135, 91, 247, 0.12); color: #7839ee"
+                      >工作流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">读取设备配置快照，对照基线规则输出偏差项与整改脚本建议。</div>
+                <div class="foot">王工 · 2 周前编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(239, 104, 32, 0.12); color: #ef6820">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M6.2 3.6h7L18.4 8.8v11.6H6.2V3.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M12.9 3.8v5.2h5.2"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M9 13.4h6.6M9 16.6h4.2"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      客户通报文案
+                    </div>
+                    <span class="chip" style="background: rgba(23, 178, 106, 0.12); color: #079455"
+                      >文本生成</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">把技术处置结论改写成面向客户的通报，控制措辞与披露粒度。</div>
+                <div class="foot">陈工 · 3 周前编辑</div>
+              </div>
+
+              <div class="card">
+                <div
+                  style="display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 8px"
+                >
+                  <div class="mark" style="background: rgba(46, 144, 250, 0.12); color: #1570ef">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 22px; height: 22px">
+                      <path
+                        d="M20 13.2a2.6 2.6 0 0 1-2.6 2.6H9.8L5.6 19.2v-3.4A2.6 2.6 0 0 1 3 13.2V6.6A2.6 2.6 0 0 1 5.6 4h11.8A2.6 2.6 0 0 1 20 6.6v6.6Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M9.6 9.9h3.8"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                      <circle cx="8.1" cy="9.9" r="1.2" fill="currentColor" />
+                      <circle cx="14.9" cy="9.9" r="1.2" fill="currentColor" />
+                    </svg>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                    <div
+                      style="
+                        font-size: 14px;
+                        line-height: 20px;
+                        font-weight: 600;
+                        color: #101828;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                      "
+                    >
+                      日志异常检索
+                    </div>
+                    <span class="chip" style="background: rgba(0, 51, 255, 0.08); color: #0033ff"
+                      >对话流</span
+                    >
+                  </div>
+                </div>
+                <div class="desc">用自然语言描述可疑行为，翻译成检索语句并解读命中结果。</div>
+                <div class="foot">李工 · 上个月编辑</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+    <script data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+      class Component extends DCLogic {
+        renderVals() {
+          return {}
+        }
+      }
+    </script>
+  </body>
+</html>

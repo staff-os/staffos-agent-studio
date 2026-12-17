@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
+import { legalNoticesEnabled } from '@/staffos/branding'
 import Header from './header'
 
 type AuthShellProps = {
@@ -32,7 +33,7 @@ export function AuthShell({ children, header = true, wide = false }: AuthShellPr
             {children}
           </div>
         </main>
-        {!systemFeatures.branding.enabled && (
+        {!systemFeatures.branding.enabled && legalNoticesEnabled() && (
           <footer className="px-4 py-6 system-xs-regular text-text-tertiary sm:px-8">
             © {copyrightYear} LangGenius, Inc. All rights reserved.
           </footer>

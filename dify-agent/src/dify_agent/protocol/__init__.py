@@ -4,6 +4,26 @@ Stub-specific protocol DTOs live under ``dify_agent.agent_stub.protocol`` so the
 run API package boundary stays explicit.
 """
 
+from .binding_file import (
+    BindingFileDownloadRequest,
+    BindingFileDownloadResponse,
+    BindingFileEntry,
+    BindingFileListRequest,
+    BindingFileListResponse,
+    BindingFileReadRequest,
+    BindingFileReadResponse,
+)
+from .execution_binding import (
+    CreateExecutionBindingRequest,
+    CreateExecutionBindingResponse,
+    DestroyExecutionBindingRequest,
+    SandboxSpec,  # [staffos]
+)
+from .home_snapshot import (
+    CreateHomeSnapshotFromBindingRequest,
+    DeleteHomeSnapshotRequest,
+    HomeSnapshotResponse,
+)
 from .schemas import (
     DIFY_AGENT_HISTORY_LAYER_ID,
     DIFY_AGENT_MODEL_LAYER_ID,
@@ -19,43 +39,29 @@ from .schemas import (
     PydanticAIStreamRunEvent,
     RunCancelledEvent,
     RunCancelledEventData,
-    RunEvent,
     RunComposition,
-    RunEventType,
+    RunEvent,
     RunEventsResponse,
+    RunEventType,
     RunFailedEvent,
     RunFailedEventData,
     RunFailureType,
     RunLayerSpec,
-    SessionSnapshot,
     RunStartedEvent,
     RunStatus,
     RunStatusResponse,
     RunSucceededEvent,
     RunSucceededEventData,
+    SessionSnapshot,
     utc_now,
-)
-from .execution_binding import (
-    CreateExecutionBindingRequest,
-    CreateExecutionBindingResponse,
-    DestroyExecutionBindingRequest,
-)
-from .binding_file import (
-    BindingFileDownloadRequest,
-    BindingFileDownloadResponse,
-    BindingFileEntry,
-    BindingFileListRequest,
-    BindingFileListResponse,
-    BindingFileReadRequest,
-    BindingFileReadResponse,
-)
-from .home_snapshot import (
-    CreateHomeSnapshotFromBindingRequest,
-    DeleteHomeSnapshotRequest,
-    HomeSnapshotResponse,
 )
 
 __all__ = [
+    "DIFY_AGENT_HISTORY_LAYER_ID",
+    "DIFY_AGENT_MODEL_LAYER_ID",
+    "DIFY_AGENT_OUTPUT_LAYER_ID",
+    "RUN_EVENT_ADAPTER",
+    "AgentRunUsage",
     "BaseRunEvent",
     "BindingFileDownloadRequest",
     "BindingFileDownloadResponse",
@@ -64,23 +70,18 @@ __all__ = [
     "BindingFileListResponse",
     "BindingFileReadRequest",
     "BindingFileReadResponse",
-    "AgentRunUsage",
     "CancelRunRequest",
     "CancelRunResponse",
-    "CreateRunRequest",
-    "CreateRunResponse",
     "CreateExecutionBindingRequest",
     "CreateExecutionBindingResponse",
     "CreateHomeSnapshotFromBindingRequest",
+    "CreateRunRequest",
+    "CreateRunResponse",
     "DeleteHomeSnapshotRequest",
-    "DIFY_AGENT_HISTORY_LAYER_ID",
-    "DIFY_AGENT_MODEL_LAYER_ID",
-    "DIFY_AGENT_OUTPUT_LAYER_ID",
     "DestroyExecutionBindingRequest",
     "EmptyRunEventData",
     "HomeSnapshotResponse",
     "PydanticAIStreamRunEvent",
-    "RUN_EVENT_ADAPTER",
     "RunCancelledEvent",
     "RunCancelledEventData",
     "RunComposition",
@@ -91,11 +92,12 @@ __all__ = [
     "RunFailedEventData",
     "RunFailureType",
     "RunLayerSpec",
-    "SessionSnapshot",
     "RunStartedEvent",
     "RunStatus",
     "RunStatusResponse",
     "RunSucceededEvent",
     "RunSucceededEventData",
+    "SandboxSpec",  # [staffos]
+    "SessionSnapshot",
     "utc_now",
 ]

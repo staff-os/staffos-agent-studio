@@ -82,6 +82,7 @@ from services.entities.auth_entities import LoginPayloadBase
 from services.web_login_handoff import S256_CHALLENGE_PATTERN, WebLoginSession, WebLoginTarget
 from services.web_login_redirect import resolve_personal_login_redirect, resolve_web_portal_login_redirect
 from services.web_passport_service import WebPassportUnauthorizedError
+from staffos.portal_access import local_admin  # [staffos] portal-access local administrators
 
 
 class LoginPayload(LoginPayloadBase):
@@ -321,6 +322,13 @@ class LoginApi(Resource):
     def post(self, req_data: LoginPayload):
         """Authenticate user and login."""
         require_login_mode(req_data.mode, invite_token=req_data.invite_token)
+        # [staffos] injection point -- see docs/staffos/injection-points.md
+        # With portal-access on, only local administrators (workspace owners and admins no gateway
+        # user is linked to) sign in with a password. Every other email is refused as a wrong
+        # password would be, so the answer says nothing about which accounts those are; theirs go
+        # on through upstream's own checks, rate limit included.
+        if req_data.mode == LoginMode.CONSOLE and not local_admin.password_login_allowed(req_data.email):
+            raise AuthenticationFailedError()
         try:
             result = application_services().accounts.authentication.login_with_password(
                 PasswordLoginCommand(

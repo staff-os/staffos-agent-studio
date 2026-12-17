@@ -5,6 +5,14 @@ class WorkspaceApplicationError(Exception):
     """Base class for workspace use-case failures, mapped by transport adapters."""
 
 
+class WorkspaceManagementDeniedError(WorkspaceApplicationError):
+    """当前账号无权管理目标工作空间。"""
+
+
+class WorkspaceDeletionBlockedError(WorkspaceApplicationError):
+    """当前工作空间或仍有业务资源的工作空间不可删除。"""
+
+
 class AccountAlreadyInTenantError(WorkspaceApplicationError):
     pass
 

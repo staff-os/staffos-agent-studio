@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@langgenius/dify-ui/avatar'
 import { cn } from '@langgenius/dify-ui/cn'
 import { cva } from 'class-variance-authority'
+import { resolveShippedIconUrl } from '@/staffos/default-entity-icons'
 import { resolveEmoji } from '@/utils/emoji'
 
 type AppIconData = Pick<RecommendedAppInfoResponse, 'icon' | 'icon_type' | 'icon_background'> &
@@ -46,7 +47,9 @@ export default function AppIcon({
   className,
 }: AppIconProps) {
   const isImage = icon?.icon_type === 'image' || icon?.icon_type === 'link'
-  const src = icon?.icon_type === 'link' ? icon.icon : icon?.icon_url
+  const src = resolveShippedIconUrl(
+    (icon?.icon_type === 'link' ? icon.icon : icon?.icon_url) ?? undefined,
+  )
   const emoji = !icon?.icon_type || icon.icon_type === 'emoji' ? icon?.icon : undefined
   const background = (!isImage && icon?.icon_background) || fallback?.background || '#FFEAD5'
 

@@ -18,6 +18,7 @@ import { Form } from '@langgenius/dify-ui/form'
 import { useMutation } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { enterpriseDefaultAgentIcon } from '@/staffos/default-entity-icons'
 import { AgentScope } from '@/features/agent-v2/analytics'
 import { useRouter } from '@/next/navigation'
 import { consoleQuery } from '@/service/console'
@@ -43,7 +44,9 @@ const createAgentDefaultValues = {
 function CreateAgentFormSession({ nameInputRef, pending, onSubmit }: CreateAgentFormSessionProps) {
   const { t } = useTranslation(['agentRoster'])
   const { t: tCommon } = useTranslation(['common'])
-  const [agentIcon, setAgentIcon] = useState<AgentIconSelection>(defaultAgentIcon)
+  const [agentIcon, setAgentIcon] = useState<AgentIconSelection>(
+    () => enterpriseDefaultAgentIcon() ?? defaultAgentIcon,
+  )
 
   return (
     <>

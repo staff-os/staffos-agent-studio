@@ -39,6 +39,16 @@ write_optional_private_allowlist() {
 write_optional_private_allowlist "SSRF_PROXY_ALLOW_PRIVATE_IPS" "dify_allowed_private_networks" "dst"
 write_optional_private_allowlist "SSRF_PROXY_ALLOW_PRIVATE_DOMAINS" "dify_allowed_private_domains" "dstdomain"
 
+# [staffos] Append the deployment-wide sandbox egress allowlist to the same
+# generated file. No-op unless STAFFOS_SANDBOX_EGRESS_ALLOWED_HOSTS is set, so
+# a deployment that does not configure it behaves exactly as before.
+# See staffos-egress-allowlist.sh for why the block belongs in this file.
+if [ -f /etc/squid/staffos-egress-allowlist.sh ]; then
+    # shellcheck source=/dev/null
+    . /etc/squid/staffos-egress-allowlist.sh
+    staffos_write_egress_allowlist
+fi
+
 expand_env() {
     awk '{
         while(match($0, /\${[A-Za-z_][A-Za-z_0-9]*}/)) {

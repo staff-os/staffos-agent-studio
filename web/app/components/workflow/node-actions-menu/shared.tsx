@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { WorkflowCanvasShortcutId } from '@/app/components/workflow/shortcuts/definitions'
 import { ShortcutKbd } from '@/app/components/workflow/shortcuts/shortcut-kbd'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 
 export const NODE_ACTIONS_MENU_WIDTH_CLASS_NAME = 'w-[240px] rounded-lg'
 export const NODE_ACTIONS_MENU_ITEM_WITH_SHORTCUT_CLASS_NAME = 'w-auto justify-between gap-4'
@@ -29,11 +30,14 @@ export function NodeActionsMenuAbout({
   description?: string
   title: string
 }) {
+  // [staffos] hidden with the documentation entry points — the author line shows "Created By Dify"
+  const docLinkEnabled = useDocLinkEnabled()
+
   return (
     <div className="px-3 py-2 text-xs text-text-tertiary">
       <div className="mb-1 flex h-5.5 items-center font-medium">{title.toLocaleUpperCase()}</div>
       <div className="mb-1 leading-4.5 text-text-secondary">{description}</div>
-      <div className="leading-4.5">{author}</div>
+      {docLinkEnabled && <div className="leading-4.5">{author}</div>}
     </div>
   )
 }

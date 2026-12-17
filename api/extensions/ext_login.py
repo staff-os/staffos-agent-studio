@@ -125,7 +125,12 @@ def _load_user_from_request(request_from_flask_login: Request, session: Session)
                     account.set_current_tenant_with_session(tenant, session=session)
                     return account
 
-    if request.blueprint in {"console", "inner_api"}:
+    # [staffos] "staffos_console" carries the enterprise endpoints the console frontend calls
+    # (controllers/staffos/console_api.py). They are mounted under /console/api and authenticate
+    # exactly like console routes -- same bearer token, same account load -- but arrive on their
+    # own blueprint, so without this name they would take the anonymous path and 401.
+    # "staffos_portal_access" is the same for controllers/staffos/portal_access_api.py.
+    if request.blueprint in {"console", "inner_api", "staffos_console", "staffos_portal_access"}:
         if not auth_token:
             raise Unauthorized("Invalid Authorization token.")
         decoded = PassportService().verify(auth_token)

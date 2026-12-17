@@ -11,6 +11,9 @@ import { RESOURCE_ACCESS_SETTINGS_PAGE_SIZE } from '@/app/components/access-rule
 import { LoadingPlaceholder } from '@/app/components/base/loading-placeholder'
 import { useDatasetDetailContextWithSelector } from '@/context/dataset-detail'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
+import { portalAccessManagesAccess } from '@/staffos/portal-access/manages-access'
+import { PortalAccessResourceGrantsPage } from '@/staffos/portal-access/resource-grants'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { getAccessControlTemplateLanguage } from '@/i18n/language'
@@ -22,7 +25,7 @@ type DatasetAccessConfigPageProps = {
   datasetId: string
 }
 
-const DatasetAccessConfigPage = ({ datasetId }: DatasetAccessConfigPageProps) => {
+const RbacDatasetAccessConfigPage = ({ datasetId }: DatasetAccessConfigPageProps) => {
   const { t } = useTranslation(['permission', 'navigation'])
   const locale = useLocale()
   const language = useMemo(() => getAccessControlTemplateLanguage(locale), [locale])
@@ -296,6 +299,18 @@ const DatasetAccessConfigPage = ({ datasetId }: DatasetAccessConfigPageProps) =>
       </div>
     </div>
   )
+}
+
+// [staffos] injection point -- see docs/staffos/injection-points.md
+// With portal-access on, knowledge base access is portal-access grants rather than enterprise RBAC
+// policies. A dispatcher rather than a branch: the RBAC page above starts its queries in its own
+// hooks, so it must not render at all. The synchronous check keeps it from rendering for the
+// moment before the status call answers.
+const DatasetAccessConfigPage = ({ datasetId }: DatasetAccessConfigPageProps) => {
+  const portalAccessEnabled = usePortalAccessEnabled() || portalAccessManagesAccess()
+  if (portalAccessEnabled)
+    return <PortalAccessResourceGrantsPage kind="datasets" resourceId={datasetId} />
+  return <RbacDatasetAccessConfigPage datasetId={datasetId} />
 }
 
 export default DatasetAccessConfigPage

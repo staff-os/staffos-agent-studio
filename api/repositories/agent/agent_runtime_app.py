@@ -3,6 +3,8 @@
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
+from staffos import hooks
+
 from constants.model_template import default_app_templates
 from models.agent import (
     APP_BACKED_AGENT_SOURCES,
@@ -213,7 +215,7 @@ def find_runtime_resolvable_agent(session: Session, *, tenant_id: str, agent_id:
     so both agree on what counts as a resolvable Agent.
     """
 
-    return session.scalar(
+    agent = session.scalar(
         select(Agent)
         .where(
             Agent.tenant_id == tenant_id,
@@ -231,6 +233,7 @@ def find_runtime_resolvable_agent(session: Session, *, tenant_id: str, agent_id:
         )
         .limit(1)
     )
+    return hooks.apply("agent.visible", agent, session=session)
 
 
 def find_runtime_app(session: Session, *, tenant_id: str, app_id: str) -> App | None:

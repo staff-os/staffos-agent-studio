@@ -7,6 +7,7 @@ import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDatasetDetailContextWithSelector } from '@/context/dataset-detail'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { useDatasetApiAccessUrl } from '@/hooks/use-api-access-url'
 import Link from '@/next/link'
@@ -43,6 +44,7 @@ const Card = ({ apiEnabled }: CardProps) => {
   const canManageApiAccess = datasetACLCapabilities.canEdit
 
   const apiReferenceUrl = useDatasetApiAccessUrl()
+  const docLinkEnabled = useDocLinkEnabled()
 
   const onToggle = useCallback(
     async (state: boolean) => {
@@ -83,21 +85,27 @@ const Card = ({ apiEnabled }: CardProps) => {
           </div>
         </div>
       </div>
-      <div className="h-px bg-divider-subtle"></div>
-      <div className="p-1">
-        <Link
-          href={apiReferenceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-8 items-center space-x-1.75 rounded-lg px-2 text-text-tertiary hover:bg-state-base-hover"
-        >
-          <span className="i-ri-book-open-line size-3.5 shrink-0" />
-          <div className="grow truncate system-sm-regular">
-            {t(($) => $['overview.apiInfo.doc'], { ns: 'appOverview' })}
+      {/* [staffos] hidden with the documentation entry points, divider included -- it only
+          separates this link from the switch above */}
+      {docLinkEnabled && (
+        <>
+          <div className="h-px bg-divider-subtle"></div>
+          <div className="p-1">
+            <Link
+              href={apiReferenceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-8 items-center space-x-1.75 rounded-lg px-2 text-text-tertiary hover:bg-state-base-hover"
+            >
+              <span className="i-ri-book-open-line size-3.5 shrink-0" />
+              <div className="grow truncate system-sm-regular">
+                {t(($) => $['overview.apiInfo.doc'], { ns: 'appOverview' })}
+              </div>
+              <span className="i-ri-arrow-right-up-line size-3.5 shrink-0" />
+            </Link>
           </div>
-          <span className="i-ri-arrow-right-up-line size-3.5 shrink-0" />
-        </Link>
-      </div>
+        </>
+      )}
     </div>
   )
 }

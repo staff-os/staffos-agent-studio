@@ -14,6 +14,7 @@ import { ModelTypeEnum } from '@/app/components/header/account-setting/model-pro
 import { toast } from '@/app/notifications'
 import { useDatasetDetailContextWithSelector } from '@/context/dataset-detail'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { consoleQuery } from '@/service/console'
 import { checkShowMultiModalTip } from '../settings/utils'
 
@@ -28,6 +29,8 @@ const ModifyRetrievalModal = ({ indexMethod, value, isShow, onHide, onSave }: Pr
   const ref = useRef(null)
   const { t } = useTranslation(['appDebug', 'common', 'datasetSettings'])
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
   const [retrievalConfig, setRetrievalConfig] = useState(value)
   const embeddingModel = useDatasetDetailContextWithSelector(
     (state) => state.dataset?.embedding_model,
@@ -107,12 +110,14 @@ const ModifyRetrievalModal = ({ indexMethod, value, isShow, onHide, onSave }: Pr
             {t(($) => $['form.retrievalSetting.title'], { ns: 'datasetSettings' })}
           </DrawerTitle>
           <div className="text-xs leading-4.5 font-normal text-text-tertiary">
-            <TextLink
-              target="_blank"
-              href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
-            >
-              {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
-            </TextLink>
+            {docLinkEnabled && (
+              <TextLink
+                target="_blank"
+                href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
+              >
+                {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
+              </TextLink>
+            )}
             {t(($) => $['form.retrievalSetting.description'], { ns: 'datasetSettings' })}
           </div>
         </div>

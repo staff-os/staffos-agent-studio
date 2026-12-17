@@ -18,6 +18,7 @@ import {
 import RetrievalMethodConfig from '@/app/components/datasets/common/retrieval-method-config'
 import { ModelSelector } from '@/app/components/header/account-setting/model-provider-page/model-selector'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { ChunkingMode, IndexingType } from '@/models/datasets'
 import { toChunkingMode } from '../../../dataset-fields'
@@ -74,6 +75,8 @@ const IndexingSection = ({
   })
   const isNonCloudEdition = deploymentEdition === 'COMMUNITY' || deploymentEdition === 'ENTERPRISE'
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
   const chunkingMode = toChunkingMode(currentDataset?.doc_form)
 
   const isShowIndexMethod =
@@ -104,12 +107,14 @@ const IndexingSection = ({
                 {t(($) => $['form.chunkStructure.title'], { ns: 'datasetSettings' })}
               </div>
               <div className="body-xs-regular text-text-tertiary">
-                <TextLink
-                  target="_blank"
-                  href={docLink('/use-dify/knowledge/create-knowledge/chunking-and-cleaning-text')}
-                >
-                  {t(($) => $['form.chunkStructure.learnMore'], { ns: 'datasetSettings' })}
-                </TextLink>
+                {docLinkEnabled && (
+                  <TextLink
+                    target="_blank"
+                    href={docLink('/use-dify/knowledge/create-knowledge/chunking-and-cleaning-text')}
+                  >
+                    {t(($) => $['form.chunkStructure.learnMore'], { ns: 'datasetSettings' })}
+                  </TextLink>
+                )}
                 {t(($) => $['form.chunkStructure.description'], { ns: 'datasetSettings' })}
               </div>
             </div>
@@ -203,12 +208,14 @@ const IndexingSection = ({
                   {t(($) => $['form.retrievalSetting.title'], { ns: 'datasetSettings' })}
                 </div>
                 <div className="body-xs-regular text-text-tertiary">
-                  <TextLink
-                    target="_blank"
-                    href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
-                  >
-                    {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
-                  </TextLink>
+                  {docLinkEnabled && (
+                    <TextLink
+                      target="_blank"
+                      href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
+                    >
+                      {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
+                    </TextLink>
+                  )}
                   {t(($) => $['form.retrievalSetting.description'], { ns: 'datasetSettings' })}
                 </div>
               </div>

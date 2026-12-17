@@ -147,3 +147,6 @@ DIFY_AGENT_SERVER_SECRET_KEY=${DIFY_AGENT_SERVER_SECRET_KEY:-MDEyMzQ1Njc4OWFiY2R
 # The JWE token value is always redacted regardless of this setting.
 # Example: DIFY_AGENT_SHELL_REDACT_PATTERNS=["sk-[A-Za-z0-9]+","ghp_[A-Za-z0-9]{36}"]
 # DIFY_AGENT_SHELL_REDACT_PATTERNS=
+
+# 离线沙箱使用镜像内预装的依赖。
+# DIFY_AGENT_SANDBOX_OFFLINE_DEPENDENCIES=false

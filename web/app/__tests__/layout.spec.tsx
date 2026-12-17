@@ -6,6 +6,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { createSystemFeaturesFixture } from '@/test/console/system-features'
 import { createTestNavigation } from '@/test/next-navigation'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+// Imported statically, not with `await import()` inside the tests: pulling this graph in
+// costs seconds of Vite's on-demand transform, and inside a test body that is charged
+// against the 5s test timeout, which a loaded run blows. At the top level it is charged
+// against the file's import phase, which is not on a clock. `vi.mock` is hoisted above
+// this import, so the mocks below still apply.
+import RootLayout, { generateMetadata } from '../layout'
 
 const mocks = vi.hoisted(() => ({
   dehydrateSystemFeatures: vi.fn<() => DehydratedState>(() => ({ mutations: [], queries: [] })),
@@ -66,7 +73,6 @@ describe('Root layout System Features bootstrap', () => {
           'accept-language': language,
         }),
       )
-      const { default: RootLayout, generateMetadata } = await import('../layout')
 
       const html = renderToStaticMarkup(
         await RootLayout({ children: <main>App unavailable</main> }),
@@ -107,8 +113,6 @@ describe('Root layout System Features bootstrap', () => {
       },
       deployment_edition: 'CLOUD',
     })
-    const { generateMetadata } = await import('../layout')
-
     await expect(generateMetadata()).resolves.toMatchObject({
       title: {
         default: 'Acme AI',
@@ -126,8 +130,6 @@ describe('Root layout System Features bootstrap', () => {
       },
       deployment_edition: 'CLOUD',
     })
-    const { generateMetadata } = await import('../layout')
-
     await expect(generateMetadata()).resolves.toMatchObject({
       icons: {
         icon: 'https://cdn.example.com/brand.ico',
@@ -141,8 +143,6 @@ describe('Root layout System Features bootstrap', () => {
       branding: { enabled: false },
       deployment_edition: 'CLOUD',
     })
-    const { generateMetadata } = await import('../layout')
-
     await expect(generateMetadata()).resolves.toMatchObject({
       icons: { icon: '/favicon.ico' },
     })
@@ -153,8 +153,6 @@ describe('Root layout System Features bootstrap', () => {
       branding: { application_title: 'Acme AI', enabled: true, favicon: '' },
       deployment_edition: 'CLOUD',
     })
-    const { generateMetadata } = await import('../layout')
-
     await expect(generateMetadata()).resolves.toMatchObject({
       icons: { icon: '/favicon.ico' },
     })
@@ -162,8 +160,6 @@ describe('Root layout System Features bootstrap', () => {
 
   it('uses default metadata when optional System Features are unavailable', async () => {
     mocks.getOptionalSystemFeatures.mockResolvedValue(undefined)
-    const { generateMetadata } = await import('../layout')
-
     await expect(generateMetadata()).resolves.toMatchObject({
       title: {
         default: 'Dify',

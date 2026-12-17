@@ -84,6 +84,20 @@ docker run -d --name dify-agent-runtime \
   shellctl serve --listen 0.0.0.0:5004 --require-auth-token
 ```
 
+## Custom / offline dependencies
+
+<!-- [staffos] injection point -- see docs/staffos/injection-points.md -->
+
+Skill scripts install their Python dependencies at runtime by default, which fails on
+air-gapped deployments. Extra apt / Python / Node.js packages can be baked into the
+sandbox image instead — list them in `docker/extras/*.txt`, drop offline wheels into
+`docker/extras/wheelhouse/`, and rebuild. See [docker/extras/README.md](./docker/extras/README.md)
+for the full workflow and the runtime env vars that keep `pip` / `uv` off the public internet.
+
+```
+docker build -f docker/Dockerfile   --build-arg EXTRA_PIP_INDEX_URL=https://nexus.corp/repository/pypi/simple   -t dify-agent-local-sandbox:custom .
+```
+
 `--require-auth-token` rejects a missing, empty, or whitespace-only final token
 before service initialization. A nonempty `--token` overrides
 `SHELLCTL_AUTH_TOKEN`; valid values are preserved unchanged. The flag defaults

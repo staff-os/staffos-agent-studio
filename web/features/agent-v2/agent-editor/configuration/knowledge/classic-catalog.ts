@@ -47,13 +47,16 @@ export function useClassicKnowledgeCatalog({
   initialBindings,
   addedClassic,
   keyword,
+  enabled = true,
 }: {
   initialBindings: AgentKnowledgeRetrievalItem[]
   addedClassic: AgentKnowledgeRetrievalItem[]
   keyword: string
+  enabled?: boolean
 }) {
   const query = useInfiniteQuery(
     consoleQuery.datasets.get.infiniteOptions({
+      enabled,
       input: (page: number) => ({
         query: { page, limit: 50, ...(keyword ? { keyword } : {}) },
       }),

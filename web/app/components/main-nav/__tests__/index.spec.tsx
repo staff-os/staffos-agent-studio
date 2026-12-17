@@ -293,6 +293,16 @@ function render(...args: Parameters<typeof renderWithoutPricing>) {
 }
 
 describe('MainNav', () => {
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // MainNav mounts its web-apps section through `dynamic()`, so the section's module is fetched
+  // from Vite on first render and only appears once that resolves. `findBy*` allows 1s for it,
+  // which is a budget for a DOM update, not for a cold transform -- on a loaded run the transform
+  // takes longer and the section arrives after the query has already given up. Loading it here
+  // moves that cost into a hook, where it is not competing with an assertion's clock.
+  beforeAll(async () => {
+    await import('../components/web-apps-section')
+  }, 60000)
+
   beforeEach(() => {
     vi.clearAllMocks()
     mockConfig.ENABLE_HITL_IM = true

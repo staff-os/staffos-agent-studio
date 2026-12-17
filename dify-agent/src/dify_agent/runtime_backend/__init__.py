@@ -24,6 +24,7 @@ from .protocols import (
     RuntimeBackendProfile,
     RuntimeLayout,
     RuntimeLease,
+    SandboxContainerSpec,  # [staffos]
 )
 
 __all__ = [
@@ -45,6 +46,7 @@ __all__ = [
     "RuntimeBackendProfile",
     "RuntimeLayout",
     "RuntimeLease",
+    "SandboxContainerSpec",  # [staffos]
     "SharedWorkspaceUnsupportedError",
     "WorkspacePreservationUnsupportedError",
     "WorkspaceUnavailableError",

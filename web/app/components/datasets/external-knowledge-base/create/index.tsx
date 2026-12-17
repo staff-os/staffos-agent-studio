@@ -8,6 +8,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import Link from '@/next/link'
 import { useRouter } from '@/next/navigation'
 import ExternalApiSelection from './ExternalApiSelection'
@@ -23,6 +24,8 @@ type ExternalKnowledgeBaseCreateProps = {
 const ExternalKnowledgeBaseCreate = ({ onConnect, loading }: ExternalKnowledgeBaseCreateProps) => {
   const { t } = useTranslation(['common', 'dataset'])
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
   const router = useRouter()
   const [formData, setFormData] = useState<CreateKnowledgeBaseReq>({
     name: '',
@@ -67,13 +70,15 @@ const ExternalKnowledgeBaseCreate = ({ onConnect, loading }: ExternalKnowledgeBa
                   {t(($) => $['connectHelper.helper2'], { ns: 'dataset' })}
                 </span>
                 <span>{t(($) => $['connectHelper.helper3'], { ns: 'dataset' })}</span>
-                <TextLink
-                  className="self-stretch system-sm-regular"
-                  href={docLink('/use-dify/knowledge/connect-external-knowledge-base')}
-                  target="_blank"
-                >
-                  {t(($) => $['connectHelper.helper4'], { ns: 'dataset' })}
-                </TextLink>
+                {docLinkEnabled && (
+                  <TextLink
+                    className="self-stretch system-sm-regular"
+                    href={docLink('/use-dify/knowledge/connect-external-knowledge-base')}
+                    target="_blank"
+                  >
+                    {t(($) => $['connectHelper.helper4'], { ns: 'dataset' })}
+                  </TextLink>
+                )}
                 <span>{t(($) => $['connectHelper.helper5'], { ns: 'dataset' })} </span>
               </p>
               <IconButton

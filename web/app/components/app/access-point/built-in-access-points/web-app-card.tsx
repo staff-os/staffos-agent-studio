@@ -42,6 +42,7 @@ import { getAccessPointStatus } from '@/app/components/base/access-point/status'
 import { AccessPointUrl } from '@/app/components/base/access-point/url'
 import AppIcon from '@/app/components/base/app-icon'
 import { toast } from '@/app/notifications'
+import { useCommunityLinkEnabled } from '@/staffos/community-links'
 import { AccessMode } from '@/models/access-control'
 import { consoleQuery } from '@/service/console'
 import { getErrorMessage } from '@/utils/error-message'
@@ -87,6 +88,7 @@ export function WebAppAccessPointCard({
   showAccessControl,
   workflow,
 }: WebAppAccessPointCardProps) {
+  const communityLinkEnabled = useCommunityLinkEnabled()
   const { t } = useTranslation([
     'agentV2',
     'app',
@@ -238,12 +240,14 @@ export function WebAppAccessPointCard({
                 )}
               </Dialog>
             )}
-            <CustomizeDialog
-              appId={appInfo.id}
-              api_base_url={appInfo.api_base_url}
-              mode={appInfo.mode}
-              disabled={!actionsAvailable || !canManageAccessPoint}
-            />
+            {communityLinkEnabled && (
+              <CustomizeDialog
+                appId={appInfo.id}
+                api_base_url={appInfo.api_base_url}
+                mode={appInfo.mode}
+                disabled={!actionsAvailable || !canManageAccessPoint}
+              />
+            )}
             <SettingsDialog
               key={appInfo.id}
               isChat={appInfo.mode !== 'completion' && appInfo.mode !== 'workflow'}

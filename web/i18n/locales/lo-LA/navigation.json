@@ -50,5 +50,13 @@
   "settings.trigger": "ຕົວຈຸດຊະນວນ (Trigger)",
   "settings.workspace": "ພື້ນທີ່ເຮັດວຽກ",
   "toolsPage.description": "ເຄື່ອງມືທັງໝົດທີ່ມີໃນພື້ນທີ່ເຮັດວຽກຂອງທ່ານ — ທັງແບບພາຍໃນ ແລະ ທີ່ຕິດຕັ້ງຈາກຕະຫຼາດແອັບ.",
-  "toolsPage.toolPlugin": "ປລັກອິນເຄື່ອງມື"
+  "toolsPage.toolPlugin": "ປລັກອິນເຄື່ອງມື",
+  "workspaces.create": "ສ້າງພື້ນທີ່ເຮັດວຽກ",
+  "workspaces.current": "ພື້ນທີ່ປັດຈຸບັນ",
+  "workspaces.deleteConfirm": "ລຶບພື້ນທີ່ຫວ່າງນີ້ບໍ? ສະມາຊິກທັງໝົດຈະຖືກຖອນ ແລະ ພື້ນທີ່ຈະຖືກປິດ. ກະລຸນາລຶບແອັບ, ຊຸດຂໍ້ມູນ, ຕົວແທນ ແລະ ທັກສະກ່ອນ.",
+  "workspaces.name": "ຊື່ພື້ນທີ່",
+  "workspaces.scopeAll": "ພື້ນທີ່ທັງໝົດ",
+  "workspaces.scopeMine": "ພື້ນທີ່ຂອງຂ້ອຍ",
+  "workspaces.switch": "ສະຫຼັບ",
+  "workspaces.title": "ພື້ນທີ່ເຮັດວຽກ"
 }

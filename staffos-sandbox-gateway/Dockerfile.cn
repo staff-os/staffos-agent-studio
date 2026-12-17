@@ -1,0 +1,26 @@
+# Same as Dockerfile, but pointed at mirrors reachable from inside China and
+# from air-gapped networks with a local proxy.
+#
+#   docker build -f Dockerfile.cn -t staffos-sandbox-gateway:local-fix .
+
+FROM golang:1.26 AS builder
+
+ENV GOPROXY=https://goproxy.cn,direct
+WORKDIR /src
+COPY go.mod ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /bin/staffos-sandbox-gateway ./cmd/gateway
+
+FROM alpine:3.21
+
+RUN sed -i 's#https\?://dl-cdn.alpinelinux.org#https://mirrors.aliyun.com#g' /etc/apk/repositories && \
+    apk add --no-cache wget ca-certificates
+
+COPY --from=builder /bin/staffos-sandbox-gateway /usr/local/bin/staffos-sandbox-gateway
+
+EXPOSE 5010
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:5010/healthz || exit 1
+
+ENTRYPOINT ["/usr/local/bin/staffos-sandbox-gateway"]

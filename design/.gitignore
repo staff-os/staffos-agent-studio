@@ -1,0 +1,8 @@
+# The seeded canvas is a build product: ~2.7MB of the Claude Design editor with this directory's
+# artboards embedded in it. It is regenerated from the sources in one command (see each design's
+# README), so the sources are versioned and the payload is not.
+#
+# Artboards are `*.dc.html`; the seeded page is a plain `.html` named after the design. That is
+# the whole distinction, which is why this can be a blanket rule rather than a list of filenames.
+*.html
+!*.dc.html

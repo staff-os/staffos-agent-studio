@@ -463,6 +463,12 @@ def _apply_legacy_dataset_visibility(
     if rbac_enabled:
         return statement
 
+    from staffos import hooks
+
+    portal_query = hooks.apply("dataset.list_stmt", None, stmt=statement)
+    if portal_query is not None:
+        return portal_query
+
     permitted_ids = set(
         session.scalars(
             select(DatasetPermission.dataset_id).where(

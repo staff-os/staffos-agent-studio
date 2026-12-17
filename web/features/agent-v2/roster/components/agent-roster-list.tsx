@@ -28,6 +28,7 @@ import AppIcon from '@/app/components/base/app-icon'
 import { CardStatus } from '@/app/components/base/card-status'
 import { MAIN_NAV_APP_CARD_GRID_CLASS_NAME } from '@/app/components/main-nav/app-card-grid'
 import { toast } from '@/app/notifications'
+import { usePortalAccessGrantsEntry } from '@/staffos/portal-access/grants-entry'
 import { getAgentACLCapabilities, getAgentDefaultSection } from '@/features/agent-v2/acl'
 import { DeleteAgentForm } from '@/features/agent-v2/delete-agent-form'
 import { useCanCreateAgents } from '@/features/agent-v2/permissions'
@@ -128,6 +129,7 @@ function AgentRosterPlaceholderState({
 type AgentCardActionMenuItemsProps = {
   kind: 'context' | 'menu'
   isExporting: boolean
+  onAccessConfig?: () => void
   onDelete?: () => void
   onDuplicate?: () => void
   onEdit?: () => void
@@ -137,6 +139,7 @@ type AgentCardActionMenuItemsProps = {
 function AgentCardActionMenuItems({
   kind,
   isExporting,
+  onAccessConfig,
   onDelete,
   onDuplicate,
   onEdit,
@@ -168,7 +171,13 @@ function AgentCardActionMenuItems({
           <span>{tAgent(($) => $.exportAgent)}</span>
         </ActionItem>
       )}
-      {onDelete && (onEdit || onDuplicate || onExport) && <ActionSeparator />}
+      {onAccessConfig && (
+        <MenuItem className="gap-2" onClick={onAccessConfig}>
+          <span aria-hidden className="i-ri-lock-line size-4 shrink-0 text-text-tertiary" />
+          <span>{tCommon(($) => $['staffos.portalAccess.title'])}</span>
+        </MenuItem>
+      )}
+      {onDelete && (onEdit || onDuplicate || onExport || onAccessConfig) && <ActionSeparator />}
       {onDelete && (
         <ActionItem variant="destructive" className="gap-2" onClick={onDelete}>
           <span aria-hidden className="i-ri-delete-bin-line size-4 shrink-0" />
@@ -203,11 +212,19 @@ function AgentRosterItem({
   const capabilities = getAgentACLCapabilities(agent.permission_keys)
   const isPreviewOnly = agent.permission_keys?.length === 1 && capabilities.canPreview
   const canDuplicate = useCanCreateAgents() && capabilities.canPreview
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  const portalAccessAccess = usePortalAccessGrantsEntry({
+    kind: 'agents',
+    resourceId: agent.id,
+    resourceName: agent.name,
+    canManage: capabilities.canAccessConfig,
+  })
   const hasActions =
     capabilities.canEdit ||
     canDuplicate ||
     capabilities.canImportExportDSL ||
-    capabilities.canDelete
+    capabilities.canDelete ||
+    !!portalAccessAccess.onOpen
   const defaultSection = getAgentDefaultSection(capabilities)
   const updatedAt =
     agent.updated_at != null
@@ -315,6 +332,7 @@ function AgentRosterItem({
             <AgentCardActionMenuItems
               kind="context"
               isExporting={isExporting}
+              onAccessConfig={portalAccessAccess.onOpen}
               onEdit={capabilities.canEdit ? () => editDialog.openWithPayload(agent) : undefined}
               onDuplicate={canDuplicate ? () => duplicateDialog.openWithPayload(agent) : undefined}
               onExport={capabilities.canImportExportDSL ? handleExport : undefined}
@@ -345,6 +363,7 @@ function AgentRosterItem({
                 <AgentCardActionMenuItems
                   kind="menu"
                   isExporting={isExporting}
+                  onAccessConfig={portalAccessAccess.onOpen}
                   onEdit={
                     capabilities.canEdit ? () => editDialog.openWithPayload(agent) : undefined
                   }
@@ -404,6 +423,7 @@ function AgentRosterItem({
           )}
         </div>
       </div>
+      {portalAccessAccess.dialog}
     </li>
   )
 }

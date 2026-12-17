@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { getAgentACLCapabilities } from '@/features/agent-v2/acl'
 import { AccessControlEntry } from '@/features/network-access/app-binding'
 import { consoleQuery } from '@/service/console'
@@ -26,6 +27,7 @@ type AgentAccessPageProps = {
 export function AgentAccessPage({ agentId }: AgentAccessPageProps) {
   const { t } = useTranslation(['agentV2'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const agentQuery = useQuery(
     consoleQuery.agent.byAgentId.get.queryOptions({
       input: {
@@ -47,13 +49,15 @@ export function AgentAccessPage({ agentId }: AgentAccessPageProps) {
           </h2>
           <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-0.5 system-xs-regular text-text-tertiary">
             <span>{t(($) => $['agentDetail.access.description'])}</span>
-            <TextLink
-              href={docLink('/use-dify/publish/webapp/web-app-settings')}
-              target="_blank"
-              className="shrink-0"
-            >
-              {t(($) => $['agentDetail.access.learnMore'])}
-            </TextLink>
+            {docLinkEnabled && (
+              <TextLink
+                href={docLink('/use-dify/publish/webapp/web-app-settings')}
+                target="_blank"
+                className="shrink-0"
+              >
+                {t(($) => $['agentDetail.access.learnMore'])}
+              </TextLink>
+            )}
           </p>
         </div>
         {agent?.app_id && !agent.hidden_app_backed && capabilities.canViewAccessPoint && (

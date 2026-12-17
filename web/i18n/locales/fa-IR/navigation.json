@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "همه ابزارهای موجود در فضای کاری شما — ابزارهای داخلی و یکپارچه‌سازی‌های نصب‌شده از Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "ایجاد فضای کاری",
+  "workspaces.current": "فضای کاری فعلی",
+  "workspaces.deleteConfirm": "این فضای کاری خالی حذف شود؟ همه عضویت‌ها حذف و فضا غیرفعال می‌شود. ابتدا برنامه‌ها، مجموعه‌داده‌ها، عامل‌ها و مهارت‌ها را حذف کنید.",
+  "workspaces.name": "نام فضای کاری",
+  "workspaces.scopeAll": "همه فضاهای کاری",
+  "workspaces.scopeMine": "فضاهای کاری من",
+  "workspaces.switch": "تغییر",
+  "workspaces.title": "فضاهای کاری"
 }

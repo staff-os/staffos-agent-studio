@@ -1,0 +1,398 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              ui-sans-serif,
+              system-ui,
+              -apple-system,
+              'Segoe UI',
+              'PingFang SC',
+              'Microsoft YaHei',
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #0033ff;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #002cde;
+          }
+          .panel {
+            border-radius: 12px;
+            border: 0.5px solid #ffffff;
+            background: #ffffff;
+            box-shadow: 0 1px 2px 0 rgba(9, 9, 11, 0.04);
+            overflow: hidden;
+          }
+          .sec-title {
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 600;
+            color: #101828;
+          }
+          .row {
+            display: grid;
+            grid-template-columns: 132px 116px 1fr;
+            align-items: start;
+            gap: 12px;
+            padding: 10px 16px;
+            border-top: 1px solid rgba(16, 24, 40, 0.04);
+          }
+          .head {
+            padding: 8px 16px;
+            background: #f9fafb;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #676f83;
+          }
+          .name {
+            font-size: 13px;
+            line-height: 18px;
+            font-weight: 600;
+            color: #101828;
+          }
+          .path {
+            font-size: 12px;
+            line-height: 18px;
+            color: #676f83;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          }
+          .note {
+            font-size: 12px;
+            line-height: 18px;
+            color: #495464;
+          }
+          .li {
+            display: flex;
+            gap: 8px;
+            font-size: 12px;
+            line-height: 19px;
+            color: #495464;
+          }
+          .num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            flex: 0 0 auto;
+            margin-top: 1px;
+            border-radius: 5px;
+            background: rgba(0, 51, 255, 0.08);
+            color: #0033ff;
+            font-size: 10px;
+            font-weight: 600;
+          }
+          .code {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(200, 206, 218, 0.25);
+            color: #354052;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11px;
+          }
+          .swatch {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+          }
+          .chipbar {
+            height: 28px;
+            border-radius: 7px;
+            border: 0.5px solid rgba(16, 24, 40, 0.08);
+          }
+          .swatch-name {
+            font-size: 11px;
+            line-height: 14px;
+            color: #676f83;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          }
+        </style>
+      </helmet>
+
+      <div
+        style="
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          width: 1000px;
+          height: 900px;
+          padding: 24px;
+          background: #f2f4f7;
+          box-sizing: border-box;
+          overflow: hidden;
+        "
+      >
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="font-size: 24px; line-height: 1.2; font-weight: 600; color: #101828">
+            导航改版说明
+          </div>
+          <div style="font-size: 13px; line-height: 18px; color: #676f83">
+            五项主功能的命名、归属，以及如何在不激化上游合并冲突的前提下落地
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="row head" style="border-top: none">
+            <div>新菜单</div>
+            <div>路由</div>
+            <div>与现状的差异</div>
+          </div>
+          <div class="row">
+            <div class="name">工作室</div>
+            <div class="path">/apps</div>
+            <div class="note">
+              名称与路由都不变。它已经是编排应用与工作流的地方，改名只会让老用户重新找入口。
+            </div>
+          </div>
+          <div class="row">
+            <div class="name">智能体</div>
+            <div class="path">/agents</div>
+            <div class="note">
+              现状菜单里写的是英文
+              <span class="code">Agents</span>。中文界面下统一为「智能体」，Beta 标记保留。
+            </div>
+          </div>
+          <div class="row">
+            <div class="name">知识库</div>
+            <div class="path">/datasets</div>
+            <div class="note">名称与路由都不变。</div>
+          </div>
+          <div class="row">
+            <div class="name">模型服务</div>
+            <div class="path">/integrations/model-provider</div>
+            <div class="note">
+              从「集成」里拆出，指向已有的模型供应商页——拆的是顶层导航，不是新建页面，所以现有链接和收藏夹全部照旧。叫「模型服务」而不是「模型接入」，因为这一屏除了接入还管默认模型、负载均衡与用量。
+            </div>
+          </div>
+          <div class="row">
+            <div class="name">工具</div>
+            <div class="path">/integrations/tools/built-in</div>
+            <div class="note">
+              同样从「集成」里拆出，落到工具列表首页。高亮规则写成「<span class="code"
+                >/integrations</span
+              >
+              下除模型供应商外的全部页面」，所以数据源、端点、触发器这些也归它，上游日后新增的分类不会变成没有归属的孤儿路径。
+            </div>
+          </div>
+          <div class="row">
+            <div class="name" style="color: #676f83">集成</div>
+            <div class="path" style="color: #98a2b2">—</div>
+            <div class="note">
+              这一级取消。它同时装着模型和工具两类完全不同的东西，用户要点两层才知道自己要找的在哪一边。
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            flex: 1 1 auto;
+            min-height: 0;
+          "
+        >
+          <div
+            class="panel"
+            style="display: flex; flex-direction: column; gap: 10px; padding: 16px"
+          >
+            <div class="sec-title">为什么按「构建 / 接入」分组</div>
+            <div class="note">
+              拆出两项之后一级菜单有六个，平铺会失去层次。分组把它们按使用频率和角色分开：
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 2px">
+              <div class="li">
+                <span class="num">1</span
+                ><span
+                  ><span style="color: #101828; font-weight: 600">构建</span
+                  >（工作室、智能体、知识库）是业务人员每天进出的地方。</span
+                >
+              </div>
+              <div class="li">
+                <span class="num">2</span
+                ><span
+                  ><span style="color: #101828; font-weight: 600">接入</span
+                  >（模型服务、工具）是平台管理员配置一次、长期不动的地方。</span
+                >
+              </div>
+              <div class="li">
+                <span class="num">3</span
+                ><span>主页不入组，保持在顶部作为回到概览的固定入口。</span>
+              </div>
+            </div>
+            <div
+              class="note"
+              style="
+                margin-top: 4px;
+                padding-top: 10px;
+                border-top: 1px solid rgba(16, 24, 40, 0.04);
+              "
+            >
+              分组标题只是一行 12px 灰字，不可点击、不占交互层级，视觉成本接近于零。
+            </div>
+            <div class="sec-title" style="margin-top: 6px">已按部署策略裁剪的入口</div>
+            <div class="note">
+              Marketplace
+              与其他公网入口在私有化部署下不出现，工具改为通过离线插件包导入——这与仓库里已有的裁剪保持一致，不在本次设计中恢复。
+            </div>
+          </div>
+
+          <div
+            class="panel"
+            style="display: flex; flex-direction: column; gap: 10px; padding: 16px"
+          >
+            <div class="sec-title">落地策略：把改动挡在上游文件之外</div>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div class="li">
+                <span class="num">1</span
+                ><span
+                  ><span style="color: #101828; font-weight: 600">已实现。</span
+                  >导航项是纯数据。上游数组原样保留、改名为
+                  <span class="code">UPSTREAM_MAIN_NAV_ROUTES</span>，再经
+                  <span class="code">staffos/main-nav-routes</span> 的
+                  <span class="code">applyMainNavOverlay</span> 输出。上游文件的改动是 4
+                  行，全部落在数组字面量之外——而合并冲突恰恰只发生在数组内部。</span
+                >
+              </div>
+              <div class="li">
+                <span class="num">2</span
+                ><span
+                  ><span style="color: #101828; font-weight: 600">已实现。</span>overlay
+                  默认关闭，由
+                  <span class="code">NEXT_PUBLIC_SPLIT_INTEGRATIONS_NAV</span>
+                  打开。这一条是关键：上游那份 1400
+                  行的导航测试断言了「集成」这一项，默认不改行为，它就一行都不用动。</span
+                >
+              </div>
+              <div class="li">
+                <span class="num">3</span
+                ><span
+                  ><span style="color: #101828; font-weight: 600">已实现。</span>工具复用上游的
+                  <span class="code">menus.tools</span>；模型与智能体两项走
+                  <span class="code">staffos/i18n-overlay</span> 的自有键（<span class="code"
+                    >staffos.mainNav.models</span
+                  >、<span class="code">staffos.mainNav.agents</span>），上游
+                  <span class="code">web/i18n/**</span> 一个字都没动。智能体那项上游写死英文
+                  <span class="code">label: 'Agents'</span>，由 overlay 换成翻译键。</span
+                >
+              </div>
+              <div class="li">
+                <span class="num">4</span
+                ><span
+                  ><span style="color: #101828; font-weight: 600">已实现。</span
+                  >分组标题与「最近打开」是
+                  <span class="code">MainNav</span> 里新增的两个渲染分支，与既有
+                  <span class="code">nav-link</span> 并列，不修改它。分组本身是
+                  <span class="code">staffos/main-nav-groups</span>
+                  里的纯函数，未开关时返回单个无标题分组，渲染出的 DOM
+                  与上游今天一模一样。「最近打开」复用主页「继续工作」那条
+                  <span class="code">apps.recent</span> 查询，同一个缓存键，不额外发请求。</span
+                >
+              </div>
+              <div class="li">
+                <span class="num">5</span
+                ><span
+                  >视觉零新增变量：本稿所有颜色、字号、圆角、阴影都取自
+                  <span class="code">packages/dify-ui</span> 的现有
+                  token，没有自定义调色板，所以主题文件不需要改。</span
+                >
+              </div>
+            </div>
+            <div
+              class="note"
+              style="
+                margin-top: auto;
+                padding-top: 10px;
+                border-top: 1px solid rgba(16, 24, 40, 0.04);
+              "
+            >
+              长期需要维护的上游改动点只有两个：<span class="code">routes.ts</span> 的 4 行，和
+              <span class="code">env.ts</span> 里按字母序插入的一个变量。两处都建议单独成一个
+              commit，方便日后 rebase 时定位。
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="panel"
+          style="display: flex; flex-direction: column; gap: 12px; padding: 16px; flex: 0 0 auto"
+        >
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span class="sec-title">本稿用到的 token</span>
+            <span style="font-size: 12px; line-height: 16px; color: #98a2b2"
+              >全部来自 packages/dify-ui/src/themes/light.css</span
+            >
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+            <div class="swatch">
+              <div class="chipbar" style="background: #0033ff"></div>
+              <div class="swatch-name">accent #0033ff</div>
+            </div>
+            <div class="swatch">
+              <div class="chipbar" style="background: #101828"></div>
+              <div class="swatch-name">text-primary</div>
+            </div>
+            <div class="swatch">
+              <div class="chipbar" style="background: #676f83"></div>
+              <div class="swatch-name">text-tertiary</div>
+            </div>
+            <div class="swatch">
+              <div class="chipbar" style="background: #f2f4f7"></div>
+              <div class="swatch-name">bg-body</div>
+            </div>
+            <div class="swatch">
+              <div class="chipbar" style="background: #fcfcfd"></div>
+              <div class="swatch-name">card-bg</div>
+            </div>
+            <div class="swatch">
+              <div class="chipbar" style="background: #f9fafb"></div>
+              <div class="swatch-name">bg-section</div>
+            </div>
+          </div>
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px 20px;
+              font-size: 12px;
+              line-height: 18px;
+              color: #495464;
+            "
+          >
+            <span
+              >字阶
+              <span class="code"
+                >10/12 · 11/14 · 12/16 · 13/16 · 14/20 · 15/20 · 18/1.2 · 20/1.2 · 24/1.2</span
+              ></span
+            >
+            <span>控件高 <span class="code">28 / 32 / 36</span></span>
+            <span
+              >圆角 <span class="code">5 标签 · 8 控件与二级导航 · 10 主导航 · 12 卡片</span></span
+            >
+            <span>卡片描边 <span class="code">0.5px #ffffff</span></span>
+            <span>侧栏宽 <span class="code">248px</span></span>
+          </div>
+        </div>
+      </div>
+    </x-dc>
+    <script data-dc-script data-props='{"$preview":{"width":1000,"height":900}}'>
+      class Component extends DCLogic {
+        renderVals() {
+          return {}
+        }
+      }
+    </script>
+  </body>
+</html>

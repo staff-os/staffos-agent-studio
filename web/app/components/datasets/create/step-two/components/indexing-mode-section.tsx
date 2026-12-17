@@ -28,6 +28,7 @@ import RetrievalMethodConfig from '@/app/components/datasets/common/retrieval-me
 import { ModelSelector } from '@/app/components/header/account-setting/model-provider-page/model-selector'
 import { useDocLink } from '@/context/i18n'
 import { ChunkingMode, IndexingType } from '@/models/datasets'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import Link from '@/next/link'
 import { indexMethodIcon } from '../../icons'
 import s from '../index.module.css'
@@ -74,6 +75,8 @@ export const IndexingModeSection = ({
 }: IndexingModeSectionProps) => {
   const { t } = useTranslation(['datasetCreation', 'datasetSettings'])
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
 
   const getIndexingTechnique = () => indexType
   const economicalDisabledReason = (() => {
@@ -230,12 +233,14 @@ export const IndexingModeSection = ({
               {t(($) => $['form.retrievalSetting.title'], { ns: 'datasetSettings' })}
             </h2>
             <div className="body-xs-regular text-text-tertiary">
-              <TextLink
-                target="_blank"
-                href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
-              >
-                {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
-              </TextLink>
+              {docLinkEnabled && (
+                <TextLink
+                  target="_blank"
+                  href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
+                >
+                  {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
+                </TextLink>
+              )}
               {t(($) => $['form.retrievalSetting.longDescription'], { ns: 'datasetSettings' })}
             </div>
           </div>

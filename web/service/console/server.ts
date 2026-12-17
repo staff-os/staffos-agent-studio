@@ -56,13 +56,18 @@ const getConsoleRequestIdentity = cache(async () => {
   return {
     cookie: requestHeaders.get('cookie') || undefined,
     csrfToken: cookieStore.get(CSRF_COOKIE_NAME())?.value,
+    // [staffos] injection point -- see docs/staffos/injection-points.md
+    // The portal-access gateway pins a session to the browser it signed in with, and the API
+    // re-checks that session on every console call -- server renders included.
+    userAgent: requestHeaders.get('user-agent') || undefined,
   }
 })
 
 export const getServerConsoleRequestHeaders = async () => {
-  const { cookie, csrfToken } = await getConsoleRequestIdentity()
+  const { cookie, csrfToken, userAgent } = await getConsoleRequestIdentity()
   const requestHeaders = new Headers({ Accept: 'application/json' })
   if (cookie) requestHeaders.set('cookie', cookie)
+  if (userAgent) requestHeaders.set('user-agent', userAgent)
   if (csrfToken) requestHeaders.set(CSRF_HEADER_NAME, csrfToken)
   return requestHeaders
 }

@@ -50,5 +50,13 @@
   "settings.trigger": "觸發器",
   "settings.workspace": "工作區",
   "toolsPage.description": "工作區中所有可用工具，包括內建工具和從 Marketplace 安裝的整合。",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "建立工作空間",
+  "workspaces.current": "目前工作空間",
+  "workspaces.deleteConfirm": "確定刪除此空工作空間？刪除後將停用空間並移除所有成員關聯。請先清理其中的應用程式、知識庫、代理程式和技能。",
+  "workspaces.name": "工作空間名稱",
+  "workspaces.scopeAll": "全部工作空間",
+  "workspaces.scopeMine": "我的工作空間",
+  "workspaces.switch": "切換",
+  "workspaces.title": "工作空間管理"
 }

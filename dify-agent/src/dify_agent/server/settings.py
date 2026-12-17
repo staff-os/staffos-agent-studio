@@ -145,6 +145,14 @@ class ServerSettings(BaseSettings):
     trajectory_schedule_delay_ms: int = Field(default=5000, gt=0)
     trajectory_export_timeout_ms: int = Field(default=5000, gt=0)
     shell_redact_patterns: str = ""
+    sandbox_offline_dependencies: bool = Field(
+        default=False,
+        description=(
+            "Sandbox has no public internet access and its dependencies are baked into the image. "
+            "Tells the agent to prefer preinstalled packages instead of installing at runtime."
+        ),
+        validation_alias="DIFY_AGENT_SANDBOX_OFFLINE_DEPENDENCIES",
+    )
     outbound_http_connect_timeout: float = Field(default=10.0, ge=0)
     outbound_http_read_timeout: float = Field(default=600.0, ge=0)
     outbound_http_write_timeout: float = Field(default=30.0, ge=0)

@@ -8,6 +8,7 @@ import { useAtomValue } from 'jotai'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import VectorSpaceAdmissionAlert from '@/app/components/datasets/common/vector-space-admission-alert'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { deploymentEditionAtom } from '@/features/system-features/state'
 import { useDatasetApiAccessUrl } from '@/hooks/use-api-access-url'
 import Link from '@/next/link'
@@ -65,18 +66,21 @@ const ActionButtons = ({
   onNavigateToDocuments: () => void
 }) => {
   const { t } = useTranslation(['datasetCreation'])
+  const docLinkEnabled = useDocLinkEnabled()
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-2 py-2">
-      <Link
-        href={apiReferenceUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(buttonVariants(), 'w-fit')}
-      >
-        <span aria-hidden="true" className="i-ri-terminal-box-line size-4" />
-        <span>Access the API</span>
-      </Link>
+      {docLinkEnabled && (
+        <Link
+          href={apiReferenceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(buttonVariants(), 'w-fit')}
+        >
+          <span aria-hidden="true" className="i-ri-terminal-box-line size-4" />
+          <span>Access the API</span>
+        </Link>
+      )}
       <Link
         href={documentsHref}
         className={cn(buttonVariants({ variant: 'primary' }), 'w-fit')}

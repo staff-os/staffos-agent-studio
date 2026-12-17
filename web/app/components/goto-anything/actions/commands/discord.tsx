@@ -1,8 +1,10 @@
 import type { SlashCommand } from './types'
+import { communityLinksEnabled } from '@/staffos/community-links'
 
 const DISCORD_URL = 'https://discord.gg/5AEfbxcd9k'
 
 export const discordCommand: SlashCommand = {
+  isAvailable: () => communityLinksEnabled(),
   name: 'discord',
   description: 'Open Discord community',
   mode: 'direct',

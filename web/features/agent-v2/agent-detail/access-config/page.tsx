@@ -8,12 +8,26 @@ import { useTranslation } from 'react-i18next'
 import { useLocale } from '#i18n'
 import AccessRulesEditor from '@/app/components/access-rules-editor'
 import { RESOURCE_ACCESS_SETTINGS_PAGE_SIZE } from '@/app/components/access-rules-editor/constants'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
+import { PortalAccessResourceGrantsPage } from '@/staffos/portal-access/resource-grants'
 import { useAgentPermissions } from '@/features/agent-v2/permissions'
 import { getAccessControlTemplateLanguage } from '@/i18n/language'
 import { consoleQuery } from '@/service/console'
 import { keepPreviousDataForKey } from '@/service/query-placeholder'
 
+// [staffos] injection point -- see docs/staffos/injection-points.md
+// With portal-access on, agent access is portal-access grants rather than enterprise RBAC policies.
 export function AgentAccessConfigPage({ agentId }: { agentId: string }) {
+  const portalAccessEnabled = usePortalAccessEnabled()
+  const { canAccessConfig } = useAgentPermissions(agentId)
+  if (portalAccessEnabled)
+    return canAccessConfig ? (
+      <PortalAccessResourceGrantsPage kind="agents" resourceId={agentId} />
+    ) : null
+  return <RbacAgentAccessConfigPage agentId={agentId} />
+}
+
+function RbacAgentAccessConfigPage({ agentId }: { agentId: string }) {
   const { t } = useTranslation(['common', 'permission', 'navigation'])
   const language = getAccessControlTemplateLanguage(useLocale())
   const { agentQuery, canAccessConfig } = useAgentPermissions(agentId)

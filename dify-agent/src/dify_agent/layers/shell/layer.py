@@ -7,8 +7,9 @@ from contextlib import AsyncExitStack
 import json
 import logging
 import re
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
-from typing import ClassVar, NotRequired, Protocol, TypedDict, override, runtime_checkable
+from typing import ClassVar, NotRequired, Protocol, Self, TypedDict, override, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, field_validator, model_validator
 from pydantic_ai import RunContext
@@ -17,7 +18,6 @@ from pydantic_ai.capabilities.abstract import WrapRunHandler
 from pydantic_ai.messages import ToolReturn
 from pydantic_ai.run import AgentRunResult
 from pydantic_ai.toolsets import FunctionToolset
-from typing_extensions import Self
 
 from dify_agent.adapters.shell.protocols import (
     CompleteShellCommandResult,
@@ -29,12 +29,11 @@ from dify_agent.agent_stub.protocol import AGENT_STUB_AUTH_JWE_ENV_VAR
 from dify_agent.agent_stub.shell_env import build_shell_agent_stub_env
 from dify_agent.layers.execution_context import DifyExecutionContextLayerConfig
 from dify_agent.layers.runtime.layer import Capability as RuntimeCapability
-from dify_agent.runtime.context import Deps
 from dify_agent.layers.shell.configs import DifyShellLayerConfig
 from dify_agent.layers.shell.output_text import normalized_output_text, utf8_prefix, utf8_suffix
 from dify_agent.runtime.command_runner import execute_complete_with_commands
+from dify_agent.runtime.context import Deps
 from dify_agent.runtime_backend import BindingLostError, RuntimeLease
-
 
 logger = logging.getLogger(__name__)
 
@@ -115,7 +114,9 @@ shell_run script rules:
 - The script argument can be a normal shell script or a shebang script.
 - If the first line is a shebang, the shell executes the script directly.
 
-Tips:
+"""
+# [staffos] The two CJK font bullets below are ours -- see docs/staffos/injection-points.md
+_ONLINE_DEPENDENCY_PROMPT = """Tips:
 
 - Python 3.13, uv, pip, Node.js, pnpm, and pnx are preinstalled in the local sandbox.
 - For one-off Python dependencies, prefer a uv script with a PEP 723 dependency header or:
@@ -128,6 +129,14 @@ Tips:
   `PNPM_HOME=$HOME/.local/share/pnpm PATH=$HOME/.local/share/pnpm/bin:$PATH pnpm add -g <package>`.
   Installed commands land in `$PNPM_HOME/bin`; run them by full path or with the same PATH prefix.
 - For one-off Node.js CLIs, prefer `pnx <command> [args]`.
+- The sandbox image ships fonts under `/usr/share/fonts`. For a PDF with Chinese text, register the
+  TrueType font `/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc`; the Noto CJK fonts next to it use
+  PostScript outlines, which reportlab cannot register.
+- Registering it is only half the job: put that font on every style you draw with. reportlab hardcodes
+  `Courier` on the `Code` and `Definition` styles of `getSampleStyleSheet()`, and leaves table styles,
+  bullet fonts and bare `canvas.setFont` calls on `Helvetica`. Chinese left on a builtin font is dropped
+  silently -- reportlab substitutes ZapfDingbats black squares instead of failing -- so check the result
+  with `pdffonts <file>` (ZapfDingbats must not appear) or by searching the text in `pdftotext <file> -`.
 - Do not install new packages into system or image tool paths such as `/usr/local`, `/usr`, or `/opt/dify-agent-tools`.
 - If you need MCP, install the MCP server in the shell environment and start that server when you use it.
 
@@ -148,6 +157,47 @@ from rich import print
 
 response = httpx.get("https://example.com", timeout=10)
 print(f"[green]status:[/green] {response.status_code}")
+[end script]"""
+# [staffos] The two CJK font bullets below are ours -- see docs/staffos/injection-points.md
+_OFFLINE_DEPENDENCY_PROMPT = """Tips:
+
+- Python 3.13, uv, pip, Node.js, pnpm, and pnx are preinstalled in the local sandbox.
+- This sandbox has no public internet access. Dependencies are baked into the sandbox image at
+  build time, so always prefer packages that are already installed over installing new ones.
+- Check what is available before writing a script, for example `python3 -c "import pandas"`,
+  `python3 -m pip list`, or `command -v <cli>`.
+- Run Python scripts with the preinstalled interpreter: `python3 <script>`. Do not add a PEP 723
+  dependency header and do not use `uv run --with <package>`; both resolve dependencies over the
+  network and fail here.
+- Prefer the Python standard library when a preinstalled third-party package is not available.
+- Installing is still possible but only succeeds for packages present in the image's local
+  wheelhouse (`/opt/dify-agent-tools/wheelhouse`) or on a configured internal mirror:
+  `python3 -m pip install --user <package>` installs into `$HOME/.local`; add `$HOME/.local/bin`
+  to PATH when you need console scripts.
+- Treat a failed install as a missing capability, not a transient error. Do not retry it with
+  other package managers or mirrors. Say what is missing and solve the task with what is available.
+- For Node.js, use the CLIs already on PATH. `pnx` and `pnpm add -g` need network access and fail here.
+- Fonts baked into the image live under `/usr/share/fonts`. For a PDF with Chinese text, register the
+  TrueType font `/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc`; the Noto CJK fonts next to it use
+  PostScript outlines, which reportlab cannot register.
+- Registering it is only half the job: put that font on every style you draw with. reportlab hardcodes
+  `Courier` on the `Code` and `Definition` styles of `getSampleStyleSheet()`, and leaves table styles,
+  bullet fonts and bare `canvas.setFont` calls on `Helvetica`. Chinese left on a builtin font is dropped
+  silently -- reportlab substitutes ZapfDingbats black squares instead of failing -- so check the result
+  with `pdffonts <file>` (ZapfDingbats must not appear) or by searching the text in `pdftotext <file> -`.
+- Do not install new packages into system or image tool paths such as `/usr/local`, `/usr`, or `/opt/dify-agent-tools`.
+- If you need MCP, use an MCP server already installed in the shell environment and start that server when you use it.
+
+Example shell_run script:
+
+[begin script]
+#!/usr/bin/env python3
+import csv
+import json
+from pathlib import Path
+
+rows = list(csv.DictReader(Path("input.csv").open(encoding="utf-8")))
+print(json.dumps({"rows": len(rows)}, ensure_ascii=False))
 [end script]"""
 _BUILD_DRAFT_WORKING_LOCATION_PROMPT = """Working location:
 
@@ -391,7 +441,10 @@ class ShellSession:
         context = self._resolve_execution_context()
         is_build_draft = context is not None and context.agent_config_version_kind == "build_draft"
         working = _BUILD_DRAFT_WORKING_LOCATION_PROMPT if is_build_draft else _DEFAULT_WORKING_LOCATION_PROMPT
-        sections = [_SHELL_LAYER_PREFIX_PROMPT, working]
+        dependency_prompt = (
+            _OFFLINE_DEPENDENCY_PROMPT if self.deps.services.sandbox_offline_dependencies else _ONLINE_DEPENDENCY_PROMPT
+        )
+        sections = [_SHELL_LAYER_PREFIX_PROMPT + dependency_prompt, working]
         if self.config.difyctl_token and self.agent_stub_tunnel_id is not None:
             sections.append(_DIFYCTL_GUIDANCE_PROMPT)
         return "\n\n".join(sections)
@@ -894,12 +947,12 @@ def _tagged_shell_observation(metadata: dict[str, object], output: str) -> str:
 
 
 __all__ = [
-    "Config",
-    "State",
-    "Capability",
-    "ShellSession",
-    "CompleteRemoteCommandResult",
     "DEFAULT_TERMINATE_GRACE_SECONDS",
     "DEFAULT_TIMEOUT_SECONDS",
+    "Capability",
+    "CompleteRemoteCommandResult",
+    "Config",
+    "ShellSession",
+    "State",
     "render_prompt_observation_from_result",
 ]

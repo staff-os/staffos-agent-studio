@@ -1,0 +1,33 @@
+# 构建 agent sandbox 镜像时额外安装的 apt 包（每行一个，# 开头为注释）。
+# 用于 skill 脚本依赖的系统级组件，避免运行时在内网中 apt-get install 失败。
+#
+# 示例：
+# libreoffice-calc
+# poppler-utils
+# ffmpeg
+# fonts-noto-cjk
+
+# ── 基本开发与脚本运行时依赖 ─────────────────────────────────────────────
+# 文本/数据处理
+poppler-utils          # pdftotext, pdftoppm — PDF 文本提取与转图片
+ghostscript            # ps2pdf, gs — PostScript/PDF 处理
+# 网络调试
+netcat-openbsd          # nc —端口探测、简单 TCP 连接
+iputils-ping            # ping —网络连通性检查
+dnsutils                # dig, nslookup —DNS 查询
+# 压缩/解压
+p7zip-full              # 7z —7zip 格式压缩解压
+# 文本处理工具
+dos2unix                # Windows 换行 → Unix 换行
+enca                    # 文件编码检测与转换
+
+# ── case-analysis-report 技能依赖 ──────────────────────────────────────────
+# render_report.py 生成 Word 报告时使用中文字体（方正小标宋简体/黑体/楷体/仿宋），
+# 需 CJK 字体支持，否则中文内容无法正常渲染
+fonts-noto-cjk
+
+# ── PDF 生成字体 ───────────────────────────────────────────────────────────
+# fonts-noto-cjk 只提供 CFF/PostScript 轮廓的 .ttc，reportlab 的 TTFont() 注册时会抛
+# "postscript outlines are not supported"，导致脚本生成中文 PDF 失败。这里再装一份
+# TrueType 轮廓的中文字体：/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc
+fonts-wqy-zenhei

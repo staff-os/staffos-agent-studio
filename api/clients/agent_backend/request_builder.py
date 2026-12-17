@@ -49,6 +49,8 @@ from dify_agent.protocol.tool_call_limits import ToolCallLimitSnapshot
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 from pydantic_ai.settings import ModelSettings
 
+from staffos import hooks  # [staffos] agent run limits seam
+
 AGENT_SOUL_PROMPT_LAYER_ID = "agent_soul_prompt"
 WORKFLOW_NODE_JOB_PROMPT_LAYER_ID = "workflow_node_job_prompt"
 WORKFLOW_USER_PROMPT_LAYER_ID = "workflow_user_prompt"
@@ -441,6 +443,8 @@ class AgentBackendRunRequestBuilder:
                 )
             )
 
+        # [staffos] Agent run limits: the enterprise layer appends its staffos_limits layer here.
+        layers = hooks.apply("agent_backend.run_layers", layers, metadata=run_input.metadata)
         return CreateRunRequest(
             composition=RunComposition(layers=layers),
             idempotency_key=run_input.idempotency_key,
@@ -591,6 +595,8 @@ class AgentBackendRunRequestBuilder:
                 )
             )
 
+        # [staffos] Agent run limits: the enterprise layer appends its staffos_limits layer here.
+        layers = hooks.apply("agent_backend.run_layers", layers, metadata=run_input.metadata)
         return CreateRunRequest(
             composition=RunComposition(layers=layers),
             idempotency_key=run_input.idempotency_key,

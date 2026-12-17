@@ -4,13 +4,14 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import override
 
-from sqlalchemy import Select, case, func, or_, select, update
+from sqlalchemy import Select, case, delete, func, or_, select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
 from core.human_input_v2.shared import AccountId
 from libs.datetime_utils import naive_utc_now
 from libs.pagination import paginate_query
+from machinery.context import RequestContext
 from models.account import (
     Account,
     AccountStatus,
@@ -23,8 +24,11 @@ from models.account import (
     TenantPluginAutoUpgradeStrategySetting,
     TenantStatus,
 )
+from models.agent import Agent
 from models.dataset import Dataset
+from models.knowledge_fs import KnowledgeFSControlSpace, KnowledgeFSControlSpaceState
 from models.model import App
+from models.skill import Skill
 from repositories.account.repository import SQLAlchemyAccountRepository
 from repositories.file.upload_file_repository import lock_and_validate_owned_upload_files_in_session
 from repositories.human_input_v2.sqlalchemy_contact_repository import SQLAlchemyContactRepository
@@ -37,12 +41,15 @@ from services.errors.base import NoPermissionError, PersistenceCommitOutcomeUnkn
 from services.errors.workspace import (
     MemberNotInTenantError,
     WorkspaceAlreadyHasOwnerError,
+    WorkspaceDeletionBlockedError,
+    WorkspaceManagementDeniedError,
     WorkspaceNotFoundError,
     WorkspaceNotLinkedError,
     WorkspaceOwnerNotFoundError,
 )
 from services.oauth_device_application_service import DeviceWorkspaceQuery
 from services.oauth_device_contracts import DeviceWorkspace
+from services.workspace.console_management_service import ManagedWorkspace, WorkspaceManagementOverview
 from services.workspace.contracts import (
     CreatedWorkspace,
     WorkspaceActivation,
@@ -72,6 +79,117 @@ class WorkspaceRepository(
 ):
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
+
+    def management_overview(self, context: RequestContext) -> WorkspaceManagementOverview:
+        """以数据库中的平台标记和成员角色计算可见空间；不自动授予跨空间访问权。"""
+        with self._session_factory() as session:
+            account = session.get(Account, context.account_id)
+            if account is None or account.status != AccountStatus.ACTIVE:
+                raise WorkspaceManagementDeniedError()
+            stmt = (
+                select(Tenant, TenantAccountJoin.role)
+                .outerjoin(
+                    TenantAccountJoin,
+                    (TenantAccountJoin.tenant_id == Tenant.id) & (TenantAccountJoin.account_id == context.account_id),
+                )
+                .where(Tenant.status == TenantStatus.NORMAL)
+                .order_by(Tenant.created_at.asc(), Tenant.id.asc())
+            )
+            if not account.is_platform_admin:
+                stmt = stmt.where(TenantAccountJoin.account_id == context.account_id)
+            rows = session.execute(stmt).all()
+            return WorkspaceManagementOverview(
+                workspaces=tuple(
+                    ManagedWorkspace(
+                        id=tenant.id,
+                        name=tenant.name,
+                        current=tenant.id == context.active_workspace_id,
+                        can_switch=role is not None,
+                        can_edit=account.is_platform_admin or TenantAccountRole.is_privileged_role(role),
+                        can_delete=tenant.id != context.active_workspace_id
+                        and (account.is_platform_admin or role == TenantAccountRole.OWNER),
+                    )
+                    for tenant, role in rows
+                ),
+                is_platform_admin=account.is_platform_admin,
+                can_create=account.is_platform_admin
+                or any(TenantAccountRole.is_privileged_role(role) for _, role in rows),
+            )
+
+    @staticmethod
+    def _managed_target(session: Session, context: RequestContext, workspace_id: str, *, deleting: bool) -> Tenant:
+        """锁定有效目标并核验平台或成员权限；失败不泄露未加入空间的信息。"""
+        account = session.get(Account, context.account_id)
+        if account is None or account.status != AccountStatus.ACTIVE:
+            raise WorkspaceManagementDeniedError()
+        tenant = session.get(Tenant, workspace_id, with_for_update=True)
+        if tenant is None or tenant.status != TenantStatus.NORMAL:
+            raise WorkspaceNotFoundError()
+        role = session.scalar(
+            select(TenantAccountJoin.role).where(
+                TenantAccountJoin.tenant_id == workspace_id,
+                TenantAccountJoin.account_id == context.account_id,
+            )
+        )
+        allowed = role == TenantAccountRole.OWNER if deleting else TenantAccountRole.is_privileged_role(role)
+        if not account.is_platform_admin and not allowed:
+            raise WorkspaceManagementDeniedError()
+        return tenant
+
+    def rename_managed(self, context: RequestContext, workspace_id: str, name: str) -> None:
+        """要求有效管理员身份和目标；事务内验证权限并改名，拒绝时不写入。"""
+        with self._session_factory.begin() as session:
+            tenant = self._managed_target(session, context, workspace_id, deleting=False)
+            tenant.name = name
+
+    def delete_managed(self, context: RequestContext, workspace_id: str) -> None:
+        """仅禁用非当前空空间；成员撤销与空间状态在同一事务提交，保留底层配置。"""
+        with self._session_factory.begin() as session:
+            tenant = self._managed_target(session, context, workspace_id, deleting=True)
+            if workspace_id == context.active_workspace_id:
+                raise WorkspaceDeletionBlockedError("Switch to another workspace before deleting this workspace.")
+            if any(
+                session.scalar(select(model.id).where(model.tenant_id == workspace_id).limit(1)) is not None
+                for model in (App, Dataset, Agent, Skill)
+            ):
+                raise WorkspaceDeletionBlockedError(
+                    "Remove apps, datasets, agents and skills before deleting the workspace."
+                )
+            if (
+                session.scalar(
+                    select(KnowledgeFSControlSpace.id)
+                    .where(
+                        KnowledgeFSControlSpace.tenant_id == workspace_id,
+                        KnowledgeFSControlSpace.knowledge_space_id.is_not(None),
+                        KnowledgeFSControlSpace.state != KnowledgeFSControlSpaceState.DELETED,
+                    )
+                    .limit(1)
+                )
+                is not None
+            ):
+                raise WorkspaceDeletionBlockedError("Remove KnowledgeFS spaces before deleting the workspace.")
+            account_ids = tuple(
+                session.scalars(
+                    select(TenantAccountJoin.account_id).where(
+                        TenantAccountJoin.tenant_id == workspace_id,
+                    )
+                )
+            )
+            from services.knowledge_fs.membership_changes import (
+                KnowledgeFSWorkspaceMembershipChange,
+                apply_workspace_membership_change,
+            )
+
+            if account_ids:
+                apply_workspace_membership_change(
+                    session=session,
+                    tenant_id=workspace_id,
+                    actor_account_id=context.account_id,
+                    account_ids=account_ids,
+                    change=KnowledgeFSWorkspaceMembershipChange.WORKSPACE_DELETED,
+                )
+            session.execute(delete(TenantAccountJoin).where(TenantAccountJoin.tenant_id == workspace_id))
+            tenant.status = TenantStatus.ARCHIVE
 
     @override
     def names_by_ids(self, workspace_ids: Sequence[str]) -> dict[str, str]:
@@ -869,10 +987,12 @@ class WorkspaceRepository(
 
     @override
     def rename(self, *, workspace_id: str, account_id: str, name: str) -> WorkspaceSnapshot:
+        """旧改名入口同样要求管理员权限；成功保留其余空间属性，失败不写入。"""
         with self._session_factory.begin() as session:
-            tenant = session.get(Tenant, workspace_id)
-            if tenant is None:
-                raise WorkspaceNotFoundError()
+            context = RequestContext(
+                request_id="", trace_id=None, account_id=account_id, active_workspace_id=workspace_id
+            )
+            tenant = self._managed_target(session, context, workspace_id, deleting=False)
             snapshot = self._account_snapshot(session, tenant, account_id)
             tenant.name = name
             return replace(snapshot, name=name)

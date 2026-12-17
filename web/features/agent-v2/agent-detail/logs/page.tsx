@@ -37,6 +37,7 @@ import { LogIdentityField } from '@/features/logs/filters/log-identity-picker'
 import { isLogTimePeriodRestricted } from '@/features/logs/filters/log-time-range'
 import { LogTimeRangePicker } from '@/features/logs/filters/log-time-range-picker'
 import { useDisplayTimezone } from '@/hooks/use-display-timezone'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { consoleQuery } from '@/service/console'
 import { keepPreviousDataForKey } from '@/service/query-placeholder'
 import { AgentDetailSectionSurface } from '../section-surface'
@@ -56,6 +57,7 @@ export function AgentLogsPage({ agentId }: AgentLogsPageProps) {
   const { t } = useTranslation(['agentV2'])
   useLogExportDownloadErrorNotice()
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const canExportLogs = useAtomValue(isCurrentWorkspaceManagerAtom)
   const timezone = useDisplayTimezone()
   const planState = useCloudSandboxPlanStatus()
@@ -149,13 +151,15 @@ export function AgentLogsPage({ agentId }: AgentLogsPageProps) {
             </h2>
             <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-0.5 system-xs-regular text-text-tertiary">
               <span>{t(($) => $['agentDetail.logs.description'])}</span>
-              <TextLink
-                href={docLink('/use-dify/monitor/logs')}
-                target="_blank"
-                className="shrink-0"
-              >
-                {t(($) => $['agentDetail.logs.learnMore'])}
-              </TextLink>
+              {docLinkEnabled && (
+                <TextLink
+                  href={docLink('/use-dify/monitor/logs')}
+                  target="_blank"
+                  className="shrink-0"
+                >
+                  {t(($) => $['agentDetail.logs.learnMore'])}
+                </TextLink>
+              )}
             </p>
           </div>
           {canExportLogs && timezone && (

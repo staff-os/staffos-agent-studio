@@ -32,6 +32,8 @@ import MessageLogModal from '@/app/components/base/message-log-modal'
 import PromptLogModal from '@/app/components/base/prompt-log-modal'
 import { WorkflowContextProvider } from '@/app/components/workflow/context'
 import { reportRequestError } from '@/app/query-error-toast'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+import { enterpriseModeEnabled } from '@/staffos/enterprise-flags'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import useTimestamp from '@/hooks/use-timestamp'
 import { consoleClient, consoleQuery } from '@/service/console'
@@ -206,6 +208,9 @@ function DetailPanel({ appDetail, detail, onFeedback, initialMessages }: IDetail
 
   const isChatMode = appDetail.mode !== 'completion'
   const isAdvanced = appDetail.mode === 'advanced-chat'
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // A message's log carries its execution trace, so every app type opens it, not a chatflow alone.
+  const openLog = isAdvanced || enterpriseModeEnabled() ? setSelectedLogItem : undefined
   const logKind = selectedLogItem?.workflow_run_id
     ? 'workflow'
     : selectedLogItem?.agent_thoughts?.length
@@ -270,6 +275,7 @@ function DetailPanel({ appDetail, detail, onFeedback, initialMessages }: IDetail
                 }}
                 isShowTextToSpeech
                 siteInfo={null}
+                onOpenLog={openLog}
               />
             </div>
           )
@@ -296,7 +302,7 @@ function DetailPanel({ appDetail, detail, onFeedback, initialMessages }: IDetail
               onAnnotationRemoved={handleAnnotationRemoved}
               onFeedback={onFeedback}
               noChatInput
-              onOpenLog={isAdvanced ? setSelectedLogItem : undefined}
+              onOpenLog={openLog}
               hideProcessDetail
               chatContainerInnerClassName="px-3"
               switchSibling={switchSibling}
@@ -339,7 +345,7 @@ function DetailPanel({ appDetail, detail, onFeedback, initialMessages }: IDetail
                 onAnnotationRemoved={handleAnnotationRemoved}
                 onFeedback={onFeedback}
                 noChatInput
-                onOpenLog={isAdvanced ? setSelectedLogItem : undefined}
+                onOpenLog={openLog}
                 hideProcessDetail
                 chatContainerInnerClassName="px-3"
                 switchSibling={switchSibling}

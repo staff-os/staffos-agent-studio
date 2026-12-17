@@ -55,6 +55,7 @@ from services.workflow.inspector_events import (
     publish_workflow_completed as _inspector_publish_workflow_completed,
 )
 from services.workflow.persistence import WorkflowExecutionRepository, WorkflowNodeExecutionRepository
+from staffos import hooks  # [staffos] operations overview
 
 
 @dataclass(slots=True)
@@ -204,6 +205,9 @@ class WorkflowPersistenceLayer(Layer):
 
         self._workflow_execution_repository.save_synchronously(workflow_execution)
         self._workflow_execution = workflow_execution
+        hooks.emit(
+            "workflow.run_started", workflow_run_id=execution_id, task_id=self._application_generate_entity.task_id
+        )
         tracing_hooks = application_tracing_hooks()
         if tracing_hooks is not None:
             tracing_hooks.freeze_workflow_run(

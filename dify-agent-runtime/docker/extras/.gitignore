@@ -1,0 +1,3 @@
+# 离线 wheel 属于构建产物，不入库
+wheelhouse/*
+!wheelhouse/.gitkeep

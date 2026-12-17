@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "워크스페이스에서 사용할 수 있는 모든 도구 — 내장 도구와 Marketplace에서 설치한 통합입니다.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "워크스페이스 만들기",
+  "workspaces.current": "현재 워크스페이스",
+  "workspaces.deleteConfirm": "이 빈 워크스페이스를 삭제할까요? 모든 멤버 연결이 제거되고 비활성화됩니다. 먼저 앱, 데이터셋, 에이전트, 스킬을 삭제하세요.",
+  "workspaces.name": "워크스페이스 이름",
+  "workspaces.scopeAll": "모든 워크스페이스",
+  "workspaces.scopeMine": "내 워크스페이스",
+  "workspaces.switch": "전환",
+  "workspaces.title": "워크스페이스 관리"
 }

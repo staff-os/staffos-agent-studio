@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "आपके workspace में उपलब्ध सभी टूल — built-in टूल और Marketplace से इंस्टॉल किए गए integrations।",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "कार्यस्थान बनाएँ",
+  "workspaces.current": "वर्तमान कार्यस्थान",
+  "workspaces.deleteConfirm": "यह खाली कार्यस्थान हटाएँ? सभी सदस्यताएँ हट जाएँगी और कार्यस्थान निष्क्रिय हो जाएगा। पहले ऐप, डेटासेट, एजेंट और कौशल हटाएँ।",
+  "workspaces.name": "कार्यस्थान का नाम",
+  "workspaces.scopeAll": "सभी कार्यस्थान",
+  "workspaces.scopeMine": "मेरे कार्यस्थान",
+  "workspaces.switch": "बदलें",
+  "workspaces.title": "कार्यस्थान"
 }

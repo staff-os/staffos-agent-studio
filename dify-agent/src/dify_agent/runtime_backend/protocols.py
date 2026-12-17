@@ -43,6 +43,21 @@ class RuntimeLease(Protocol):
         return None
 
 
+# [staffos] What a caller may ask of the container a backend is about to build. Every field
+# is optional and None means "the backend's own default" -- never "unlimited", which is what
+# a container runtime would read a zero as.
+@dataclass(frozen=True, slots=True)
+class SandboxContainerSpec:
+    image: str | None = None
+    memory_mb: int | None = None
+    cpus: float | None = None
+    pids_limit: int | None = None
+    #: Run inside the sandbox once it answers, after the canonical layout is in place. A
+    #: non-zero exit fails the create: a sandbox whose dependencies did not install is worse
+    #: than no sandbox, because the agent will fail later and somewhere less obvious.
+    setup_script: str | None = None
+
+
 @dataclass(frozen=True, slots=True)
 class ExecutionBindingCreateSpec:
     tenant_id: str
@@ -51,6 +66,12 @@ class ExecutionBindingCreateSpec:
     workspace_id: str
     existing_workspace_ref: str | None
     home_snapshot_ref: str | None = None
+    # [staffos] Per-sandbox overrides from a Managed Agents Environment. Optional, and a
+    # backend that cannot honour them is free to ignore it -- which is what every backend
+    # other than the Enterprise Gateway one does. Mirrors protocol.SandboxSpec rather than
+    # importing it: this module is the backend-neutral contract and has never depended on
+    # the wire DTOs, and the service layer already converts between the two.
+    sandbox_spec: SandboxContainerSpec | None = None
 
 
 @dataclass(frozen=True, slots=True)

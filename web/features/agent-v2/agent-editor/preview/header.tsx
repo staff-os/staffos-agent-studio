@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/too
 import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { AgentConfigureClearSessionConfirmDialog } from '../confirm-clear-session-dialog'
 
 type AgentConfigureRightPanelMode = 'build' | 'preview'
@@ -128,6 +129,7 @@ export function AgentPreviewHeader({
 }) {
   const { t } = useTranslation(['agentV2'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const buildLabel = t(($) => $['agentDetail.configure.rightPanel.build'])
   const buildTipBody = t(($) => $['agentDetail.configure.rightPanel.buildTipBody'])
   const previewLabel = t(($) => $['agentDetail.configure.rightPanel.preview'])
@@ -180,13 +182,15 @@ export function AgentPreviewHeader({
               >
                 <>
                   {buildTipBody}{' '}
-                  <TextLink
-                    href={docLink('/use-dify/build/new-agent/build#build-by-chatting')}
-                    target="_blank"
-                    className="body-xs-regular"
-                  >
-                    {learnMoreLabel}
-                  </TextLink>
+                  {docLinkEnabled && (
+                    <TextLink
+                      href={docLink('/use-dify/build/new-agent/build#build-by-chatting')}
+                      target="_blank"
+                      className="body-xs-regular"
+                    >
+                      {learnMoreLabel}
+                    </TextLink>
+                  )}
                 </>
               </AgentModeTipSection>
               <AgentModeTipSection

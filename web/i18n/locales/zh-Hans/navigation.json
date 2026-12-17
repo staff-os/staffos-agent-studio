@@ -50,5 +50,13 @@
   "settings.trigger": "触发器",
   "settings.workspace": "工作空间",
   "toolsPage.description": "工作区中所有可用的工具 —— 包括内置工具和从 Marketplace 安装的工具。",
-  "toolsPage.toolPlugin": "工具插件"
+  "toolsPage.toolPlugin": "工具插件",
+  "workspaces.create": "创建工作空间",
+  "workspaces.current": "当前工作空间",
+  "workspaces.deleteConfirm": "确定删除此空工作空间？删除后将禁用空间并移除所有成员关联。请先清理其中的应用、知识库、智能体和技能。",
+  "workspaces.name": "工作空间名称",
+  "workspaces.scopeAll": "全部工作空间",
+  "workspaces.scopeMine": "我的工作空间",
+  "workspaces.switch": "切换",
+  "workspaces.title": "工作空间管理"
 }

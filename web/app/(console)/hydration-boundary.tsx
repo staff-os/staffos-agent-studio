@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { ORPCError } from '@orpc/client'
 import { dehydrate, HydrationBoundary, noop } from '@tanstack/react-query'
 import { getQueryClient } from '@/app/get-query-client'
+import { needsStaffosSignin } from '@/staffos/staffos-session.server'
 import {
   redirectForBootstrapError,
   serverUserProfileQueryOptions,
@@ -42,6 +43,12 @@ export async function ConsoleHydrationBoundary({ children }: { children: ReactNo
   const accountProfileUrl = resolveServerConsoleApiUrl(ACCOUNT_PROFILE_PATH)
 
   if (accountProfileUrl) {
+    // [staffos] 首次进入工作室时没有可校验或续期的凭证，直接进入原有登录流程。
+    if (await needsStaffosSignin()) {
+      const currentPath = await getCurrentPath()
+      redirect(`/signin?redirect_url=${encodeURIComponent(currentPath)}`)
+    }
+
     try {
       await Promise.all([
         queryClient.query(serverUserProfileQueryOptions()),

@@ -2,6 +2,7 @@ import { ORPCError } from '@orpc/client'
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getQueryClient } from '@/app/get-query-client'
 import { getRouteMetadata } from '@/app/route-metadata'
+import { needsStaffosSignin } from '@/staffos/staffos-session.server'
 import {
   redirectForBootstrapError,
   serverUserProfileQueryOptions,
@@ -31,12 +32,14 @@ const handleProfileError = (error: unknown) => {
 export default async function SignIn() {
   const queryClient = getQueryClient()
 
-  if (resolveServerConsoleApiPrefix())
+  // [staffos] 浏览器只接收是否查询资料的标志。
+  const probeProfile = !(await needsStaffosSignin())
+  if (probeProfile && resolveServerConsoleApiPrefix())
     await queryClient.query(serverUserProfileQueryOptions()).catch(handleProfileError)
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <SignInPage />
+      <SignInPage probeProfile={probeProfile} />
     </HydrationBoundary>
   )
 }

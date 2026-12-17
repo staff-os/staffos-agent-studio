@@ -29,6 +29,7 @@ from domain.tracing.normalization import (
     sanitize,
 )
 from domain.tracing.sources import SourceNodeExecution
+from staffos import hooks
 
 type TraceSourceKind = Literal["message", "workflow", "node"]
 
@@ -379,7 +380,12 @@ class TraceRunAgg:
 
     def _stored_span(self, span: AgentTraceSpan) -> dict[str, Any]:
         stored = span.model_dump(mode="json")
-        stored["attributes"] = safe_attributes(span.attributes, capture_content=self.capture_content)
+        stored["attributes"] = hooks.apply(
+            "application_trace.span_ingested",
+            safe_attributes(span.attributes, capture_content=self.capture_content),
+            raw=span.attributes,
+            run=self,
+        )
         if not self.capture_content:
             stored["events"] = []
             stored["status_message"] = "Agent operation failed" if span.status == "error" else None

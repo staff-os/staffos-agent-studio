@@ -1,0 +1,19 @@
+/* [staffos] Enterprise skin — the single entry point imported by app/styles/tailwind-core.css.
+ *
+ * Must be imported AFTER '@langgenius/dify-ui/styles.css': palette.css redefines variables that
+ * upstream declares under the same selector and layer, so it only wins by coming later.
+ *
+ * Four files, split by how they are maintained:
+ *   - palette.css    generated from upstream's light.css (regenerate after a merge)
+ *   - components.css hand-written colour fixes outside light.css's reach
+ *   - tokens.css     hand-written radii, shadows and type faces
+ *   - nav-icons.css  generated from ./generate-nav-icons.ts (declares its own layer)
+ *
+ * There is no dark counterpart. The design system is light-only, and the app is pinned to the
+ * light theme in app/layout.tsx, so upstream's dark.css never applies.
+ */
+
+@import './palette.css' layer(base);
+@import './components.css' layer(base);
+@import './tokens.css';
+@import './nav-icons.css';

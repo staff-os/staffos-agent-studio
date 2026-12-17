@@ -5800,6 +5800,14 @@ export default interface Resources {
     'settings.workspace': 'WORKSPACE'
     'toolsPage.description': 'All tools available in your workspace — both built-in and installed from the Marketplace.'
     'toolsPage.toolPlugin': 'Tool Plugin'
+    'workspaces.create': 'Create workspace'
+    'workspaces.current': 'Current workspace'
+    'workspaces.deleteConfirm': 'Delete this empty workspace? All memberships will be removed and the workspace disabled. Remove its apps, datasets, agents and skills first.'
+    'workspaces.name': 'Workspace name'
+    'workspaces.scopeAll': 'All workspaces'
+    'workspaces.scopeMine': 'My workspaces'
+    'workspaces.switch': 'Switch'
+    'workspaces.title': 'Workspaces'
   }
   oauth: {
     'callback.error': 'Authorization failed'

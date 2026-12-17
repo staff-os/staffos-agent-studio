@@ -7,6 +7,7 @@ import { parseAsStringLiteral, useQueryState } from 'nuqs'
 import { useCallback } from 'react'
 import { useAgentConfigureData, useAgentPreviewEnabled } from './data'
 import { AgentRosterComposerSession } from './roster-session'
+import { enterpriseModeEnabled } from '@/staffos/enterprise-flags'
 import {
   AGENT_CONFIGURE_RIGHT_PANEL_MODES,
   agentConfigureComposerRebaseRevisionAtom,
@@ -41,7 +42,7 @@ function AgentConfigurePageContent({ agentId }: AgentConfigurePageProps) {
   const configureData = useAgentConfigureData(agentId, selectedVersionId)
   const agentPreviewEnabled = useAgentPreviewEnabled()
   const { canBuild, canTestAndRun } = configureData.capabilities
-  const previewEnabled = canTestAndRun && agentPreviewEnabled === true
+  const previewEnabled = canTestAndRun && (agentPreviewEnabled === true || enterpriseModeEnabled())
   const rightPanelMode =
     !canBuild || (requestedMode === 'preview' && previewEnabled) ? 'preview' : 'build'
   const changeRightPanelMode = useCallback(

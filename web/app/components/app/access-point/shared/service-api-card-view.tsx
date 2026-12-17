@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { AccessPointCard } from '@/app/components/base/access-point/card'
 import { AccessPointUrl } from '@/app/components/base/access-point/url'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import Link from '@/next/link'
 import { useAccessPointStatusLabel } from './use-access-point-status-label'
 import { getAppApiReferencePath } from './utils'
@@ -38,6 +39,7 @@ export function ServiceApiCardView({
 }: ServiceApiCardViewProps) {
   const { t } = useTranslation(['agentV2', 'appOverview', 'deployments'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const apiReferencePath = appMode ? getAppApiReferencePath(appMode) : undefined
   const apiReferenceUrl = apiReferencePath ? docLink(apiReferencePath) : undefined
   const statusLabel = useAccessPointStatusLabel(status)
@@ -59,7 +61,7 @@ export function ServiceApiCardView({
       actions={
         <>
           {apiKeyAction}
-          {available && apiReferenceUrl ? (
+          {!docLinkEnabled ? null : available && apiReferenceUrl ? (
             <Link
               href={apiReferenceUrl}
               target="_blank"

@@ -10,7 +10,8 @@ import NormalForm from './normal-form'
 import OneMoreStep from './one-more-step'
 import SwitchAccount from './switch-account'
 
-const SignInPage = () => {
+// [staffos] 其他登录入口默认沿用资料检查。
+const SignInPage = ({ probeProfile = true }: { probeProfile?: boolean }) => {
   const searchParams = useSearchParams()
   const { data: systemFeatures } = useSuspenseQuery(systemFeaturesQueryOptions())
   const { t } = useTranslation(['accountSettings'])
@@ -35,7 +36,7 @@ const SignInPage = () => {
   }
 
   if (!isEndUserSignIn(searchParams) && searchParams.get('step') === 'next') return <OneMoreStep />
-  return <NormalForm />
+  return <NormalForm probeProfile={probeProfile} />
 }
 
 export default SignInPage

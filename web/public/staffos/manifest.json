@@ -1,0 +1,39 @@
+{
+  "name": "智能体平台",
+  "short_name": "智能体平台",
+  "description": "构建企业级智能体与工作流",
+  "icons": [
+    {
+      "src": "icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#0f4d3a",
+  "background_color": "#fafaf7",
+  "display": "standalone",
+  "scope": "../",
+  "start_url": "../apps",
+  "orientation": "portrait-primary",
+  "categories": [
+    "productivity",
+    "utilities",
+    "developer"
+  ],
+  "lang": "zh-Hans",
+  "dir": "ltr",
+  "prefer_related_applications": false
+}

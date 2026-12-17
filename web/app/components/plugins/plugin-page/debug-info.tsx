@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
 import { consoleQuery } from '@/service/console'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import KeyValueItem from '../base/key-value-item'
 import { PluginSidecarPanel } from './plugin-sidecar-panel'
 
@@ -27,6 +28,7 @@ function DebugInfo({
 }: DebugInfoProps) {
   const { t } = useTranslation(['plugin'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const { data: info, isLoading } = useQuery(
     consoleQuery.workspaces.current.plugin.debuggingKey.get.queryOptions(),
   )
@@ -66,15 +68,17 @@ function DebugInfo({
             <div className="flex w-full shrink-0 flex-col items-start">
               <div className="flex w-full shrink-0 items-center justify-end gap-2 px-4 pt-2 pb-4">
                 <div className="flex min-w-0 flex-1 items-center gap-1">
-                  <TextLink
-                    href={docLink(
-                      '/develop-plugin/features-and-specs/plugin-types/remote-debug-a-plugin',
-                    )}
-                    target="_blank"
-                    className="system-xs-regular"
-                  >
-                    {t(($) => $[`${i18nPrefix}.viewDocs`], { ns: 'plugin' })}
-                  </TextLink>
+                  {docLinkEnabled && (
+                    <TextLink
+                      href={docLink(
+                        '/develop-plugin/features-and-specs/plugin-types/remote-debug-a-plugin',
+                      )}
+                      target="_blank"
+                      className="system-xs-regular"
+                    >
+                      {t(($) => $[`${i18nPrefix}.viewDocs`], { ns: 'plugin' })}
+                    </TextLink>
+                  )}
                 </div>
               </div>
             </div>

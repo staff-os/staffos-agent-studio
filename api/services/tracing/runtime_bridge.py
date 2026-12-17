@@ -16,6 +16,7 @@ from extensions.tracing import ApplicationTracingHooks
 from services.tracing.collection import workflow_has_agent_v2
 from services.tracing.errors import TraceCollectionError
 from services.tracing.service import ApplicationTracingService
+from staffos import hooks
 
 if TYPE_CHECKING:
     from core.app.apps.agent_app.runtime_request_builder import AgentAppRuntimeBuildContext
@@ -109,7 +110,7 @@ class RuntimeApplicationTracingHooks(ApplicationTracingHooks):
         graph_data: object,
     ) -> None:
         """Freeze policy immediately after the business workflow row is saved."""
-        if not workflow_has_agent_v2(graph_data):
+        if not hooks.apply("application_trace.workflow_collected", workflow_has_agent_v2(graph_data), entity=entity):
             return
         try:
             explicit_session = entity.extras.get("trace_session_id")

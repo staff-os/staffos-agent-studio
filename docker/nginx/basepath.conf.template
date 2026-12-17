@@ -1,0 +1,75 @@
+# [staffos] Sub-path deployment: the locations an outer Nginx forwards under a prefix.
+#
+# Rendered by docker-entrypoint.sh only when NGINX_BASE_PATH is set (it comes from
+# NEXT_PUBLIC_BASE_PATH in .env, so one variable configures the web container and this
+# file alike). Left out entirely for a root deployment, where these would duplicate the
+# unprefixed locations above and Nginx would refuse to start.
+#
+# The prefix is stripped before the request reaches a backend: the api container routes
+# on /console/api, not on the prefix the outer proxy happens to use. Page routes are the
+# opposite case and are deliberately absent here — the web container is built with
+# basePath set and expects to be given the prefix, so those fall through to `location /`
+# untouched.
+
+location ${NGINX_BASE_PATH}/console/api {
+  proxy_pass http://api:5001/console/api;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/api {
+  proxy_pass http://api:5001/api;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/v1 {
+  proxy_pass http://api:5001/v1;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/openapi {
+  proxy_pass http://api:5001/openapi;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/files {
+  proxy_pass http://api:5001/files;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/mcp {
+  proxy_pass http://api:5001/mcp;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/triggers {
+  proxy_pass http://api:5001/triggers;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/e/ {
+  proxy_pass http://plugin_daemon:5002/e/;
+  # The hook URL is what the outside world calls, so it keeps the prefix.
+  proxy_set_header Dify-Hook-Url $scheme://$host$request_uri;
+  include proxy.conf;
+}
+
+location ${NGINX_BASE_PATH}/socket.io/ {
+  resolver 127.0.0.11 valid=30s ipv6=off;
+  set $socket_io_upstream ${NGINX_SOCKET_IO_UPSTREAM};
+  # A proxy_pass holding a variable cannot also carry a URI, so the prefix comes off here.
+  rewrite ^${NGINX_BASE_PATH}/(.*)$ /$1 break;
+  proxy_pass http://$socket_io_upstream;
+  include proxy.conf;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+  proxy_cache_bypass $http_upgrade;
+}
+
+# Keep already-prefixed page requests intact when NGINX_REWRITE_STRIPPED_BASE_PATH=true
+# rewrites stripped paths (such as StaffOS platform-gateway StripPrefix=2) in `location /`.
+location ${NGINX_BASE_PATH} {
+  resolver 127.0.0.11 valid=30s ipv6=off;
+  set $web_upstream web:3000;
+  proxy_pass http://$web_upstream;
+  include proxy.conf;
+}

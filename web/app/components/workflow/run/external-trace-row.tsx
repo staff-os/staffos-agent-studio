@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { hasProviderForm } from '@/app/components/app/tracing/providers'
 import { TextLink } from '@/app/components/base/text-link'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+import { LocalTraceRow } from '@/staffos/agent-trace'
 import { consoleQuery } from '@/service/console'
 import { MetaDataRow } from './meta'
 
@@ -34,7 +36,17 @@ const statusDots = {
   uncertain: 'warning',
 } as const
 
-export function ExternalTraceRow({
+// [staffos] injection point -- see docs/staffos/injection-points.md
+export function ExternalTraceRow(props: Parameters<typeof UpstreamExternalTraceRow>[0]) {
+  return (
+    <>
+      <UpstreamExternalTraceRow {...props} />
+      <LocalTraceRow {...props} />
+    </>
+  )
+}
+
+function UpstreamExternalTraceRow({
   source,
   subject,
 }: {

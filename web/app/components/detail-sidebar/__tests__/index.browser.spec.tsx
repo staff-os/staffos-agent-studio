@@ -178,3 +178,13 @@ it('does not turn collapsed bottom actions into a detail preview', async () => {
   await expect.element(screen.getByTitle('Test User')).toBeVisible()
   await expect.element(screen.getByText('T')).toBeVisible()
 })
+
+it.each([false, true])('嵌入模式按企业开关标记账户栏 %s', async (enabled) => {
+  document.documentElement.dataset.enterpriseMode = String(enabled)
+  try {
+    await renderSidebar({})
+    expect(Boolean(document.querySelector('[data-staffos-host-owned]'))).toBe(enabled)
+  } finally {
+    delete document.documentElement.dataset.enterpriseMode
+  }
+})

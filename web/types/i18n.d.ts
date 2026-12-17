@@ -1,6 +1,8 @@
 import type { ParseKeysWithoutVariables } from 'i18next'
 import type { defaultNS, Namespace } from '../i18n/resources'
-import type Resources from '../i18n/resources.generated'
+import type GeneratedResources from '../i18n/resources.generated'
+import type { StaffOSOverlayResources } from '@/staffos/i18n-overlay/resources'
+type Resources = GeneratedResources & StaffOSOverlayResources
 import 'i18next'
 
 declare module 'i18next' {

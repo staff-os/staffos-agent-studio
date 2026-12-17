@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "เครื่องมือทั้งหมดที่มีใน workspace ของคุณ — เครื่องมือในตัวและ integration ที่ติดตั้งจาก Marketplace",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "สร้างพื้นที่ทำงาน",
+  "workspaces.current": "พื้นที่ทำงานปัจจุบัน",
+  "workspaces.deleteConfirm": "ลบพื้นที่ทำงานว่างนี้หรือไม่? สมาชิกทั้งหมดจะถูกนำออกและพื้นที่จะถูกปิดใช้งาน โปรดลบแอป ชุดข้อมูล เอเจนต์ และทักษะก่อน",
+  "workspaces.name": "ชื่อพื้นที่ทำงาน",
+  "workspaces.scopeAll": "พื้นที่ทำงานทั้งหมด",
+  "workspaces.scopeMine": "พื้นที่ทำงานของฉัน",
+  "workspaces.switch": "สลับ",
+  "workspaces.title": "พื้นที่ทำงาน"
 }

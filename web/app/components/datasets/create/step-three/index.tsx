@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import AppIcon from '@/app/components/base/app-icon'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import EmbeddingProcess from '../embedding-process'
 
 type StepThreeProps = {
@@ -25,6 +26,8 @@ const StepThree = ({
 }: StepThreeProps) => {
   const { t } = useTranslation(['datasetCreation', 'datasetPipeline'])
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
 
   // The creation response carries no icon; new knowledge bases start with the default one.
   const iconInfo = {
@@ -90,13 +93,15 @@ const StepThree = ({
           <div className="text-text-tertiary">
             {t(($) => $['stepThree.sideTipContent'], { ns: 'datasetCreation' })}
           </div>
-          <TextLink
-            href={docLink('/use-dify/knowledge/integrate-knowledge-within-application')}
-            target="_blank"
-            className="system-sm-regular"
-          >
-            {t(($) => $['addDocuments.stepThree.learnMore'], { ns: 'datasetPipeline' })}
-          </TextLink>
+          {docLinkEnabled && (
+            <TextLink
+              href={docLink('/use-dify/knowledge/integrate-knowledge-within-application')}
+              target="_blank"
+              className="system-sm-regular"
+            >
+              {t(($) => $['addDocuments.stepThree.learnMore'], { ns: 'datasetPipeline' })}
+            </TextLink>
+          )}
         </div>
       </div>
     </div>

@@ -32,7 +32,8 @@ import { SkillVersionPanel } from './versions/panel'
 
 export function SkillDetailPage({ skillId }: { skillId: string }) {
   const { t } = useTranslation(['skill'])
-  const { canEdit, canPublish, canDelete } = useSkillPermissions()
+  // [staffos] injection point -- per-skill keys under portal-access, see features/skills/permissions.ts
+  const { canEdit, canPublish, canDelete } = useSkillPermissions(skillId)
   const [selectedPath, setSelectedPath] = useState<string>()
   const [openFilePaths, setOpenFilePaths] = useState<string[]>([])
   const [previewFilePath, setPreviewFilePath] = useState<string>()

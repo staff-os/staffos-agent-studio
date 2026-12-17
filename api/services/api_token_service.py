@@ -222,18 +222,18 @@ class ApiTokenCache:
                         cached_token = ApiTokenCache._deserialize_token(cached_data)
                         if cached_token:
                             tenant_id = cached_token.tenant_id
-                except Exception as e:
-                    logger.debug("Failed to get tenant_id for cache cleanup: %s", e)
+                except Exception:
+                    logger.debug("Failed to get tenant_id for API token cache cleanup")
 
                 redis_client.delete(cache_key)
 
                 if tenant_id:
                     ApiTokenCache._remove_from_tenant_index(tenant_id, cache_key)
 
-                logger.info("Deleted cache for key: %s", cache_key)
+                logger.info("Deleted API token cache entry for scope: %s", scope)
                 return True
-            except Exception as e:
-                logger.warning("Failed to delete token cache: %s", e)
+            except Exception:
+                logger.warning("Failed to delete API token cache entry for scope: %s", scope)
                 return False
 
     @staticmethod

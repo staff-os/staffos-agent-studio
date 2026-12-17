@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Все инструменты, доступные в вашем workspace — встроенные инструменты и интеграции, установленные из Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Создать пространство",
+  "workspaces.current": "Текущее пространство",
+  "workspaces.deleteConfirm": "Удалить это пустое пространство? Все участники будут отвязаны, а пространство отключено. Сначала удалите приложения, наборы данных, агентов и навыки.",
+  "workspaces.name": "Название пространства",
+  "workspaces.scopeAll": "Все пространства",
+  "workspaces.scopeMine": "Мои пространства",
+  "workspaces.switch": "Переключить",
+  "workspaces.title": "Рабочие пространства"
 }

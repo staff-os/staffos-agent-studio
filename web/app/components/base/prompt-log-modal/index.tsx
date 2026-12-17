@@ -3,6 +3,8 @@ import { Dialog, DialogPopup, DialogPortal, DialogTitle } from '@langgenius/dify
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopyFeedback } from '@/app/components/base/copy-feedback'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+import { MessageTraceRow } from '@/staffos/agent-trace'
 import Card from './card'
 
 type PromptLogModalProps = {
@@ -63,6 +65,7 @@ const PromptLogModal = ({ open, currentLogItem, width, onCancel }: PromptLogModa
               </button>
             </div>
           </div>
+          {currentLogItem?.id && <MessageTraceRow messageId={currentLogItem.id} className="shrink-0 border-b border-divider-regular px-4 py-1" />}
           <div className="grow overflow-y-auto p-2">{activeLog && <Card log={activeLog} />}</div>
         </DialogPopup>
       </DialogPortal>

@@ -35,10 +35,17 @@ describe('InviteButton', () => {
     })
   }
 
+  // [staffos] the branding flag alone no longer decides this -- the button now also asks
+  // whether the deployment is the enterprise edition, because that is what governs the
+  // /workspaces/current/permission endpoint it calls. The two move together upstream, so the
+  // cases below are unchanged; the fixture just states the precondition it always relied on.
   const renderInviteButton = (brandingEnabled: boolean) =>
     renderWithConsoleQuery(<InviteButton />, {
       queryClient,
-      systemFeatures: { branding: { enabled: brandingEnabled } },
+      systemFeatures: {
+        branding: { enabled: brandingEnabled },
+        deployment_edition: brandingEnabled ? 'ENTERPRISE' : 'COMMUNITY',
+      },
     })
 
   it('should show invite button when branding is disabled', () => {

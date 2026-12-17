@@ -1,7 +1,8 @@
 'use client'
 
 import { Button } from '@langgenius/dify-ui/button'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { SkillMarketToolbarEntry } from '@/staffos/skill-market/toolbar-entry'
 import { useQueryState } from 'nuqs'
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -86,6 +87,7 @@ export function SkillsToolbar({
   onOpenTagManagement: () => void
 }) {
   const { t } = useTranslation(['skill'])
+  const queryClient = useQueryClient()
   const [keyword, setKeyword] = useQueryState(skillQueryParamNames.keyword, skillKeywordQueryParser)
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -100,6 +102,7 @@ export function SkillsToolbar({
         }}
       />
       <div className="ms-auto flex shrink-0 items-center gap-2">
+        <SkillMarketToolbarEntry canEdit={canEdit} onInstalled={() => queryClient.invalidateQueries({ queryKey: consoleQuery.workspaces.current.skills.get.key() })} />
         {canEdit && (
           <Button
             className="h-8 gap-1 px-3"

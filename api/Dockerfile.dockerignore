@@ -24,13 +24,11 @@
 # Python related files
 **/__pycache__
 **/*.pyc
-**/.venv/
 **/.mypy_cache/
 **/.ruff_cache/
 **/.import_linter_cache/
 **/.pytest_cache/
 **/.hypothesis/
-
 
 # Upload files and logs
 api/storage/**
@@ -40,7 +38,14 @@ api/*.log*
 # Tests
 api/tests
 
-
 # Editor configuration
 **/.vscode/
 **/.idea/
+
+# [staffos] Exclude local virtualenv AFTER !api/** so the rule is not overridden
+# by the re-include.  On Windows, uv creates an IO_REPARSE_TAG_AF_UNIX entry
+# (api/.venv/lib64) that BuildKit's file sender cannot open, causing
+# "error from sender: open api\.venv\lib64: The file cannot be accessed by the system."
+# Keeping .venv out of the build context avoids traversing that reparse point.
+api/.venv/
+**/.venv/

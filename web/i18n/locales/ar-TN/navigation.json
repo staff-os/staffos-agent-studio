@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "كل الأدوات المتاحة في مساحة عملك — الأدوات المضمنة والإضافات المثبتة من Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "إنشاء مساحة عمل",
+  "workspaces.current": "مساحة العمل الحالية",
+  "workspaces.deleteConfirm": "هل تريد حذف مساحة العمل الفارغة هذه؟ ستتم إزالة جميع العضويات وتعطيل المساحة. احذف التطبيقات ومجموعات البيانات والوكلاء والمهارات أولاً.",
+  "workspaces.name": "اسم مساحة العمل",
+  "workspaces.scopeAll": "جميع مساحات العمل",
+  "workspaces.scopeMine": "مساحات عملي",
+  "workspaces.switch": "تبديل",
+  "workspaces.title": "مساحات العمل"
 }

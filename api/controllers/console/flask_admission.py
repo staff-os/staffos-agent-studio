@@ -90,6 +90,14 @@ def console_email_registration_admission[T, **P, R](
 
     @wraps(view)
     def check_registration_features(self: T, /, *args: P.args, **kwargs: P.kwargs) -> R:
+        # [staffos] Self-service sign-up is its own question, not a corollary of ALLOW_REGISTER.
+        # An enterprise deployment provisions accounts through the gateway, and ALLOW_REGISTER is
+        # what lets it: leaving these endpoints riding on the same flag would open a public
+        # sign-up form as a side effect of turning SSO provisioning on. They stay shut here even
+        # when it is set, and the deployment that wants them keeps its own variable to say so.
+        if not dify_config.STAFFOS_SELF_SERVICE_REGISTER_ENABLED:
+            abort(403)
+
         if (
             not SystemFeatureService.is_email_password_login_enabled()
             or not SystemFeatureService.is_registration_allowed()

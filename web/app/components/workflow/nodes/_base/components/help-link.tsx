@@ -4,6 +4,7 @@ import { iconButtonVariants } from '@langgenius/dify-ui/icon-button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@langgenius/dify-ui/tooltip'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { useNodeHelpLink } from '../hooks/use-node-help-link'
 
 type HelpLinkProps = {
@@ -14,8 +15,9 @@ const HelpLink = ({ nodeType, href }: HelpLinkProps) => {
   const { t } = useTranslation(['common'])
   const defaultLink = useNodeHelpLink(nodeType)
   const link = href ?? defaultLink
+  const docLinkEnabled = useDocLinkEnabled()
 
-  if (!link) return null
+  if (!link || !docLinkEnabled) return null
 
   const label = t(($) => $['userProfile.helpCenter'], { ns: 'common' })
 

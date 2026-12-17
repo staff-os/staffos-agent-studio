@@ -45,7 +45,33 @@ export function workspacePolicies(consoleQuery: ConsoleQuery): ConsolePolicies['
       }),
     ])
 
+  const refreshWorkspaceManagement = (client: QueryClient) =>
+    invalidateQueryKeys(client, [
+      consoleQuery.workspaces.manage.get.key(),
+      consoleQuery.workspaces.get.key(),
+      consoleQuery.workspaces.current.summary.get.key(),
+    ])
+
   return {
+    manage: {
+      post: {
+        mutationOptions: {
+          onSuccess: (_data, _variables, _result, { client }) => refreshWorkspaceManagement(client),
+        },
+      },
+      byWorkspaceId: {
+        patch: {
+          mutationOptions: {
+            onSuccess: (_data, _variables, _result, { client }) => refreshWorkspaceManagement(client),
+          },
+        },
+        delete: {
+          mutationOptions: {
+            onSuccess: (_data, _variables, _result, { client }) => refreshWorkspaceManagement(client),
+          },
+        },
+      },
+    },
     byWorkspaceId: {
       members: {
         pendingInvitations: {

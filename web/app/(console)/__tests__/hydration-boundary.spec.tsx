@@ -17,6 +17,10 @@ const mocks = vi.hoisted(() => ({
   }),
   headers: vi.fn(),
   resolveApiUrl: vi.fn(),
+  needsStaffosSignin: vi.fn(),
+}))
+vi.mock('@/staffos/staffos-session.server', () => ({
+  needsStaffosSignin: mocks.needsStaffosSignin,
 }))
 vi.mock('@/app/get-query-client', () => ({ getQueryClient: () => mocks.queryClient }))
 vi.mock('@/next/headers', () => ({ headers: () => mocks.headers() }))
@@ -96,6 +100,15 @@ beforeEach(() => {
   mocks.features.mockResolvedValue({ enable_skill: true })
 })
 afterEach(() => clients.splice(0).forEach((client) => client.clear()))
+
+it('[staffos] 首次进入 StaffOS 工作室时保留目标路径，登录前不查询受保护数据', async () => {
+  mocks.needsStaffosSignin.mockResolvedValueOnce(true)
+  const { ConsoleHydrationBoundary } = await import('../hydration-boundary')
+  await expect(ConsoleHydrationBoundary({ children: null })).rejects.toThrow('NEXT_REDIRECT')
+  expect(mocks.redirect).toHaveBeenCalledWith('/signin?redirect_url=%2Fapps%3Ftag%3Dworkflow')
+  for (const query of [mocks.profile, mocks.workspace, mocks.permissions, mocks.features])
+    expect(query).not.toHaveBeenCalled()
+})
 
 it('hydrates the profile, workspace, permissions and feature data', async () => {
   const { ConsoleHydrationBoundary } = await import('../hydration-boundary')

@@ -27,6 +27,7 @@ import {
   settingsQueryParamName,
   settingsQueryParser,
 } from '@/app/components/header/account-setting/query-params'
+import { PortalAccessRefreshPermissionsMenuItem } from '@/staffos/portal-access/refresh-permissions-menu-item'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { useThemePreference } from '@/features/theme/hooks'
 import { themeOptions } from '@/features/theme/theme'
@@ -173,6 +174,7 @@ function MainNavMenuContent({ onLogout }: MainNavMenuContentProps) {
           />
         </MenuItem>
         <AppearanceSubmenu />
+        <PortalAccessRefreshPermissionsMenuItem />
       </MenuGroup>
       <MenuSeparator className="my-0" />
       <MenuGroup className="py-1">

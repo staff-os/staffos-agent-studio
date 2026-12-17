@@ -349,7 +349,9 @@ export function WorkspaceCard() {
             })}
             onOpenSettings={() => {
               setOpen(false)
-              setSettingsDestination(hasBillingPlan ? 'billing' : 'members')
+              setSettingsDestination(
+                isCloudEdition ? (hasBillingPlan ? 'billing' : 'members') : 'workspaces',
+              )
             }}
             onInviteMembers={() => {
               setOpen(false)

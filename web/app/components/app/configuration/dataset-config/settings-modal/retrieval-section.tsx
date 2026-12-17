@@ -10,6 +10,7 @@ import { TextLink } from '@/app/components/base/text-link'
 import EconomicalRetrievalMethodConfig from '@/app/components/datasets/common/economical-retrieval-method-config'
 import RetrievalMethodConfig from '@/app/components/datasets/common/retrieval-method-config'
 import RetrievalSettings from '@/app/components/datasets/external-knowledge-base/create/RetrievalSettings'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { IndexingType } from '@/models/datasets'
 
 type RetrievalTranslate = TFunction<['datasetSettings']>
@@ -123,40 +124,45 @@ const InternalRetrievalSection = ({
   showMultiModalTip,
   onRetrievalConfigChange,
   docLink,
-}: InternalRetrievalSectionProps) => (
-  <div className={rowClass}>
-    <div className={cn(labelClass, 'w-auto min-w-42')}>
-      <div>
-        <div className="system-sm-semibold text-text-secondary">
-          {t(($) => $['form.retrievalSetting.title'], { ns: 'datasetSettings' })}
-        </div>
-        <div className="text-xs leading-4.5 font-normal text-text-tertiary">
-          <TextLink
-            target="_blank"
-            href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
-          >
-            {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
-          </TextLink>
-          {t(($) => $['form.retrievalSetting.description'], { ns: 'datasetSettings' })}
+}: InternalRetrievalSectionProps) => {
+  const docLinkEnabled = useDocLinkEnabled()
+  return (
+    <div className={rowClass}>
+      <div className={cn(labelClass, 'w-auto min-w-42')}>
+        <div>
+          <div className="system-sm-semibold text-text-secondary">
+            {t(($) => $['form.retrievalSetting.title'], { ns: 'datasetSettings' })}
+          </div>
+          <div className="text-xs leading-4.5 font-normal text-text-tertiary">
+            {docLinkEnabled && (
+              <TextLink
+                target="_blank"
+                href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
+              >
+                {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
+              </TextLink>
+            )}
+            {t(($) => $['form.retrievalSetting.description'], { ns: 'datasetSettings' })}
+          </div>
         </div>
       </div>
+      <div>
+        {indexMethod === IndexingType.QUALIFIED ? (
+          <RetrievalMethodConfig
+            value={retrievalConfig}
+            onChange={onRetrievalConfigChange}
+            showMultiModalTip={showMultiModalTip}
+          />
+        ) : (
+          <EconomicalRetrievalMethodConfig
+            value={retrievalConfig}
+            onChange={onRetrievalConfigChange}
+          />
+        )}
+      </div>
     </div>
-    <div>
-      {indexMethod === IndexingType.QUALIFIED ? (
-        <RetrievalMethodConfig
-          value={retrievalConfig}
-          onChange={onRetrievalConfigChange}
-          showMultiModalTip={showMultiModalTip}
-        />
-      ) : (
-        <EconomicalRetrievalMethodConfig
-          value={retrievalConfig}
-          onChange={onRetrievalConfigChange}
-        />
-      )}
-    </div>
-  </div>
-)
+  )
+}
 
 type RetrievalSectionProps =
   | (ExternalRetrievalSectionProps & { isExternal: true })

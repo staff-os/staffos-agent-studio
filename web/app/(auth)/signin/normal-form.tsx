@@ -1,4 +1,6 @@
 import { zLicenseStatus } from '@dify/contracts/api/console/system-features/zod.gen'
+import { legalNoticesEnabled } from '@/staffos/branding'
+import { cn } from '@langgenius/dify-ui/cn'
 import { skipToken, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import Cookies from 'js-cookie'
 import { useEffect, useRef, useState } from 'react'
@@ -14,6 +16,8 @@ import {
   reportOAuthRegistrationIfNewUser,
 } from '@/app/components/oauth-registration-attribution'
 import { toast } from '@/app/notifications'
+import { wantsLocalAdminSignin } from '@/staffos/local-admin-signin'
+import { claimAutomaticSsoSignin } from '@/staffos/sso-auto-signin'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import Link from '@/next/link'
@@ -43,7 +47,7 @@ type EndUserHandoff = {
   redirected: boolean
 }
 
-function NormalForm() {
+function NormalForm({ probeProfile = true }: { probeProfile?: boolean }) {
   const { t } = useTranslation(['login'])
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -70,11 +74,11 @@ function NormalForm() {
   // prevents the redirect loop on 401.
   const { data: userResp, error: probeError } = useQuery({
     ...userProfileQueryOptions(),
-    enabled: !isEndUser && !isInviteLink,
+    enabled: probeProfile && !isEndUser && !isInviteLink,
     throwOnError: (err) => !isUnauthorizedError(err),
     refetchOnWindowFocus: false,
   })
-  const isLoggedIn = !isInviteLink && !!userResp && !probeError
+  const isLoggedIn = probeProfile && !isInviteLink && !!userResp && !probeError
   const accountCallback = getEndUserAccountRedirectUrl(
     accountSession.data?.redirect_url,
     accountInput,
@@ -86,6 +90,9 @@ function NormalForm() {
     systemFeatures.deployment_edition === 'COMMUNITY' ||
     systemFeatures.deployment_edition === 'ENTERPRISE'
   const [selectedAuthType, setSelectedAuthType] = useState<AuthType | null>(null)
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // Answered once per mount, further down where the answer is allowed to be yes.
+  const autoSsoSigninRef = useRef<boolean | null>(null)
 
   const {
     data: invitationCheckResp,
@@ -275,6 +282,75 @@ function NormalForm() {
     )
   }
 
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // `/signin?local=1` where SSO is the only way in (portal-access on): the password form alone, for
+  // a local administrator getting in without the portal -- see staffos/local-admin-signin. Ahead
+  // of the automatic SSO below, so that one is neither started nor spent here.
+  if (
+    wantsLocalAdminSignin({
+      ssoIsTheOnlyMethod: hasSsoLogin && !hasSocialLogin && !hasEmailLogin,
+      searchParams,
+    })
+  ) {
+    return (
+      <div className="mx-auto mt-8 w-full">
+        <h1 className="title-4xl-semi-bold text-text-primary">
+          {systemFeatures.branding.enabled
+            ? t(($) => $.pageTitleForE, { ns: 'login' })
+            : t(($) => $.pageTitle, { ns: 'login' })}
+        </h1>
+        <div className="mt-6">
+          <MailAndPasswordAuth isInvite={false} isEmailSetup={systemFeatures.is_email_setup} />
+        </div>
+      </div>
+    )
+  }
+
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // Inside the portal's frame, or whenever SSO is the only way in, the user has already signed in
+  // to the portal and this page is about to ask them to do it again. It signs them in instead --
+  // see staffos/sso-auto-signin for when, and for what stops a failure looping back through here.
+  //
+  // Decided while rendering rather than in an effect, because an effect runs after the paint and
+  // the whole point is that the form is never painted: this is the render that would have shown
+  // it. It is the last thing before that render, so everything upstream returns first -- the
+  // sign-in probe still in flight, a user who turns out to be signed in already, a license that
+  // makes signing in pointless -- has had its say, and the automatic attempt is not spent on any
+  // of them.
+  //
+  // The button is what performs the redirect, so it stays mounted where nothing can see it.
+  // Should the request behind it fail, upstream's error toast arrives over this spinner and the
+  // cooldown in the module lets the next load show the form.
+  if (autoSsoSigninRef.current === null) {
+    autoSsoSigninRef.current =
+      hasSsoLogin &&
+      claimAutomaticSsoSignin({
+        ssoIsTheOnlyMethod: !hasSocialLogin && !hasEmailLogin,
+        failureMessage: message,
+        inviteToken,
+      })
+  }
+  // `ssoProtocol` is re-tested only to narrow it: it is non-null whenever hasSsoLogin is,
+  // and the claim above is gated on that.
+  if (autoSsoSigninRef.current && ssoProtocol) {
+    return (
+      <div
+        className={cn(
+          'flex w-full grow flex-col items-center justify-center',
+          'px-6',
+          'md:px-[108px]',
+        )}
+      >
+        <LoadingPlaceholder />
+        {/* `hidden` the attribute and not the class: this is the element being out of the page
+            rather than a layout choice, and it holds without a stylesheet. */}
+        <div hidden>
+          <SSOAuth protocol={ssoProtocol} autoStart />
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="mx-auto mt-8 w-full">
       {isInviteLink ? (
@@ -383,27 +459,29 @@ function NormalForm() {
         )}
         {!systemFeatures.branding.enabled && (
           <>
-            <div className="mt-2 block w-full system-xs-regular text-text-tertiary">
-              {t(($) => $.tosDesc, { ns: 'login' })}
-              &nbsp;
-              <Link
-                className="system-xs-medium text-text-secondary hover:underline"
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://dify.ai/terms"
-              >
-                {t(($) => $.tos, { ns: 'login' })}
-              </Link>
-              &nbsp;&&nbsp;
-              <Link
-                className="system-xs-medium text-text-secondary hover:underline"
-                target="_blank"
-                rel="noopener noreferrer"
-                href="https://dify.ai/privacy"
-              >
-                {t(($) => $.pp, { ns: 'login' })}
-              </Link>
-            </div>
+            {legalNoticesEnabled() && (
+              <div className="mt-2 block w-full system-xs-regular text-text-tertiary">
+                {t(($) => $.tosDesc, { ns: 'login' })}
+                &nbsp;
+                <Link
+                  className="system-xs-medium text-text-secondary hover:underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://dify.ai/terms"
+                >
+                  {t(($) => $.tos, { ns: 'login' })}
+                </Link>
+                &nbsp;&&nbsp;
+                <Link
+                  className="system-xs-medium text-text-secondary hover:underline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href="https://dify.ai/privacy"
+                >
+                  {t(($) => $.pp, { ns: 'login' })}
+                </Link>
+              </div>
+            )}
             {isNonCloudEdition && (
               <div className="mt-2 block w-full system-xs-regular text-text-tertiary">
                 {t(($) => $.goToInit, { ns: 'login' })}

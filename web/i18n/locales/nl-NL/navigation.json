@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Alle tools die beschikbaar zijn in je workspace — ingebouwde tools en integraties die zijn geïnstalleerd vanuit Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Werkruimte maken",
+  "workspaces.current": "Huidige werkruimte",
+  "workspaces.deleteConfirm": "Deze lege werkruimte verwijderen? Alle lidmaatschappen worden verwijderd en de ruimte wordt uitgeschakeld. Verwijder eerst apps, datasets, agenten en vaardigheden.",
+  "workspaces.name": "Naam van werkruimte",
+  "workspaces.scopeAll": "Alle werkruimten",
+  "workspaces.scopeMine": "Mijn werkruimten",
+  "workspaces.switch": "Wisselen",
+  "workspaces.title": "Werkruimten"
 }

@@ -44,6 +44,13 @@ server {
       include proxy.conf;
     }
 
+    location /explore {
+      set $web_upstream web:3000;
+      ${BASE_PATH_WEB_REWRITE}
+      proxy_pass http://$web_upstream;
+      include proxy.conf;
+    }
+
     location /e/ {
       set $plugin_daemon_upstream plugin_daemon:5002;
       proxy_pass http://$plugin_daemon_upstream;
@@ -53,6 +60,7 @@ server {
 
     location / {
       set $web_upstream web:3000;
+      ${BASE_PATH_WEB_REWRITE}
       proxy_pass http://$web_upstream;
       include proxy.conf;
     }
@@ -87,6 +95,11 @@ server {
       proxy_pass http://$api_upstream;
       include proxy.conf;
     }
+
+    # [staffos] placeholder for the sub-path locations defined in basepath.conf.template,
+    # filled in only when NGINX_BASE_PATH is set. They are prefix matches longer than the
+    # ones above, so Nginx prefers them wherever they apply regardless of this position.
+    ${BASE_PATH_CONFIG}
 
     # placeholder for acme challenge location
     ${ACME_CHALLENGE_LOCATION}

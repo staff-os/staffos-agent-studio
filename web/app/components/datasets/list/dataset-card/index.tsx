@@ -16,6 +16,7 @@ import {
 import { getDefaultDocumentListQuery } from '@/app/components/datasets/documents/status-filter'
 import { toast } from '@/app/notifications'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { usePortalAccessGrantsEntry } from '@/staffos/portal-access/grants-entry'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { TagSelector } from '@/features/tag-management/tag-selector'
 import { usePrefetchOnIntent } from '@/hooks/use-prefetch-on-intent'
@@ -80,6 +81,14 @@ const DatasetCard = ({
       }),
     [dataset.maintainer, dataset.permission_keys, currentUserId, workspacePermissionKeys],
   )
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // With portal-access on, access opens in a dialog from the card rather than the detail page.
+  const portalAccessAccess = usePortalAccessGrantsEntry({
+    kind: 'datasets',
+    resourceId: dataset.id,
+    resourceName: dataset.name,
+    canManage: datasetACLCapabilities.canAccessConfig,
+  })
   const canManageAppTags = hasPermission(workspacePermissionKeys, 'dataset.tag.manage')
   const canBindOrUnbindTags = !isPreviewOnly && (canManageAppTags || datasetACLCapabilities.canEdit)
 
@@ -186,7 +195,7 @@ const DatasetCard = ({
           openRenameModal={() => setRenameOpen(true)}
           handleExportPipeline={handleExportPipeline}
           onDelete={() => onDelete(itemRef.current)}
-          openAccessConfig={openAccessConfig}
+          openAccessConfig={portalAccessAccess.onOpen ?? openAccessConfig}
           stepByStepTourHighlightPart={stepByStepTourActionMenuHighlightPart}
           stepByStepTourOpen={stepByStepTourActionMenuOpen}
         />
@@ -197,6 +206,7 @@ const DatasetCard = ({
         onOpenChange={setRenameOpen}
         onSuccess={onSuccess}
       />
+      {portalAccessAccess.dialog}
     </KnowledgeCard>
   )
 }

@@ -1,0 +1,44 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!web/
+!web/**
+!e2e/
+!e2e/package.json
+!packages/
+!packages/**/
+!packages/**/package.json
+!sdks/
+!sdks/nodejs-client/
+!sdks/nodejs-client/package.json
+
+.git
+node_modules
+.pnpm-store
+web/.env
+web/.env.*
+web/logs
+web/*.log*
+web/node_modules
+web/dist
+web/build
+web/coverage
+web/.next
+web/.pnpm-store
+web/.vscode
+web/.idea
+web/*.iml
+web/*.iws
+web/*.ipr
+e2e/node_modules
+sdks/nodejs-client/node_modules
+
+# [staffos] Keep workspace package node_modules out of the build context. Upstream lists
+# node_modules one workspace at a time (root, web, e2e, sdks) and packages/* is not on that
+# list, so a local pnpm install leaks packages/*/node_modules into the context. Those are
+# absolute symlinks into the host checkout (E:/... on Windows); the builder's COPY . . lands
+# them on top of the ones pnpm installed in the packages stage and every dependency of a
+# workspace package stops resolving -- @orpc/contract for packages/contracts, which web now
+# imports through packages/contracts/generated, fails next build with Module not found.
+packages/**/node_modules

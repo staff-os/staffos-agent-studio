@@ -12,6 +12,7 @@ import RenameDatasetModal from '@/app/components/datasets/rename-modal'
 import { toast } from '@/app/notifications'
 import { useDatasetDetailContextWithSelector } from '@/context/dataset-detail'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { useRouter } from '@/next/navigation'
@@ -63,10 +64,14 @@ const DropDown = ({ expand, triggerClassName }: DropDownProps) => {
       workspacePermissionKeys,
     ],
   )
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // StaffOS Platform access opens from the knowledge base card's menu, not this one.
+  const portalAccessEnabled = usePortalAccessEnabled()
+  const showAccessConfig = datasetACLCapabilities.canAccessConfig && !portalAccessEnabled
   const canShowOperations =
     datasetACLCapabilities.canEdit ||
     datasetACLCapabilities.canImportExportDSL ||
-    datasetACLCapabilities.canAccessConfig ||
+    showAccessConfig ||
     datasetACLCapabilities.canDelete
 
   const queryClient = useQueryClient()
@@ -139,7 +144,7 @@ const DropDown = ({ expand, triggerClassName }: DropDownProps) => {
             {t(($) => $['operations.exportPipeline'], { ns: 'datasetPipeline' })}
           </MenuItem>
         )}
-        {datasetACLCapabilities.canAccessConfig && (
+        {showAccessConfig && (
           <MenuItem onClick={openAccessConfig}>
             <span aria-hidden className="i-ri-lock-2-line size-4 text-text-tertiary" />
             {t(($) => $['settings.resourceAccess'], { ns: 'navigation' })}

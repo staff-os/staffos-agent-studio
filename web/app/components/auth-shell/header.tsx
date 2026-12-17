@@ -4,6 +4,7 @@ import { Separator } from '@langgenius/dify-ui/separator'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useLocale } from '#i18n'
 import { DifyLogo } from '@/app/components/base/logo/dify-logo'
+import { brandLogoSrc } from '@/staffos/branding'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { ThemeSelector } from '@/features/theme/theme-selector'
 import { setLocaleOnClient } from '@/i18n/client'
@@ -15,12 +16,14 @@ const Header = ({ className, compact = false }: { className?: string; compact?: 
   const locale = useLocale()
   const router = useRouter()
   const { data: systemFeatures } = useSuspenseQuery(systemFeaturesQueryOptions())
+  // [staffos] the enterprise build ships its own mark, for when the API service was handed none.
+  const logoSrc = brandLogoSrc(systemFeatures.branding, 'login_page_logo')
 
   return (
     <header className={cn('flex w-full items-center justify-between gap-3 p-4 sm:p-6', className)}>
-      {systemFeatures.branding.enabled && systemFeatures.branding.login_page_logo ? (
+      {logoSrc ? (
         <img
-          src={systemFeatures.branding.login_page_logo}
+          src={logoSrc}
           className="block h-7 w-auto object-contain"
           alt={systemFeatures.branding.application_title || ''}
         />

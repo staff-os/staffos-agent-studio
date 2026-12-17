@@ -298,3 +298,25 @@ describe('AgentDetailTop', () => {
     expect(screen.queryByRole('button', { name: 'common.operation.back' })).not.toBeInTheDocument()
   })
 })
+
+// [staffos] injection point -- see docs/staffos/injection-points.md
+describe('AgentDetailTop inside a framing page', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-staffos-embedded')
+  })
+
+  it('sends the home control to the roster the host menu opened', () => {
+    // The attribute the `<head>` probe writes, and only on a build that opted in -- so setting it
+    // by hand stands for both halves: an enterprise build, inside somebody else's frame.
+    document.documentElement.setAttribute('data-staffos-embedded', '')
+
+    render(<AgentDetailTop />)
+
+    // Not `/`: the host drives this frame by its `src`, which still reads as the agents URL, so a
+    // document that walks off to the overview is one its 智能体 entry can no longer reload.
+    expect(screen.getByRole('link', { name: 'common.mainNav.home' })).toHaveAttribute(
+      'href',
+      '/agents',
+    )
+  })
+})

@@ -17,6 +17,7 @@ import UpgradeBtn from '@/app/components/billing/upgrade-btn'
 import DocumentFileIcon from '@/app/components/datasets/common/document-file-icon'
 import VectorSpaceAdmissionAlert from '@/app/components/datasets/common/vector-space-admission-alert'
 import { indexingStatusBatchQueryOptions } from '@/app/components/datasets/create/embedding-process/use-indexing-status-polling'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { deploymentEditionAtom } from '@/features/system-features/state'
 import { useDatasetApiAccessUrl } from '@/hooks/use-api-access-url'
 import { DatasourceType } from '@/models/pipeline'
@@ -72,6 +73,7 @@ const EmbeddingProcess = ({
     invalidateQueryKeys(queryClient, [consoleQuery.datasets.byDatasetId.documents.get.key()])
   const documentsHref = `/datasets/${datasetId}/documents`
   const apiReferenceUrl = useDatasetApiAccessUrl()
+  const docLinkEnabled = useDocLinkEnabled()
 
   const isEmbeddingWaiting = useMemo(() => {
     if (!indexingStatusBatchDetail.length) return false
@@ -247,15 +249,17 @@ const EmbeddingProcess = ({
         />
       </div>
       <div className="mt-6 flex items-center gap-x-2 py-2">
-        <Link
-          href={apiReferenceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants(), 'w-fit')}
-        >
-          <span aria-hidden="true" className="i-ri-terminal-box-line size-4" />
-          <span>Access the API</span>
-        </Link>
+        {docLinkEnabled && (
+          <Link
+            href={apiReferenceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants(), 'w-fit')}
+          >
+            <span aria-hidden="true" className="i-ri-terminal-box-line size-4" />
+            <span>Access the API</span>
+          </Link>
+        )}
         <Link
           href={documentsHref}
           className={cn(buttonVariants({ variant: 'primary' }), 'w-fit')}

@@ -17,6 +17,9 @@
 /api/services/billing_client/billing.py            text eol=lf
 /api/services/billing_client/saas.py               text eol=lf
 
+# [staffos] Generated nav icon sprites; `generate-nav-icons.ts --check` compares bytes, so keep LF.
+/web/staffos/theme/nav-icons.css  text eol=lf
+
 # Skill scripts run on every platform, so keep LF line endings.
 /skills/**      text=auto eol=lf
 

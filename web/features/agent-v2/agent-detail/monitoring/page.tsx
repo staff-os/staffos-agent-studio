@@ -15,6 +15,7 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Chip from '@/app/components/base/chip'
+import { AgentRunLimitsButton } from '@/staffos/agent-quality/run-limits' // [staffos] agent run limits
 import { consoleQuery } from '@/service/console'
 import { keepPreviousDataForKey } from '@/service/query-placeholder'
 import { AgentDetailSectionSurface } from '../section-surface'
@@ -127,7 +128,11 @@ export function AgentMonitoringPage({ agentId }: AgentMonitoringPageProps) {
                     }}
                   />
                 </div>
-                <AgentTracingConfiguration agentId={agentId} />
+                {/* [staffos] injection point -- see docs/staffos/injection-points.md (Agent run limits) */}
+                <div className="flex items-center gap-2">
+                  <AgentRunLimitsButton agentId={agentId} />
+                  <AgentTracingConfiguration agentId={agentId} />
+                </div>
               </div>
             </header>
             <div className="px-6 pt-2">

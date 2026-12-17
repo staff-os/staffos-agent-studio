@@ -36,6 +36,9 @@ import {
   buildMarketplaceUrlPathByIntegrationSection,
   toolCategoryBySection,
 } from './routes'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
+import { IntegrationsSectionChrome } from '@/staffos/integrations-chrome'
+import { isIntegrationsSidebarHidden } from '@/staffos/integrations-sidebar'
 import IntegrationSectionRenderer from './section-renderer'
 import { IntegrationSidebarActions, IntegrationSidebarUtilityActions } from './sidebar-actions'
 import { IntegrationSidebarNavItem } from './sidebar-nav-item'
@@ -79,15 +82,21 @@ type DescriptionWithLearnMoreProps = {
 
 const DescriptionWithLearnMore = ({ children, href, label }: DescriptionWithLearnMoreProps) => {
   const title = typeof children === 'string' ? children : undefined
+  // [staffos] one guard covers every integration section: model providers, tools, data
+  // sources, triggers, agent strategies, extensions and custom endpoints all render their
+  // documentation entry point through this component.
+  const docLinkEnabled = useDocLinkEnabled()
 
   return (
     <span className="inline-flex max-w-full min-w-0 items-center gap-0.5">
       <span className="min-w-0 wrap-break-word whitespace-normal sm:truncate" title={title}>
         {children}
       </span>
-      <TextLink className="shrink-0" href={href} target="_blank">
-        {label}
-      </TextLink>
+      {docLinkEnabled && (
+        <TextLink className="shrink-0" href={href} target="_blank">
+          {label}
+        </TextLink>
+      )}
     </span>
   )
 }
@@ -242,6 +251,9 @@ export default function IntegrationsPage({
     integrationSidebarInactiveNavItemClassName,
     'group/collapsible',
   )
+  /* [staffos] the second-level column repeats the main navigation once it is split, so the
+     pages that navigation links to render a strip instead -- see staffos/integrations-chrome. */
+  const sidebarHidden = isIntegrationsSidebarHidden(section)
   const toolsNavItemContent = (
     <>
       <span aria-hidden className="flex size-5 shrink-0 items-center justify-center">
@@ -370,43 +382,62 @@ export default function IntegrationsPage({
       {syncDocumentTitle && (
         <IntegrationsDocumentTitle title={`${sectionTitle} · ${integrationsTitle}`} />
       )}
-      <div className="shrink-0 border-b border-divider-burn px-2 pb-2 md:hidden">
-        <Drawer
-          swipeDirection="left"
-          open={navigationOpen}
-          onOpenChange={(open) => setNavigationOpenedOn(open ? { section } : null)}
-        >
-          <DrawerTrigger render={<Button variant="secondary" className="max-w-full" />}>
-            <span aria-hidden="true" className="i-ri-menu-line size-4 shrink-0" />
-            <span className="truncate">
-              {integrationsTitle}: {sectionTitle}
-            </span>
-          </DrawerTrigger>
-          <DrawerPortal>
-            <DrawerBackdrop className="fixed" />
-            <DrawerViewport>
-              <DrawerPopup className="data-[swipe-direction=left]:w-80 data-[swipe-direction=left]:max-w-full">
-                <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2">
-                  <DrawerTitle className="system-md-semibold">{integrationsTitle}</DrawerTitle>
-                  <DrawerClose
-                    render={
-                      <IconButton
-                        aria-label={t(($) => $['operation.close'], { ns: 'common' })}
-                        size="lg"
-                      >
-                        <span aria-hidden="true" className="i-ri-close-line size-4" />
-                      </IconButton>
-                    }
-                  />
-                </div>
-                <DrawerContent>{renderSidebar('drawer')}</DrawerContent>
-              </DrawerPopup>
-            </DrawerViewport>
-          </DrawerPortal>
-        </Drawer>
-      </div>
-      {renderSidebar('inline')}
+      {!sidebarHidden && (
+        <>
+          <div className="shrink-0 border-b border-divider-burn px-2 pb-2 md:hidden">
+            <Drawer
+              swipeDirection="left"
+              open={navigationOpen}
+              onOpenChange={(open) => setNavigationOpenedOn(open ? { section } : null)}
+            >
+              <DrawerTrigger render={<Button variant="secondary" className="max-w-full" />}>
+                <span aria-hidden="true" className="i-ri-menu-line size-4 shrink-0" />
+                <span className="truncate">
+                  {integrationsTitle}: {sectionTitle}
+                </span>
+              </DrawerTrigger>
+              <DrawerPortal>
+                <DrawerBackdrop className="fixed" />
+                <DrawerViewport>
+                  <DrawerPopup className="data-[swipe-direction=left]:w-80 data-[swipe-direction=left]:max-w-full">
+                    <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2">
+                      <DrawerTitle className="system-md-semibold">{integrationsTitle}</DrawerTitle>
+                      <DrawerClose
+                        render={
+                          <IconButton
+                            aria-label={t(($) => $['operation.close'], { ns: 'common' })}
+                            size="lg"
+                          >
+                            <span aria-hidden="true" className="i-ri-close-line size-4" />
+                          </IconButton>
+                        }
+                      />
+                    </div>
+                    <DrawerContent>{renderSidebar('drawer')}</DrawerContent>
+                  </DrawerPopup>
+                </DrawerViewport>
+              </DrawerPortal>
+            </Drawer>
+          </div>
+          {renderSidebar('inline')}
+        </>
+      )}
       <section className="flex min-w-0 flex-1 flex-col overflow-hidden max-md:overflow-visible">
+        {/* [staffos] carries what the hidden sidebar held: the tool tabs, the install entry
+            point and the plugin permission panel. Renders nothing while the sidebar is up. */}
+        {sidebarHidden && (
+          <IntegrationsSectionChrome
+            canDebugger={canDebugger}
+            canInstallPlugin={showInstallAction}
+            installContextCategory={getPluginCategoryBySection(section)}
+            permission={permission}
+            section={section}
+            showPermissionQuickPanel={showPermissionQuickPanel}
+            onPermissionChange={handlePermissionChange}
+            onSelectSection={handleSelectSection}
+            onSwitchToMarketplace={handleSwitchToMarketplace}
+          />
+        )}
         {useFillLayout ? (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden max-md:overflow-visible">
             <Suspense key={section} fallback={null}>

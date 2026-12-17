@@ -21,6 +21,7 @@ import { GitHubInstallDialog } from '@/app/components/plugins/install-plugin/ins
 import InstallFromLocalPackage from '@/app/components/plugins/install-plugin/install-from-local-package'
 import { beginGitHubPluginIntent } from '@/app/components/plugins/update-plugin/check-github-update'
 import { SUPPORT_INSTALL_LOCAL_FILE_EXTENSIONS } from '@/config'
+import { githubInstallSourceEnabled } from '@/staffos/install-sources'
 import { useMarketplace } from '@/features/marketplace/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import {
@@ -100,11 +101,13 @@ const InstallPluginMenu = ({
 
     if (plugin_installation_permission.restrict_to_marketplace_only) return methods
 
-    methods.push({
-      icon: GithubInstallSourceIcon,
-      text: t(($) => $['source.github'], { ns: 'plugin' }),
-      action: 'github',
-    })
+    /* [staffos] github.com is unreachable from an intranet deployment; hidden by choice. */
+    if (githubInstallSourceEnabled())
+      methods.push({
+        icon: GithubInstallSourceIcon,
+        text: t(($) => $['source.github'], { ns: 'plugin' }),
+        action: 'github',
+      })
     methods.push({
       icon: LocalPackageInstallSourceIcon,
       text: t(($) => $['source.local'], { ns: 'plugin' }),

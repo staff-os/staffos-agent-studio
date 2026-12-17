@@ -23,6 +23,9 @@ import { DetailSidebarToggleButton } from '@/app/components/detail-sidebar/toggl
 import { selectEvaluationEntryVisible } from '@/app/components/evaluation/entry'
 import { gotoAnythingDialogHandle } from '@/app/components/goto-anything/handles'
 import { GOTO_ANYTHING_HOTKEY } from '@/app/components/goto-anything/hotkeys'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+import { useBreadcrumbHomeHref } from '@/staffos/breadcrumb-home'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
 import { getAgentSectionAccess } from '@/features/agent-v2/acl'
 import { useAgentPermissions } from '@/features/agent-v2/permissions'
 import Link from '@/next/link'
@@ -89,6 +92,7 @@ const getAgentDetailNavigation = (agentId: string): AgentDetailNavItem[] => [
 
 export function AgentDetailTop({ expand = true, onToggle }: AgentDetailTopProps) {
   const formatForDisplay = useFormatForDisplay()
+  const homeHref = useBreadcrumbHomeHref('/agents')
   const { t: tApp } = useTranslation(['app'])
   const { t: tCommon } = useTranslation(['navigation', 'agentRoster'])
 
@@ -117,7 +121,7 @@ export function AgentDetailTop({ expand = true, onToggle }: AgentDetailTopProps)
         <BreadcrumbList className="gap-px">
           <BreadcrumbItem className="shrink-0">
             <BreadcrumbLink
-              render={<Link href="/" />}
+              render={<Link href={homeHref} />}
               aria-label={tCommon(($) => $['mainNav.home'], { ns: 'navigation' })}
               className="gap-0 rounded-lg py-2 ps-0.5 pe-1.5 hover:bg-background-default-hover"
             >
@@ -183,11 +187,13 @@ export function AgentDetailSection({ expand = true }: AgentDetailSectionProps) {
   const { data: isEvaluationVisible = false } = useQuery(
     consoleQuery.features.get.queryOptions({ select: selectEvaluationEntryVisible }),
   )
+  const portalAccessEnabled = usePortalAccessEnabled()
 
   if (!agentId) return null
 
   const agent = agentQuery.data
   const sectionAccess = getAgentSectionAccess(capabilities)
+  if (portalAccessEnabled) sectionAccess['access-config'] = false
   const navigation = getAgentDetailNavigation(agentId).filter(
     (item) =>
       (item.labelKey !== 'agentDetail.sections.evaluation' || isEvaluationVisible) &&

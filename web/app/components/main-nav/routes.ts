@@ -1,4 +1,5 @@
 import { buildIntegrationPath } from '@/app/components/integrations/routes'
+import { applyMainNavOverlay } from '@/staffos/main-nav-routes'
 
 type MainNavRouteVisibility = (options: MainNavRouteVisibilityOptions) => boolean
 
@@ -39,7 +40,7 @@ function isPathUnderRoute(pathname: string, route: string) {
   return pathname === route || pathname.startsWith(`${route}/`)
 }
 
-export const MAIN_NAV_ROUTES = [
+const UPSTREAM_MAIN_NAV_ROUTES = [
   {
     key: 'home',
     href: '/',
@@ -125,6 +126,9 @@ export const MAIN_NAV_ROUTES = [
     feature: 'marketplace',
   },
 ] as const satisfies readonly MainNavRouteConfig[]
+
+/** [staffos] Enterprise navigation overlay; a no-op unless the deployment opts in. */
+export const MAIN_NAV_ROUTES = applyMainNavOverlay(UPSTREAM_MAIN_NAV_ROUTES)
 
 export function isMainNavRouteVisible(
   route: MainNavRouteConfig,

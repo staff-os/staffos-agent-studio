@@ -198,6 +198,16 @@ class WorkspaceProvisioningService:
             raise AccountNotFoundError()
         return self._create(name=name or f"{owner.name}'s Workspace", owner_id=owner.id, enforce_capacity=True)
 
+    def create_managed_workspace(self, account_id: str, *, name: str) -> CreatedWorkspace:
+        """供已完成管理权限校验的调用方使用；按账号 ID 绑定所有者并遵守空间许可配额。"""
+        if not self._policies.has_workspace_capacity():
+            raise WorkspacesLimitExceededError()
+        if self._owners.get(account_id) is None:
+            raise AccountNotFoundError()
+        workspace = self._create(name=name, owner_id=account_id)
+        assert workspace is not None
+        return workspace
+
     def _create(
         self,
         *,

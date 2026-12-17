@@ -15,6 +15,7 @@ from services.rbac.ports import (
     ResourcePermissionsGateway,
     WorkspaceMemberRoles,
 )
+from staffos import hooks
 
 
 class MemberService:
@@ -73,7 +74,15 @@ class MemberService:
                 agent_id=agent_id,
                 language=language,
             )
-        return builtin_permissions(self._members.member_role(workspace_id, account_id))
+        return hooks.apply(
+            "rbac.my_permissions",
+            builtin_permissions(self._members.member_role(workspace_id, account_id)),
+            tenant_id=workspace_id,
+            account_id=account_id,
+            app_id=app_id,
+            dataset_id=dataset_id,
+            agent_id=agent_id,
+        )
 
     def dataset_permission_keys(self, context: RequestContext, dataset_id: str) -> list[str]:
         permissions = self.resource_permissions(
@@ -92,5 +101,12 @@ class MemberService:
             return {}
         if self._settings.enabled:
             return self._resource_permissions[kind].batch_get(workspace_id, account_id, resource_ids)
-        keys = self.permissions(workspace_id, account_id).resource_snapshot(kind).default_permission_keys
-        return {resource_id: list(keys) for resource_id in resource_ids}
+        snapshot = hooks.apply(
+            "rbac.my_permissions",
+            builtin_permissions(self._members.member_role(workspace_id, account_id)),
+            tenant_id=workspace_id,
+            account_id=account_id,
+            resource_type=kind,
+            resource_ids=resource_ids,
+        )
+        return snapshot.resource_snapshot(kind).permission_keys_by_resource_ids(resource_ids)

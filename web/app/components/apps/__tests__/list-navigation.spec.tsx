@@ -15,6 +15,7 @@ const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(
 vi.mock('@/next/navigation', () => ({ useRouter: () => router }))
 
 const studioItem = {
+  key: 'apps',
   href: '/apps',
   label: 'Studio',
   icon: 'i-ri-apps-line',

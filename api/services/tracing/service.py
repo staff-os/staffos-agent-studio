@@ -53,6 +53,7 @@ from services.tracing.errors import (
 from services.tracing.providers import ProviderConfigCodec, TraceProviderCatalog, TraceProviderSupport, support_of
 from services.tracing.records import BaseTraceInfo, MessageTraceInfo, TraceMessage, WorkflowTraceInfo
 from services.tracing.recovery import recover_terminal
+from staffos import hooks
 
 logger = logging.getLogger(__name__)
 
@@ -195,20 +196,19 @@ class ApplicationTracingService(TraceCollector):
         tracing = self._sources.app_tracing(tenant_id=tenant_id, app_id=app_id)
         if tracing is None:
             return None
-        return self._add(
-            TraceRunAgg.freeze(
-                run_id=str(uuidv7()),
-                trace_id=uuidv7().hex,
-                tenant_id=tenant_id,
-                app_id=app_id,
-                source_kind=source_kind,
-                source_id=source_id,
-                session_id=session_id,
-                policy=tracing.policy,
-                stored_config=tracing.config,
-                now=naive_utc_now(),
-            )
+        run = TraceRunAgg.freeze(
+            run_id=str(uuidv7()),
+            trace_id=uuidv7().hex,
+            tenant_id=tenant_id,
+            app_id=app_id,
+            source_kind=source_kind,
+            source_id=source_id,
+            session_id=session_id,
+            policy=tracing.policy,
+            stored_config=tracing.config,
+            now=naive_utc_now(),
         )
+        return self._add(hooks.apply("application_trace.run_frozen", run, external_destination=bool(run.provider)))
 
     def _add(self, run: TraceRunAgg) -> TraceRun | None:
         if self._runs.add(run):
@@ -483,6 +483,8 @@ class ApplicationTracingService(TraceCollector):
             if source_kind == "message"
             else None
         )
+        if message is not None and hooks.apply("application_trace.message_terminal", False, info=info):
+            return True
         managed = self._managed_owner(app, message, source_id if source_kind == "workflow" else None)
         run = self._run_for_source(tenant_id=app.tenant_id, app_id=app.id, source_kind=source_kind, source_id=source_id)
         if run is not None and source_kind == "message" and run.source_kind == "workflow":
@@ -614,6 +616,14 @@ class ApplicationTracingService(TraceCollector):
                     # Invalid persisted trees cannot be repaired by retrying a
                     # provider request. ValidationError also inherits ValueError.
                     raise TraceCollectionError("tracing_payload_invalid") from error
+                if hooks.apply("application_trace.assembled", False, run=run, trace=trace):
+                    self._change(
+                        run,
+                        lambda current: current.export_accepted(
+                            token, provider_trace_id=trace.trace_id, trace_url=None, span_urls={}, now=naive_utc_now()
+                        ),
+                    )
+                    return
                 provider = self._frozen_provider(run.provider)
                 result = provider.send(self._codec.decode(run.tenant_id, type(provider), run.provider_config), trace)
             except ExportOutcomeUnknownError:
@@ -734,6 +744,7 @@ class ApplicationTracingService(TraceCollector):
     def _status_for_run(
         self, run: TraceRun | None, source_kind: TraceSourceKind, source_id: str, node_execution_id: str | None
     ) -> TraceRunStatus:
+        run = hooks.apply("application_trace.status_run", run)
         if run is None or run.state is TraceRunState.NOT_COLLECTED:
             return TraceRunStatus(
                 status=TraceRunState.NOT_COLLECTED,

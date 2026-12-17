@@ -1,0 +1,53 @@
+# 构建 agent sandbox 镜像时预装到系统 site-packages 的 Python 依赖。
+# 语法与普通 requirements.txt 完全一致，建议固定版本号以保证镜像可复现。
+# 装好后 skill 脚本可直接 `python3 script.py` 使用，无需运行时联网安装。
+#
+# 示例：
+# pandas==2.2.3
+# openpyxl==3.1.5
+# httpx==0.28.1
+# python-docx==1.1.2
+
+# ── 基本开发与脚本运行时依赖 ─────────────────────────────────────────────
+# HTTP / 网络请求
+httpx==0.28.1           # 现代 HTTP 客户端，支持 async + sync
+requests==2.32.4        # 经典 HTTP 库，大量脚本依赖
+aiohttp==3.12.15        # 异步 HTTP，常用于爬虫/API 轮询
+# 数据处理
+pandas==2.3.2            # 表格数据分析
+openpyxl==3.1.5          # Excel xlsx 读写
+xlsxwriter==3.2.5        # Excel xlsx 写入（pandas 引擎之一）
+csvkit==1.5.0            # 命令行 CSV/JSON 互转工具（in2csv, csvjson 等）
+# 文档处理
+python-docx==1.1.2       # Word docx 读写
+python-pptx==1.0.2       # PowerPoint pptx 读写
+pypdf==5.1.0             # PDF 读取/合并/拆分
+reportlab==4.4.3         # PDF 生成（从零创建 PDF）
+# 数据格式
+pyyaml==6.0.2            # YAML 读写
+tomlkit==0.13.3          # TOML 读写（保留注释和格式）
+jsonschema==4.25.1       # JSON Schema 校验
+# 数据库
+pymysql==1.1.1           # MySQL 连接
+psycopg2-binary==2.9.10 # PostgreSQL 连接
+redis==5.2.1             # Redis 客户端
+# 工具库
+click==8.2.1             # CLI 框架
+rich==14.1.0             # 终端美化输出（表格、进度条、彩色文本）
+jmespath==1.0.1          # JSON 数据查询（AWS CLI 同款）
+tenacity==9.1.2          # 重试装饰器
+python-dotenv==1.1.0    # .env 文件加载环境变量
+# 日期时间
+python-dateutil==2.9.0.post0  # 日期解析与运算
+pytz==2025.2             # 时区数据库
+# 正则与文本处理
+chardet==5.2.0           # 编码检测
+pypinyin==0.53.0         # 汉字转拼音
+
+# ── case-analysis-report 技能依赖 ──────────────────────────────────────────
+# query_case_data.py — 连接 MySQL 执行案件数据查询
+# pymysql==1.1.1
+# render_report.py — 生成党政机关公文格式 Word 报告
+# python-docx==1.1.2
+# upload_report.py — 上传报告至 MinIO 对象存储
+minio==7.2.15

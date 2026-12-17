@@ -19,6 +19,12 @@
  * project utilities and components. */
 @import '@langgenius/dify-ui/styles.css';
 
+/* [staffos] injection point -- see docs/staffos/injection-points.md
+ * Enterprise skin. Must stay after the dify-ui import above so its variable
+ * redefinitions win, and before the project gradients below so those can be
+ * re-pointed at the enterprise palette later if needed. */
+@import '../../staffos/theme/index.css';
+
 /* Project-only runtime CSS variables (gradients and special masks). */
 @import '../../themes/manual-light.css' layer(base);
 @import '../../themes/manual-dark.css' layer(base);

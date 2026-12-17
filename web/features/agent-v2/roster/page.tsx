@@ -6,6 +6,7 @@ import { defaultRateLimit, useQueryStates } from 'nuqs'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import useDocumentTitle from '@/hooks/use-document-title'
 import { DifyRoster } from './dify-roster'
 import { ExternalRoster } from './external-roster'
@@ -14,6 +15,7 @@ import { rosterTabQueryParsers } from './query-params'
 export default function RosterPage() {
   const { t } = useTranslation(['agentRoster', 'navigation'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const externalDocLink = useDocLink({ product: 'self-host' })
   const [tabQuery, setTabQuery] = useQueryStates(rosterTabQueryParsers)
   const type = tabQuery.agent_type
@@ -56,6 +58,7 @@ export default function RosterPage() {
           >
             {title}
           </h1>
+          {docLinkEnabled && (
           <a
             href={
               type === 'external'
@@ -76,7 +79,8 @@ export default function RosterPage() {
               aria-hidden
               className="i-ri-external-link-line hidden size-3 sm:inline-block [&:dir(rtl)]:-scale-x-100"
             />
-          </a>
+            </a>
+          )}
         </div>
         <TabsList
           aria-label={t(($) => $['roster.tabs.label'])}

@@ -19,6 +19,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { consoleQuery } from '@/service/console'
 
 type ApiBasedExtensionModalProps = {
@@ -39,6 +40,7 @@ export function ApiBasedExtensionModal(props: ApiBasedExtensionModalProps) {
   const { open, mode, onOpenChange, onSaved } = props
   const { t } = useTranslation(['common'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const createApiBasedExtensionMutation = useMutation(
     consoleQuery.apiBasedExtension.post.mutationOptions(),
   )
@@ -128,15 +130,17 @@ export function ApiBasedExtensionModal(props: ApiBasedExtensionModalProps) {
                   ns: 'common',
                 })}
               />
-              <FieldDescription>
-                <TextLink
-                  href={docLink('/use-dify/workspace/api-extension/api-extension')}
-                  target="_blank"
-                  className="w-fit"
-                >
-                  {t(($) => $['apiBasedExtension.link'], { ns: 'common' })}
-                </TextLink>
-              </FieldDescription>
+              {docLinkEnabled && (
+                <FieldDescription>
+                  <TextLink
+                    href={docLink('/use-dify/workspace/api-extension/api-extension')}
+                    target="_blank"
+                    className="w-fit"
+                  >
+                    {t(($) => $['apiBasedExtension.link'], { ns: 'common' })}
+                  </TextLink>
+                </FieldDescription>
+              )}
               <FieldError match="valueMissing">
                 {t(($) => $['errorMsg.fieldRequired'], { ns: 'common', field: apiEndpointLabel })}
               </FieldError>

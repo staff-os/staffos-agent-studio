@@ -4,6 +4,7 @@ import type { DialogProps } from '@langgenius/dify-ui/dialog'
 import type { HotkeyChord } from '@tanstack/react-hotkeys'
 import type { AppType } from '@/app/components/apps/app-type'
 import type { IconPickerValue } from '@/app/components/base/icon-picker'
+import type { EnterpriseLinkIcon } from '@/staffos/default-entity-icons'
 import { zPostAppsBody } from '@dify/contracts/api/console/apps/zod.gen'
 import { Button } from '@langgenius/dify-ui/button'
 import { cn } from '@langgenius/dify-ui/cn'
@@ -30,6 +31,7 @@ import AppsFull from '@/app/components/billing/apps-full-in-dialog'
 import { getCountQuota, isQuotaReached } from '@/app/components/billing/quota'
 import { toast } from '@/app/notifications'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { enterpriseDefaultAppIcon } from '@/staffos/default-entity-icons'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { CreateAppDialogShell } from '@/features/app-creation/dialog-shell'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
@@ -60,11 +62,14 @@ function CreateApp({ onCreateFromTemplate, defaultAppMode }: CreateAppProps) {
   const contentRef = useRef<HTMLDivElement>(null)
 
   const [appMode, setAppMode] = useState<AppType>(defaultAppMode || 'advanced-chat')
-  const [appIcon, setAppIcon] = useState<IconPickerValue>({
-    type: 'emoji',
-    icon: '🤖',
-    background: '#FFEAD5',
-  })
+  const [appIcon, setAppIcon] = useState<IconPickerValue | EnterpriseLinkIcon>(
+    () =>
+      enterpriseDefaultAppIcon() ?? {
+        type: 'emoji',
+        icon: '🤖',
+        background: '#FFEAD5',
+      },
+  )
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isAppTypeExpanded, setIsAppTypeExpanded] = useState(() =>
@@ -119,7 +124,7 @@ function CreateApp({ onCreateFromTemplate, defaultAppMode }: CreateAppProps) {
           name,
           description,
           icon_type: appIcon.type,
-          icon: appIcon.type === 'emoji' ? appIcon.icon : appIcon.fileId,
+          icon: appIcon.type === 'image' ? appIcon.fileId : appIcon.icon,
           icon_background: appIcon.type === 'emoji' ? appIcon.background : undefined,
           mode: appModeResult.data,
         },

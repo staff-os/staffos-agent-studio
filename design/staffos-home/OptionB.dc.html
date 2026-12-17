@@ -1,0 +1,527 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              'Noto Sans SC',
+              -apple-system,
+              'PingFang SC',
+              'Microsoft YaHei',
+              system-ui,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #0f4d3a;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0a3527;
+          }
+          .mono {
+            font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+          }
+          .card {
+            background: #ffffff;
+            border: 1px solid #e8e6df;
+            border-radius: 14px;
+            box-shadow: 0 1px 2px 0 rgba(20, 20, 20, 0.04);
+          }
+          .sec {
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 600;
+            color: #141414;
+          }
+          .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            flex: 0 0 auto;
+          }
+          .track {
+            height: 4px;
+            border-radius: 999px;
+            background: #f0efe9;
+            overflow: hidden;
+          }
+          .fill {
+            height: 4px;
+            border-radius: 999px;
+          }
+          /* 账本表：一行一项资源，列宽固定，数字全部右对齐等宽 */
+          .lrow {
+            display: grid;
+            grid-template-columns: 168px 108px 108px 200px 104px 1fr;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px;
+            height: 44px;
+            border-top: 1px solid #f0efe9;
+          }
+          .lhead {
+            display: grid;
+            grid-template-columns: 168px 108px 108px 200px 104px 1fr;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px;
+            height: 36px;
+            background: #f7f6f2;
+            border-radius: 13px 13px 0 0;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #8a8a82;
+          }
+          .num {
+            text-align: right;
+            font-size: 13px;
+            line-height: 16px;
+            color: #141414;
+          }
+          .name {
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #141414;
+          }
+          .note {
+            font-size: 12px;
+            line-height: 16px;
+            color: #a8a8a0;
+          }
+          .mrow {
+            display: grid;
+            grid-template-columns: 220px 160px 120px 1fr;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px;
+            height: 40px;
+            border-top: 1px solid #f0efe9;
+          }
+          .mhead {
+            display: grid;
+            grid-template-columns: 220px 160px 120px 1fr;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px;
+            height: 36px;
+            background: #f7f6f2;
+            border-radius: 13px 13px 0 0;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #8a8a82;
+          }
+        </style>
+      </helmet>
+
+      <div style="display: flex; width: 1440px; height: 1080px; background: #fafaf7">
+        <dc-import name="Nav" hint-size="248px,1080px"></dc-import>
+
+        <main
+          style="
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 32px 0;
+            box-sizing: border-box;
+            overflow: hidden;
+          "
+        >
+          <div
+            style="width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px"
+          >
+            <!-- 页头 -->
+            <header style="display: flex; align-items: flex-end; justify-content: space-between">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <div style="font-size: 20px; line-height: 1.2; font-weight: 600; color: #141414">
+                  总览
+                </div>
+                <div style="font-size: 13px; line-height: 16px; color: #8a8a82">
+                  这个工作区还剩多少资源，什么时候重置，什么时候到期。
+                </div>
+              </div>
+              <div style="font-size: 12px; line-height: 16px; color: #a8a8a0">
+                数据截至 <span class="mono">2026-08-27 10:44</span>
+              </div>
+            </header>
+
+            <!-- 授权状态 -->
+            <div
+              class="card"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 20px;
+                padding: 16px 20px;
+                background: #ffffff;
+                border-color: #d7e8de;
+              "
+            >
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="dot" style="background: #2e7d5f"></span>
+                <span style="font-size: 13px; line-height: 16px; font-weight: 600; color: #141414"
+                  >授权有效</span
+                >
+              </div>
+              <div style="width: 1px; height: 28px; background: #e8e6df"></div>
+              <div style="display: flex; flex-direction: column; gap: 3px">
+                <span class="note">授权到期</span>
+                <span class="mono" style="font-size: 13px; line-height: 16px; color: #141414"
+                  >2026-12-31</span
+                >
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 3px">
+                <span class="note">剩余</span>
+                <span class="mono" style="font-size: 13px; line-height: 16px; color: #141414"
+                  >126 天</span
+                >
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 3px">
+                <span class="note">工作区</span>
+                <span class="mono" style="font-size: 13px; line-height: 16px; color: #141414"
+                  >1 / 3</span
+                >
+              </div>
+              <div style="flex: 1 1 auto"></div>
+              <div style="width: 220px; display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; align-items: baseline; justify-content: space-between">
+                  <span class="note">授权席位</span>
+                  <span class="mono" style="font-size: 13px; line-height: 16px; color: #141414"
+                    >18 / 50</span
+                  >
+                </div>
+                <div class="track">
+                  <div class="fill" style="width: 36%; background: #0f4d3a"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 本月用量 -->
+            <section style="display: flex; flex-direction: column; gap: 10px">
+              <div class="sec">本月用量</div>
+              <div
+                class="card"
+                style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))"
+              >
+                <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+                  <div class="note">消息数</div>
+                  <div style="display: flex; align-items: baseline; gap: 8px">
+                    <span
+                      class="mono"
+                      style="font-size: 30px; line-height: 1.1; font-weight: 600; color: #141414"
+                      >128,430</span
+                    >
+                    <span
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 2px;
+                        font-size: 12px;
+                        line-height: 16px;
+                        font-weight: 500;
+                        color: #256b50;
+                      "
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                        <path
+                          d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      12.4%
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 192 36" style="display: block; width: 192px; height: 36px">
+                    <path
+                      d="M0,28.5 L32,23.4 L64,32 L96,16.7 L128,8.7 L160,13.8 L192,6"
+                      fill="none"
+                      stroke="#0f4d3a"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <div
+                  style="
+                    padding: 18px 20px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    border-left: 1px solid #f0efe9;
+                  "
+                >
+                  <div class="note">Token 消耗</div>
+                  <div style="display: flex; align-items: baseline; gap: 8px">
+                    <span
+                      class="mono"
+                      style="font-size: 30px; line-height: 1.1; font-weight: 600; color: #141414"
+                      >42.6M</span
+                    >
+                    <span
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 2px;
+                        font-size: 12px;
+                        line-height: 16px;
+                        font-weight: 500;
+                        color: #256b50;
+                      "
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                        <path
+                          d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      8.1%
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 192 36" style="display: block; width: 192px; height: 36px">
+                    <path
+                      d="M0,32 L32,22.25 L64,28.75 L96,14.13 L128,6 L160,12.5 L192,7.63"
+                      fill="none"
+                      stroke="#0f4d3a"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <div
+                  style="
+                    padding: 18px 20px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    border-left: 1px solid #f0efe9;
+                  "
+                >
+                  <div class="note">工作流运行</div>
+                  <div style="display: flex; align-items: baseline; gap: 8px">
+                    <span
+                      class="mono"
+                      style="font-size: 30px; line-height: 1.1; font-weight: 600; color: #141414"
+                      >8,972</span
+                    >
+                    <span
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 2px;
+                        font-size: 12px;
+                        line-height: 16px;
+                        font-weight: 500;
+                        color: #8a8a82;
+                      "
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                        <path
+                          d="M8 3.5v9M8 12.5 4.5 9M8 12.5 11.5 9"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      3.2%
+                    </span>
+                  </div>
+                  <svg viewBox="0 0 192 36" style="display: block; width: 192px; height: 36px">
+                    <path
+                      d="M0,6 L32,13.58 L64,32 L96,20.08 L128,25.5 L160,23.33 L192,26.37"
+                      fill="none"
+                      stroke="#0f4d3a"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </section>
+
+            <!-- 资源账本 -->
+            <section style="display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: baseline; justify-content: space-between">
+                <div class="sec">资源账本</div>
+                <div class="note">7 项配额 · 1 项接近上限</div>
+              </div>
+              <div class="card" style="overflow: hidden">
+                <div class="lhead">
+                  <span>资源</span>
+                  <span style="text-align: right">已用</span>
+                  <span style="text-align: right">上限</span>
+                  <span></span>
+                  <span style="text-align: right">剩余</span>
+                  <span>重置 / 说明</span>
+                </div>
+
+                <div class="lrow" style="border-top: none">
+                  <span class="name">应用</span>
+                  <span class="num mono">37</span>
+                  <span class="num mono">100</span>
+                  <div class="track">
+                    <div class="fill" style="width: 37%; background: #0f4d3a"></div>
+                  </div>
+                  <span class="num mono">63</span>
+                  <span class="note">按授权固定</span>
+                </div>
+                <div class="lrow">
+                  <span class="name">成员席位</span>
+                  <span class="num mono">18</span>
+                  <span class="num mono">50</span>
+                  <div class="track">
+                    <div class="fill" style="width: 36%; background: #0f4d3a"></div>
+                  </div>
+                  <span class="num mono">32</span>
+                  <span class="note">按授权固定</span>
+                </div>
+                <div class="lrow" style="background: rgba(247, 144, 9, 0.04)">
+                  <span class="name">向量存储</span>
+                  <span class="num mono">3.2 GB</span>
+                  <span class="num mono">5 GB</span>
+                  <div class="track">
+                    <div class="fill" style="width: 64%; background: #dc6803"></div>
+                  </div>
+                  <span class="num mono" style="color: #dc6803">1.8 GB</span>
+                  <span class="note" style="color: #dc6803">按当前增速约 42 天后触顶</span>
+                </div>
+                <div class="lrow">
+                  <span class="name">知识库文档</span>
+                  <span class="num mono">1,842</span>
+                  <span class="num mono">5,000</span>
+                  <div class="track">
+                    <div class="fill" style="width: 37%; background: #0f4d3a"></div>
+                  </div>
+                  <span class="num mono">3,158</span>
+                  <span class="note">按授权固定</span>
+                </div>
+                <div class="lrow">
+                  <span class="name">标注配额</span>
+                  <span class="num mono">120</span>
+                  <span class="num mono">500</span>
+                  <div class="track">
+                    <div class="fill" style="width: 24%; background: #0f4d3a"></div>
+                  </div>
+                  <span class="num mono">380</span>
+                  <span class="note">按授权固定</span>
+                </div>
+                <div class="lrow">
+                  <span class="name">触发事件</span>
+                  <span class="num mono">1,246</span>
+                  <span class="num mono">3,000</span>
+                  <div class="track">
+                    <div class="fill" style="width: 42%; background: #0f4d3a"></div>
+                  </div>
+                  <span class="num mono">1,754</span>
+                  <span class="note">9 月 1 日重置</span>
+                </div>
+                <div class="lrow">
+                  <span class="name">API 调用</span>
+                  <span class="num mono">2,180</span>
+                  <span class="num mono">5,000</span>
+                  <div class="track">
+                    <div class="fill" style="width: 44%; background: #0f4d3a"></div>
+                  </div>
+                  <span class="num mono">2,820</span>
+                  <span class="note">9 月 1 日重置</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 模型服务余量 -->
+            <section style="display: flex; flex-direction: column; gap: 10px">
+              <div class="sec">模型服务</div>
+              <div class="card" style="overflow: hidden">
+                <div class="mhead">
+                  <span>模型</span>
+                  <span>接入方式</span>
+                  <span>状态</span>
+                  <span style="text-align: right">今日 Token</span>
+                </div>
+                <div class="mrow" style="border-top: none">
+                  <span class="name">Qwen2.5-72B-Instruct</span>
+                  <span class="note">本地 vLLM</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px">
+                    <span class="dot" style="width: 6px; height: 6px; background: #2e7d5f"></span>
+                    <span style="font-size: 12px; line-height: 16px; color: #5c5c56">正常</span>
+                  </span>
+                  <span class="num mono">18.2M</span>
+                </div>
+                <div class="mrow">
+                  <span class="name">Qwen2.5-7B-Instruct</span>
+                  <span class="note">本地 vLLM</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px">
+                    <span class="dot" style="width: 6px; height: 6px; background: #2e7d5f"></span>
+                    <span style="font-size: 12px; line-height: 16px; color: #5c5c56">正常</span>
+                  </span>
+                  <span class="num mono">9.4M</span>
+                </div>
+                <div class="mrow">
+                  <span class="name">DeepSeek-V3</span>
+                  <span class="note">OpenAI 兼容接口</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px">
+                    <span class="dot" style="width: 6px; height: 6px; background: #2e7d5f"></span>
+                    <span style="font-size: 12px; line-height: 16px; color: #5c5c56">正常</span>
+                  </span>
+                  <span class="num mono">6.8M</span>
+                </div>
+                <div class="mrow">
+                  <span class="name">bge-m3</span>
+                  <span class="note">本地 · 向量化</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px">
+                    <span class="dot" style="width: 6px; height: 6px; background: #2e7d5f"></span>
+                    <span style="font-size: 12px; line-height: 16px; color: #5c5c56">正常</span>
+                  </span>
+                  <span class="num mono">2.1M</span>
+                </div>
+                <div class="mrow">
+                  <span class="name" style="color: #8a8a82">bge-reranker-v2</span>
+                  <span class="note">本地 · 重排</span>
+                  <span style="display: inline-flex; align-items: center; gap: 6px">
+                    <span class="dot" style="width: 6px; height: 6px; background: #c9c8c0"></span>
+                    <span style="font-size: 12px; line-height: 16px; color: #8a8a82">未配置</span>
+                  </span>
+                  <span style="text-align: right"
+                    ><a href="#" style="font-size: 12px; font-weight: 500">去配置</a></span
+                  >
+                </div>
+              </div>
+            </section>
+
+            <div class="note" style="text-align: center">
+              Agent Studio <span class="mono">v1.16.1</span> · 离线授权 · 用量数据每 5 分钟聚合一次
+            </div>
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+      class Component extends DCLogic {}
+    </script>
+  </body>
+</html>

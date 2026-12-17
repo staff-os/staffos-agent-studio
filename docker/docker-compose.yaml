@@ -63,6 +63,10 @@ x-shared-api-config: &shared-api-config
       required: false
     - path: ./envs/infrastructure/milvus-standalone.env
       required: false
+    # [staffos] Enterprise branding, SSO and link-policy variables.
+    # Must appear before ./.env so the latter can override individual values.
+    - path: ./envs/staffos.env
+      required: false
     - path: ./envs/core-services/api.env
       required: false
     - path: ./envs/core-services/urls.env
@@ -135,6 +139,9 @@ x-shared-worker-config: &shared-worker-config
     - path: ./envs/infrastructure/minio.env
       required: false
     - path: ./envs/infrastructure/milvus-standalone.env
+      required: false
+    # [staffos] Enterprise branding, SSO and link-policy variables.
+    - path: ./envs/staffos.env
       required: false
     - path: ./envs/core-services/worker.env
       required: false
@@ -259,6 +266,9 @@ x-shared-worker-beat-config: &shared-worker-beat-config
       required: false
     - path: ./envs/infrastructure/milvus-standalone.env
       required: false
+    # [staffos] Enterprise branding, SSO and link-policy variables.
+    - path: ./envs/staffos.env
+      required: false
     - path: ./envs/core-services/worker-beat.env
       required: false
     - path: ./envs/core-services/urls.env
@@ -300,7 +310,8 @@ services:
   # API service
   api:
     <<: *shared-api-config
-    image: langgenius/dify-api:1.21.0
+    # [staffos] Custom build with enterprise branding and SSO support.
+    image: langgenius/dify-api:1.21.0-fix
     environment:
       MODE: api
     depends_on:
@@ -338,7 +349,8 @@ services:
   # WebSocket service for workflow collaboration.
   api_websocket:
     <<: *shared-api-config
-    image: langgenius/dify-api:1.21.0
+    # [staffos] Custom build with enterprise branding and SSO support.
+    image: langgenius/dify-api:1.21.0-fix
     profiles:
       - collaboration
     environment:
@@ -374,7 +386,8 @@ services:
   # The Celery worker for processing all queues (dataset, workflow, mail, etc.)
   worker:
     <<: *shared-worker-config
-    image: langgenius/dify-api:1.21.0
+    # [staffos] Custom build with enterprise branding and SSO support.
+    image: langgenius/dify-api:1.21.0-fix
     environment:
       MODE: worker
     depends_on:
@@ -474,7 +487,8 @@ services:
   # Celery beat for scheduling periodic tasks.
   worker_beat:
     <<: *shared-worker-beat-config
-    image: langgenius/dify-api:1.21.0
+    # [staffos] Custom build with enterprise branding and SSO support.
+    image: langgenius/dify-api:1.21.0-fix
     environment:
       MODE: beat
     depends_on:
@@ -507,12 +521,16 @@ services:
 
   # Frontend web application.
   web:
-    image: langgenius/dify-web:1.21.0
+    # [staffos] Custom build with brand name substitution and link policy.
+    image: langgenius/dify-web:1.21.0-fix
     restart: always
     env_file:
       - path: ./envs/core-services/web.env
         required: false
       - path: ./envs/security.env
+        required: false
+      # [staffos] Brand name substitution and documentation link policy.
+      - path: ./envs/staffos.env
         required: false
       - path: ./envs/core-services/urls.env
         required: false
@@ -629,7 +647,8 @@ services:
   # on port 3128, which only allows agent_backend /agent-stub/ and the Dify API
   # /files/* endpoints (see ssrf_proxy/squid-agent.conf.template).
   local_sandbox:
-    image: langgenius/dify-agent-local-sandbox:1.21.0
+    # [staffos] Custom build aligned with the enterprise fork.
+    image: langgenius/dify-agent-local-sandbox:1.21.0-fix
     command: ["shellctl", "serve", "--listen", "0.0.0.0:5004", "--require-auth-token"]
     restart: always
     env_file:
@@ -785,7 +804,8 @@ services:
 
   # Dify Agent backend service.
   agent_backend:
-    image: langgenius/dify-agent-backend:1.21.0
+    # [staffos] Custom build with the CJK sandbox prompts and offline dependency mode.
+    image: langgenius/dify-agent-backend:1.21.0-fix
     restart: always
     env_file:
       - path: ./envs/security.env
@@ -798,6 +818,17 @@ services:
       - ./envs/core-services/dify-agent.defaults
     environment:
       DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN: ${DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN:-${DIFY_AGENT_SHELLCTL_AUTH_TOKEN:-}}
+      # [staffos] Enterprise Gateway: one sandbox container per Binding.
+      # Only used when DIFY_AGENT_RUNTIME_BACKEND=enterprise; the default
+      # (`local`) path ignores these entirely. See the staffos_sandbox_gateway
+      # service below and docs/staffos/sandbox-gateway-design.md.
+      DIFY_AGENT_ENTERPRISE_SANDBOX_GATEWAY_ENDPOINT: ${DIFY_AGENT_ENTERPRISE_SANDBOX_GATEWAY_ENDPOINT:-http://staffos_sandbox_gateway:5010}
+      DIFY_AGENT_ENTERPRISE_SANDBOX_GATEWAY_AUTH_TOKEN: ${STAFFOS_SANDBOX_GATEWAY_TOKEN:-}
+      DIFY_AGENT_ENTERPRISE_SANDBOX_GATEWAY_TIMEOUT: ${DIFY_AGENT_ENTERPRISE_SANDBOX_GATEWAY_TIMEOUT:-30}
+      DIFY_AGENT_ENTERPRISE_SANDBOX_PROXY_TIMEOUT: ${DIFY_AGENT_ENTERPRISE_SANDBOX_PROXY_TIMEOUT:-60}
+      # Paired with STAFFOS_SANDBOX_SNAPSHOT_TIMEOUT below, which must stay
+      # under it: whoever gives up first is the one that can say why.
+      DIFY_AGENT_ENTERPRISE_SANDBOX_SNAPSHOT_TIMEOUT: ${DIFY_AGENT_ENTERPRISE_SANDBOX_SNAPSHOT_TIMEOUT:-35}
     depends_on:
       redis:
         condition: service_started
@@ -809,6 +840,152 @@ services:
       # on port 5004 (shellctl entrypoint) while local_sandbox stays off `default`.
       - agent_sandbox_network
 
+  # [staffos] Enterprise Gateway — one sandbox container per Agent Binding.
+  #
+  # Disabled by default: it only runs under the `staffos-sandbox` profile, so a
+  # deployment that has not opted in behaves exactly like upstream. To turn it on:
+  #
+  #   COMPOSE_PROFILES=staffos-sandbox
+  #   DIFY_AGENT_RUNTIME_BACKEND=enterprise
+  #   STAFFOS_SANDBOX_GATEWAY_TOKEN=<shared secret>
+  #
+  # Note this service can create containers, which is equivalent to root on the
+  # host. See docs/staffos/sandbox-gateway-design.md §7 before exposing the raw
+  # socket in production.
+  staffos_sandbox_gateway:
+    image: ${STAFFOS_SANDBOX_GATEWAY_IMAGE:-staffos/sandbox-gateway:1.21.0}
+    build:
+      context: ../staffos-sandbox-gateway
+    restart: always
+    profiles:
+      - staffos-sandbox
+    environment:
+      STAFFOS_SANDBOX_GATEWAY_LISTEN: ${STAFFOS_SANDBOX_GATEWAY_LISTEN:-:5010}
+      STAFFOS_SANDBOX_GATEWAY_TOKEN: ${STAFFOS_SANDBOX_GATEWAY_TOKEN:-}
+      STAFFOS_SANDBOX_LEGACY_OWNER_LABEL: ${STAFFOS_SANDBOX_LEGACY_OWNER_LABEL:-}
+      # Through the socket proxy, never the raw socket: the proxy only exposes
+      # containers / volumes / networks, so a compromised gateway cannot read
+      # images, exec into other containers, or query the daemon's host info.
+      DOCKER_HOST: ${STAFFOS_SANDBOX_DOCKER_HOST:-tcp://staffos_docker_socket_proxy:2375}
+      STAFFOS_SANDBOX_STATE_FILE: ${STAFFOS_SANDBOX_STATE_FILE:-/var/lib/staffos-sandbox-gateway/state.json}
+      STAFFOS_SANDBOX_ORPHAN_AFTER: ${STAFFOS_SANDBOX_ORPHAN_AFTER:-168h}
+      STAFFOS_SANDBOX_ORPHAN_SCAN_INTERVAL: ${STAFFOS_SANDBOX_ORPHAN_SCAN_INTERVAL:-1h}
+      STAFFOS_SANDBOX_IMAGE: ${STAFFOS_SANDBOX_IMAGE:-langgenius/dify-agent-local-sandbox:1.21.0-fix}
+      # Which images a Managed Agents Environment may ask for. Empty = only the
+      # default above, and a request naming any image is refused -- an image ref
+      # is arbitrary code on this host's daemon. Keep in step with the api/worker
+      # variable of the same name, which refuses the Environment at write time.
+      STAFFOS_SANDBOX_IMAGE_ALLOWLIST: ${STAFFOS_SANDBOX_IMAGE_ALLOWLIST:-}
+      # Fixed network names (the `name:` keys below), so they do not depend on
+      # the compose project prefix.
+      STAFFOS_SANDBOX_NETWORK: ${STAFFOS_SANDBOX_NETWORK:-staffos_sandbox_net}
+      STAFFOS_SANDBOX_EXTRA_NETWORK: ${STAFFOS_SANDBOX_EXTRA_NETWORK:-staffos_sandbox_egress_net}
+      STAFFOS_SANDBOX_EGRESS_PROXY: ${STAFFOS_SANDBOX_EGRESS_PROXY:-http://agent_ssrf_proxy:3128}
+      STAFFOS_SANDBOX_MAX: ${STAFFOS_SANDBOX_MAX:-200}
+      # Warm pool size. 0 disables it. Each member is a real running container
+      # holding STAFFOS_SANDBOX_MEM, and counts against STAFFOS_SANDBOX_MAX, so
+      # it must be smaller than that or every create finds the host full.
+      STAFFOS_SANDBOX_POOL_SIZE: ${STAFFOS_SANDBOX_POOL_SIZE:-0}
+      STAFFOS_SANDBOX_MEM: ${STAFFOS_SANDBOX_MEM:-2g}
+      STAFFOS_SANDBOX_CPUS: ${STAFFOS_SANDBOX_CPUS:-1.0}
+      STAFFOS_SANDBOX_PIDS: ${STAFFOS_SANDBOX_PIDS:-512}
+      STAFFOS_SANDBOX_IDLE_PAUSE: ${STAFFOS_SANDBOX_IDLE_PAUSE:-5m}
+      STAFFOS_SANDBOX_IDLE_STOP: ${STAFFOS_SANDBOX_IDLE_STOP:-30m}
+      # Home Snapshots. On by default: Agent Build Apply captures one every
+      # time a draft is saved, so with them off that flow answers 502 and no
+      # Agent on this deployment can be edited at all. Archives are kept on
+      # this host, and a ref handed to Dify outlives the sandbox it came from,
+      # which is why they live on their own volume rather than next to the
+      # state file.
+      STAFFOS_SANDBOX_SNAPSHOT_ENABLED: ${STAFFOS_SANDBOX_SNAPSHOT_ENABLED:-true}
+      STAFFOS_SANDBOX_SNAPSHOT_DIR: ${STAFFOS_SANDBOX_SNAPSHOT_DIR:-/var/lib/staffos-sandbox-gateway/snapshots}
+      STAFFOS_SANDBOX_SNAPSHOT_MAX_BYTES: ${STAFFOS_SANDBOX_SNAPSHOT_MAX_BYTES:-2g}
+      # Must stay under the caller's own 35s, or a slow capture surfaces as a
+      # client timeout with nothing in it to explain the failure.
+      STAFFOS_SANDBOX_SNAPSHOT_TIMEOUT: ${STAFFOS_SANDBOX_SNAPSHOT_TIMEOUT:-30s}
+      STAFFOS_SANDBOX_SNAPSHOT_EXCLUDES: ${STAFFOS_SANDBOX_SNAPSHOT_EXCLUDES:-}
+      # Reverse confirmation channel. Without it the gateway only ever reports
+      # abandoned sandboxes, because "idle for a week" cannot tell a deleted
+      # Binding from a user on holiday -- only Dify knows which it is.
+      # Requires INNER_API=true and the StaffOS extension layer enabled on the
+      # api service. Setting RECLAIM without the URL is refused at startup.
+      STAFFOS_SANDBOX_RECONCILE_URL: ${STAFFOS_SANDBOX_RECONCILE_URL:-}
+      # Must equal the api service INNER_API_KEY. Not defaulted from it:
+      # that value lives in envs/staffos.env, and an env_file never feeds
+      # compose interpolation, so a default here would silently read blank.
+      STAFFOS_SANDBOX_RECONCILE_TOKEN: ${STAFFOS_SANDBOX_RECONCILE_TOKEN:-}
+      STAFFOS_SANDBOX_RECLAIM: ${STAFFOS_SANDBOX_RECLAIM:-false}
+    volumes:
+      # Sandbox activity, so a gateway restart does not reset every idle clock.
+      # Without it the orphan report's "idle for N days" is meaningless.
+      - staffos_sandbox_gateway_state:/var/lib/staffos-sandbox-gateway
+      # Captured Home archives. Separate from the state volume so an operator
+      # can point this at a bigger disk without moving the state file.
+      - staffos_sandbox_snapshots:/var/lib/staffos-sandbox-gateway/snapshots
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5010/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      staffos_docker_socket_proxy:
+        condition: service_started
+      # Not for ordering of traffic but for the network itself: compose creates
+      # staffos_sandbox_egress_net on behalf of whichever service declares it,
+      # and that is Squid. Without this the gateway can come up first, find the
+      # network missing, and refuse to start.
+      agent_ssrf_proxy:
+        condition: service_started
+    networks:
+      # Reachable from agent_backend on the same internal network local_sandbox
+      # uses for shellctl.
+      - agent_sandbox_network
+      # Where the gateway reaches the sandboxes it creates.
+      - staffos_sandbox_net
+      # Where it reaches the Docker API. Sandboxes are deliberately NOT on this
+      # network — see the socket proxy service below.
+      - staffos_docker_api_net
+      # Where it reaches the api service to ask whether a sandbox still belongs
+      # to a live Binding (STAFFOS_SANDBOX_RECONCILE_URL). The gateway is
+      # trusted infrastructure — it already holds Docker API access — and its
+      # own port stays behind the shared token either way. Sandboxes never join
+      # this network.
+      - default
+
+  # [staffos] Docker API proxy for the sandbox gateway.
+  #
+  # The gateway has to create containers, which is equivalent to root on the
+  # host. This narrows what that access can do: only the containers, volumes
+  # and networks endpoints are exposed, so `images`, `exec`, `info` and the
+  # rest of the daemon API return 403.
+  #
+  # It sits on its own network with only the gateway. A sandbox that could
+  # reach this port could create containers of its own, which would undo every
+  # boundary this whole design exists to draw.
+  staffos_docker_socket_proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    restart: always
+    profiles:
+      - staffos-sandbox
+    environment:
+      CONTAINERS: 1
+      VOLUMES: 1
+      NETWORKS: 1
+      # The gateway checks the sandbox image at startup and pulls it when it is
+      # missing: the Engine API never pulls implicitly, so without this every
+      # create on a fresh host fails with "no such image". This does not widen
+      # the blast radius in practice -- CONTAINERS+POST already lets this
+      # service start a container from any image, which is root-equivalent.
+      # Setting it to 0 is supported: the gateway logs that it was not allowed
+      # to look and carries on, and the operator pre-loads the image.
+      IMAGES: ${STAFFOS_SANDBOX_DOCKER_PROXY_IMAGES:-1}
+      POST: 1
+    volumes:
+      - ${STAFFOS_SANDBOX_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    networks:
+      - staffos_docker_api_net
+
   # Dedicated SSRF proxy for the dify-agent local_sandbox.
   agent_ssrf_proxy:
     image: ubuntu/squid:latest
@@ -817,6 +994,9 @@ services:
       - ./ssrf_proxy/squid-agent.conf.template:/etc/squid/squid.conf.template
       - ./ssrf_proxy/squid-common.conf.template:/etc/squid/dify_common.conf.template
       - ./ssrf_proxy/docker-agent-entrypoint.sh:/docker-entrypoint-mount.sh
+      # [staffos] Sourced by the entrypoint above; generates the sandbox egress
+      # allowlist. Absent = the entrypoint skips it, so the mount is optional.
+      - ./ssrf_proxy/staffos-egress-allowlist.sh:/etc/squid/staffos-egress-allowlist.sh
     entrypoint:
       [
         "sh",
@@ -827,12 +1007,21 @@ services:
       - path: ./envs/infrastructure/ssrf-proxy.env
         required: false
       - ./envs/infrastructure/ssrf-proxy.defaults
+    environment:
+      # [staffos] The only enforcement point for sandbox egress. Empty leaves the
+      # proxy open, which is what every deployment predating this line expects.
+      # Must match STAFFOS_SANDBOX_EGRESS_ALLOWED_HOSTS on api/worker, which is
+      # where an Environment's declaration is validated as a subset of it.
+      STAFFOS_SANDBOX_EGRESS_ALLOWED_HOSTS: ${STAFFOS_SANDBOX_EGRESS_ALLOWED_HOSTS:-}
     networks:
       # Needs to reach api and agent_backend as forward-proxy destinations.
       - default
       # Only agent_ssrf_proxy and local_sandbox share this internal network, so
       # the local_sandbox can reach Squid without gaining a direct route to `api`.
       - local_sandbox_proxy_network
+      # [staffos] Same arrangement for the per-Binding sandboxes: their only
+      # route out is this Squid, and they still have no route to `api`.
+      - staffos_sandbox_egress_net
 
   # ssrf_proxy server
   # for more information, please refer to
@@ -1435,6 +1624,27 @@ networks:
   agent_sandbox_network:
     driver: bridge
     internal: true
+  # [staffos] Gateway <-> per-Binding sandbox control channel. `name:` pins the
+  # real network name so the gateway can be configured without knowing the
+  # compose project prefix — it attaches containers through the Docker API,
+  # which does not resolve compose-scoped names.
+  staffos_sandbox_net:
+    name: ${STAFFOS_SANDBOX_NETWORK:-staffos_sandbox_net}
+    driver: bridge
+    internal: true
+  # [staffos] Egress path for per-Binding sandboxes: reaches agent_ssrf_proxy
+  # and nothing else.
+  staffos_sandbox_egress_net:
+    name: ${STAFFOS_SANDBOX_EXTRA_NETWORK:-staffos_sandbox_egress_net}
+    driver: bridge
+    internal: true
+  # [staffos] Gateway <-> docker-socket-proxy only. Deliberately separate from
+  # staffos_sandbox_net: a sandbox that could reach the Docker API would be
+  # able to create containers of its own.
+  staffos_docker_api_net:
+    name: staffos_docker_api_net
+    driver: bridge
+    internal: true
   milvus:
     driver: bridge
   opensearch-net:
@@ -1446,3 +1656,7 @@ volumes:
   dify_es01_data:
   dify_agent_local_sandbox_home:
   dify_agent_local_sandbox_workspace:
+  # [staffos] Sandbox activity for the Enterprise Gateway, so idle clocks and
+  # the orphan report survive a restart.
+  staffos_sandbox_gateway_state:
+  staffos_sandbox_snapshots:

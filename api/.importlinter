@@ -359,6 +359,7 @@ type = forbidden
 source_modules =
     services.workspace.service
     services.workspace.provisioning_service
+    services.workspace.console_management_service
     services.workspace.contracts
 forbidden_modules =
     configs
@@ -3177,4 +3178,16 @@ forbidden_modules =
     models
     repositories
     sqlalchemy
+allow_indirect_imports = True
+
+[importlinter:contract:workspace-console-controller-persistence-boundary]
+name = Console workspace controllers reach persistence through application services
+type = forbidden
+source_modules =
+    controllers.console.workspace.workspace
+forbidden_modules =
+    repositories
+    sqlalchemy
+    core.db
+    models.engine
 allow_indirect_imports = True

@@ -22,6 +22,7 @@ from services.plugin.plugin_parameter_gateway import DaemonPluginParameterGatewa
 from services.plugin.plugin_parameter_service import PluginParameterService, PluginParameterSubscriptions
 from services.trigger.provider_loader import PluginTriggerProviderLoader
 from services.trigger.trigger_subscription_builder_service import TriggerSubscriptionBuilderQuery
+from services.workspace.console_management_service import ConsoleWorkspaceManagementService
 from services.workspace.gateways import (
     DeploymentWorkspaceCreationPolicy,
     DeploymentWorkspaceFeatureGateway,
@@ -49,6 +50,7 @@ from services.workspace.service import WorkspaceQueryService, WorkspaceService
 
 @dataclass(frozen=True, slots=True)
 class WorkspaceServices:
+    console_management: ConsoleWorkspaceManagementService
     queries: WorkspaceQueryService
     management: WorkspaceService
     provisioning: WorkspaceProvisioningService
@@ -104,6 +106,11 @@ def build_workspace_services(
     trigger_providers: PluginTriggerProviderLoader,
 ) -> WorkspaceServices:
     return WorkspaceServices(
+        console_management=ConsoleWorkspaceManagementService(
+            store=workspaces,
+            provisioning=provisioning,
+            policy=DeploymentWorkspaceCreationPolicy(),
+        ),
         queries=WorkspaceQueryService(workspaces=workspaces, plans=DeploymentWorkspacePlanGateway()),
         management=WorkspaceService(
             workspaces=workspaces,

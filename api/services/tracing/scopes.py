@@ -13,6 +13,7 @@ from dify_trace_sdk.emitter import TraceEmitter, TraceScope
 from dify_trace_sdk.events import TraceCorrelation
 
 from services.app_tracing_config_service import AppTraceSettings
+from staffos import hooks
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +52,8 @@ class TraceScopes:
         correlation: TraceCorrelation,
     ) -> TraceScope | None:
         """The scope of an execution whose app policy the caller holds; ``None`` when nobody consumes it."""
-        if not ((policy.enabled and policy.tracing_provider is not None) or self._enterprise_enabled()):
+        enabled = (policy.enabled and policy.tracing_provider is not None) or self._enterprise_enabled()
+        if not hooks.apply("application_trace.scope_enabled", enabled, tenant_id=tenant_id, app_id=app_id):
             return None
         return TraceScope(
             emitter=self._emitter,

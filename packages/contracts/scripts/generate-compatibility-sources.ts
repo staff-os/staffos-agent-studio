@@ -35,7 +35,7 @@ export async function generateCompatibilitySources(
     const enterprise = name === 'enterprise'
     await writeDescriptor(file, {
       command: ['node', 'packages/contracts/scripts/export-compatibility-types.ts'],
-      cwd: relative(output, repo),
+      cwd: relative(output, repo).replaceAll('\\', '/'),
       inputs: [
         'packages/contracts/api-documents.ts',
         'packages/contracts/typescript-generation.ts',
@@ -66,7 +66,10 @@ export async function generateCompatibilitySources(
       timeoutMs: 120000,
     })
   }
-  const modules = globSync('generated/**/types.gen.ts', { cwd: root }).sort()
+  // Windows 的 glob 返回反斜杠；契约子路径统一使用斜杠，避免生成重复的 api 目录。
+  const modules = globSync('generated/**/types.gen.ts', { cwd: root })
+    .map((entry) => entry.replaceAll('\\', '/'))
+    .sort()
   const expected = new Set<string>()
   for (const entry of modules) {
     const module = entry.slice('generated/'.length, -'/types.gen.ts'.length)
@@ -82,7 +85,7 @@ export async function generateCompatibilitySources(
       extends: relative(
         dirname(file),
         sharedSources[module.startsWith('enterprise') ? 'enterprise' : 'community'],
-      ),
+      ).replaceAll('\\', '/'),
       args: [module],
     })
   }

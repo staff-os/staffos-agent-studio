@@ -38,6 +38,7 @@ config.set_main_option('sqlalchemy.url', get_engine_url())
 # ... etc.
 
 from models.base import TypeBase
+from staffos.db_names import verify_staffos_db_namespace
 
 
 def get_metadata():
@@ -105,6 +106,7 @@ def run_migrations_online():
         )
 
         with context.begin_transaction():
+            verify_staffos_db_namespace(connection)
             context.run_migrations()
 
 

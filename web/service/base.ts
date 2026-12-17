@@ -260,3 +260,26 @@ export const request = async <T>(url: string, options = {}, otherOptions?: IOthe
     return Promise.reject(error instanceof Error ? error : new Error(String(error)))
   }
 }
+
+// StaffOS 定制路由继续读取 HTTP 错误响应，同时沿用控制台的会话和 CSRF 校验。
+async function requestStaffOS<T>(url: string, options: object, otherOptions?: IOtherOptions) {
+  try {
+    return await request<T>(url, options, otherOptions)
+  } catch (error) {
+    if (!(error instanceof ORPCError) || error.status < 400 || error.status > 599) throw error
+    const data = typeof error.data === 'object' && error.data !== null ? error.data : {}
+    throw Response.json({ code: error.code, message: error.message, ...data }, { status: error.status })
+  }
+}
+
+export const get = <T>(url: string, options = {}, otherOptions?: IOtherOptions) =>
+  requestStaffOS<T>(url, { ...options, method: 'GET' }, otherOptions)
+
+export const post = <T>(url: string, options = {}, otherOptions?: IOtherOptions) =>
+  requestStaffOS<T>(url, { ...options, method: 'POST' }, otherOptions)
+
+export const put = <T>(url: string, options = {}, otherOptions?: IOtherOptions) =>
+  requestStaffOS<T>(url, { ...options, method: 'PUT' }, otherOptions)
+
+export const del = <T>(url: string, options = {}, otherOptions?: IOtherOptions) =>
+  requestStaffOS<T>(url, { ...options, method: 'DELETE' }, otherOptions)

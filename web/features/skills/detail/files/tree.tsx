@@ -66,6 +66,7 @@ import AccountSection from '@/app/components/main-nav/components/account-section
 import ContactSupport from '@/app/components/main-nav/components/contact-support'
 import HelpMenu from '@/app/components/main-nav/components/help-menu'
 import { toast } from '@/app/notifications'
+import { hostOwnedProps } from '@/staffos/embedded'
 import Link from '@/next/link'
 import { consoleQuery } from '@/service/console'
 import { useRequestErrorDescriber } from '@/service/use-request-error-message'
@@ -119,7 +120,7 @@ const skillSidebarHelpTriggerIcon = (
 
 function SkillSidebarAccountFooter({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="shrink-0 border-t border-divider-subtle">
+    <div {...hostOwnedProps()} className="shrink-0 border-t border-divider-subtle">
       <ContactSupport placement="sidebar" compact={compact} />
       <div
         className={cn(

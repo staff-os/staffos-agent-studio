@@ -113,6 +113,8 @@ import {
   zDeleteWorkspacesCurrentToolProviderMcpResponse,
   zDeleteWorkspacesCurrentTriggerProviderByProviderOauthClientPath,
   zDeleteWorkspacesCurrentTriggerProviderByProviderOauthClientResponse,
+  zDeleteWorkspacesManageByWorkspaceIdPath,
+  zDeleteWorkspacesManageByWorkspaceIdResponse,
   zGetWorkspacesByTenantIdModelProvidersByProviderByIconTypeByLangPath,
   zGetWorkspacesByTenantIdModelProvidersByProviderByIconTypeByLangResponse,
   zGetWorkspacesByWorkspaceIdMembersPendingInvitationsPath,
@@ -378,6 +380,7 @@ import {
   zGetWorkspacesCurrentTriggerProviderByProviderSubscriptionsOauthAuthorizeResponse,
   zGetWorkspacesCurrentTriggersResponse,
   zGetWorkspacesCustomConfigResponse,
+  zGetWorkspacesManageResponse,
   zGetWorkspacesResponse,
   zPatchWorkspacesCurrentCustomizedSnippetsBySnippetIdBody,
   zPatchWorkspacesCurrentCustomizedSnippetsBySnippetIdPath,
@@ -403,6 +406,9 @@ import {
   zPatchWorkspacesCurrentSkillsBySkillIdVersionsByVersionIdBody,
   zPatchWorkspacesCurrentSkillsBySkillIdVersionsByVersionIdPath,
   zPatchWorkspacesCurrentSkillsBySkillIdVersionsByVersionIdResponse,
+  zPatchWorkspacesManageByWorkspaceIdBody,
+  zPatchWorkspacesManageByWorkspaceIdPath,
+  zPatchWorkspacesManageByWorkspaceIdResponse,
   zPostWorkspacesActivateBody,
   zPostWorkspacesActivateResponse,
   zPostWorkspacesByWorkspaceIdMembersPendingInvitationsRevokeBody,
@@ -630,6 +636,8 @@ import {
   zPostWorkspacesCustomConfigWebappLogoUploadResponse,
   zPostWorkspacesInfoBody,
   zPostWorkspacesInfoResponse,
+  zPostWorkspacesManageBody,
+  zPostWorkspacesManageResponse,
   zPostWorkspacesSwitchBody,
   zPostWorkspacesSwitchResponse,
   zPutWorkspacesCurrentAgentsByAgentIdSkillsBody,
@@ -6614,7 +6622,84 @@ export const info4 = {
   post: post96,
 }
 
+/**
+ * 确认目标权限和可删除状态；成功禁用空间并撤销成员，失败保留原状态。
+ */
+export const delete29 = oc
+  .route({
+    inputStructure: 'detailed',
+    method: 'DELETE',
+    operationId: 'deleteWorkspacesManageByWorkspaceId',
+    path: '/workspaces/manage/{workspace_id}',
+    successStatus: 204,
+    summary: '确认目标权限和可删除状态；成功禁用空间并撤销成员，失败保留原状态。',
+    tags: ['console'],
+  })
+  .input(z.object({ params: zDeleteWorkspacesManageByWorkspaceIdPath }))
+  .output(zDeleteWorkspacesManageByWorkspaceIdResponse)
+
+/**
+ * 验证目标 UUID 和名称；拒绝越权修改，成功仅更新名称。
+ */
+export const patch9 = oc
+  .route({
+    inputStructure: 'detailed',
+    method: 'PATCH',
+    operationId: 'patchWorkspacesManageByWorkspaceId',
+    path: '/workspaces/manage/{workspace_id}',
+    summary: '验证目标 UUID 和名称；拒绝越权修改，成功仅更新名称。',
+    tags: ['console'],
+  })
+  .input(
+    z.object({
+      body: zPatchWorkspacesManageByWorkspaceIdBody,
+      params: zPatchWorkspacesManageByWorkspaceIdPath,
+    }),
+  )
+  .output(zPatchWorkspacesManageByWorkspaceIdResponse)
+
+export const byWorkspaceId = {
+  delete: delete29,
+  patch: patch9,
+}
+
+/**
+ * 认证后返回可管理范围；平台身份仅由后端持久化权限决定。
+ */
+export const get139 = oc
+  .route({
+    inputStructure: 'detailed',
+    method: 'GET',
+    operationId: 'getWorkspacesManage',
+    path: '/workspaces/manage',
+    summary: '认证后返回可管理范围；平台身份仅由后端持久化权限决定。',
+    tags: ['console'],
+  })
+  .output(zGetWorkspacesManageResponse)
+
+/**
+ * 验证名称与创建资格；成功后新空间归当前账号所有，不改变当前空间。
+ */
 export const post97 = oc
+  .route({
+    inputStructure: 'detailed',
+    method: 'POST',
+    operationId: 'postWorkspacesManage',
+    path: '/workspaces/manage',
+    successStatus: 201,
+    summary: '验证名称与创建资格；成功后新空间归当前账号所有，不改变当前空间。',
+    tags: ['console'],
+  })
+  .input(z.object({ body: zPostWorkspacesManageBody }))
+  .output(zPostWorkspacesManageResponse)
+
+export const manage = {
+  get: get139,
+  post: post97,
+  byWorkspaceId,
+}
+
+export const post98 = oc
   .route({
     inputStructure: 'detailed',
     method: 'POST',
@@ -6627,7 +6712,7 @@ export const post97 = oc
   .errors({ account_not_link_tenant: { status: 403, data: zAccountNotLinkTenantError } })
 
 export const switch3 = {
-  post: post97,
+  post: post98,
 }
 
 /**
@@ -6635,7 +6720,7 @@ export const switch3 = {
  *
  * Invalid path arguments fail before provider discovery or asset access.
  */
-export const get139 = oc
+export const get140 = oc
   .route({
     description: 'Invalid path arguments fail before provider discovery or asset access.',
     inputStructure: 'detailed',
@@ -6649,7 +6734,7 @@ export const get139 = oc
   .output(zGetWorkspacesByTenantIdModelProvidersByProviderByIconTypeByLangResponse)
 
 export const byLang = {
-  get: get139,
+  get: get140,
 }
 
 export const byIconType = {
@@ -6671,7 +6756,7 @@ export const byTenantId = {
 /**
  * Revoke an email's invitation: links stop working, a pending member is removed, the seat is freed
  */
-export const post98 = oc
+export const post99 = oc
   .route({
     inputStructure: 'detailed',
     method: 'POST',
@@ -6694,13 +6779,13 @@ export const post98 = oc
   })
 
 export const revoke = {
-  post: post98,
+  post: post99,
 }
 
 /**
  * List pending invitations for the active workspace
  */
-export const get140 = oc
+export const get141 = oc
   .route({
     inputStructure: 'detailed',
     method: 'GET',
@@ -6714,7 +6799,7 @@ export const get140 = oc
   .errors({ forbidden: { status: 403, data: zForbiddenError } })
 
 export const pendingInvitations = {
-  get: get140,
+  get: get141,
   revoke,
 }
 
@@ -6722,11 +6807,11 @@ export const members4 = {
   pendingInvitations,
 }
 
-export const byWorkspaceId = {
+export const byWorkspaceId2 = {
   members: members4,
 }
 
-export const get141 = oc
+export const get142 = oc
   .route({
     inputStructure: 'detailed',
     method: 'GET',
@@ -6737,14 +6822,15 @@ export const get141 = oc
   .output(zGetWorkspacesResponse)
 
 export const workspaces = {
-  get: get141,
+  get: get142,
   activate,
   current,
   customConfig,
   info: info4,
+  manage,
   switch: switch3,
   byTenantId,
-  byWorkspaceId,
+  byWorkspaceId: byWorkspaceId2,
 }
 
 export const contract = {

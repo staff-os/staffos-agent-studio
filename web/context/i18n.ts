@@ -4,6 +4,7 @@ import type { DocLanguage, DocPathWithoutLang, DocsProduct } from '@/types/doc-p
 import { useAtomValue } from 'jotai'
 import { useCallback } from 'react'
 import { useLocale } from '#i18n'
+import { env } from '@/env'
 import { deploymentEditionAtom } from '@/features/system-features/state'
 import { getDocLanguage } from '@/i18n/language'
 import { getPluginLanguage } from '@/i18n/metadata'
@@ -15,7 +16,10 @@ export const useGetLanguage = () => {
   return getPluginLanguage(locale)
 }
 
-export const defaultDocBaseUrl = 'https://docs.dify.ai'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+// Every documentation link in the console flows through useDocLink below, so overriding the
+// base URL here redirects all of them at once.
+export const defaultDocBaseUrl = env.NEXT_PUBLIC_DOC_BASE_URL || 'https://docs.dify.ai'
 export const enterpriseDocBaseUrl = 'https://enterprise-docs.dify.ai'
 export type DocPathMap = Partial<Record<Locale, DocPathWithoutLang>>
 

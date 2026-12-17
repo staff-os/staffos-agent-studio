@@ -14,6 +14,7 @@ import { useSaveExternalApi } from '@/app/components/datasets/external-api/exter
 import { toast } from '@/app/notifications'
 import { useDocLink } from '@/context/i18n'
 import { consoleClient, consoleQuery } from '@/service/console'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { getHttpErrorStatus } from '@/service/http-error'
 import ExternalKnowledgeAPICard from '../external-knowledge-api-card'
 import DeleteExternalApiDialog from './delete-external-api-dialog'
@@ -26,6 +27,7 @@ type ExternalAPIPanelProps = {
 const ExternalAPIPanel = ({ canManageExternalKnowledgeApi, onClose }: ExternalAPIPanelProps) => {
   const { t } = useTranslation(['common', 'dataset'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const [dialog] = useState(() => createDialogHandle<ExternalKnowledgeApiResponse>())
   const [deleteDialog] = useState(() => createAlertDialogHandle<ExternalKnowledgeApiResponse>())
   const createButtonRef = useRef<HTMLButtonElement>(null)
@@ -62,13 +64,15 @@ const ExternalAPIPanel = ({ canManageExternalKnowledgeApi, onClose }: ExternalAP
               <div className="self-stretch body-xs-regular text-text-tertiary">
                 {t(($) => $.externalAPIPanelDescription, { ns: 'dataset' })}
               </div>
-              <TextLink
-                className="body-xs-regular"
-                href={docLink('/use-dify/knowledge/external-knowledge-api')}
-                target="_blank"
-              >
-                {t(($) => $.externalAPIPanelDocumentation, { ns: 'dataset' })}
-              </TextLink>
+              {docLinkEnabled && (
+                <TextLink
+                  className="body-xs-regular"
+                  href={docLink('/use-dify/knowledge/external-knowledge-api')}
+                  target="_blank"
+                >
+                  {t(($) => $.externalAPIPanelDocumentation, { ns: 'dataset' })}
+                </TextLink>
+              )}
             </div>
             <div className="flex items-center">
               <IconButton

@@ -1,0 +1,79 @@
+# [staffos] Docker Compose override for joining StaffOS Platform (`platform_net`).
+#
+# Usage:
+#   docker compose -f docker-compose.yaml -f docker-compose.staffos.yaml up -d
+#
+# Only `nginx` and `api` join `platform_net` (under dedicated aliases `agentstudio-nginx` and
+# `agentstudio-api`), avoiding any DNS collision between AgentStudio's internal `redis` /
+# `db_postgres` containers and StaffOS Platform's own `redis` / `postgres` containers.
+
+x-staffos-api-build: &staffos-api-build
+  context: ..
+  dockerfile: api/Dockerfile
+
+services:
+  api:
+    build: *staffos-api-build
+    environment:
+      STAFFOS_PLATFORM_ENABLED: ${STAFFOS_PLATFORM_ENABLED:-true}
+      STAFFOS_PLATFORM_GATEWAY_URL: ${STAFFOS_PLATFORM_GATEWAY_URL:-http://platform-gateway:20000}
+      STAFFOS_PLATFORM_PRODUCT_KEY: ${STAFFOS_PLATFORM_PRODUCT_KEY:-agentstudio}
+      STAFFOS_PLATFORM_PRODUCT_NAME: ${STAFFOS_PLATFORM_PRODUCT_NAME:-智能体平台}
+      STAFFOS_PLATFORM_PRODUCT_VERSION: ${STAFFOS_PLATFORM_PRODUCT_VERSION:-1.0.0}
+      STAFFOS_PLATFORM_SESSION_COOKIE_NAME: ${STAFFOS_PLATFORM_SESSION_COOKIE_NAME:-STAFFOS_SID}
+      STAFFOS_PLATFORM_PORTAL_LOGIN_URL: ${STAFFOS_PLATFORM_PORTAL_LOGIN_URL:-/auth/login}
+      STAFFOS_PLATFORM_FRONTEND_URI: ${STAFFOS_PLATFORM_FRONTEND_URI:-http://agentstudio-nginx:80}
+      STAFFOS_PLATFORM_BACKEND_URI: ${STAFFOS_PLATFORM_BACKEND_URI:-}
+      STAFFOS_PLATFORM_NACOS_ENABLED: ${STAFFOS_PLATFORM_NACOS_ENABLED:-false}
+      STAFFOS_PLATFORM_NACOS_SERVER_ADDR: ${STAFFOS_PLATFORM_NACOS_SERVER_ADDR:-nacos:8848}
+      STAFFOS_PLATFORM_NACOS_NAMESPACE: ${STAFFOS_PLATFORM_NACOS_NAMESPACE:-}
+      STAFFOS_PLATFORM_NACOS_GROUP: ${STAFFOS_PLATFORM_NACOS_GROUP:-DEFAULT_GROUP}
+      STAFFOS_PLATFORM_NACOS_USERNAME: ${STAFFOS_PLATFORM_NACOS_USERNAME:-nacos}
+      STAFFOS_PLATFORM_NACOS_PASSWORD: ${STAFFOS_PLATFORM_NACOS_PASSWORD:-}
+      STAFFOS_PLATFORM_NACOS_SERVICE_NAME: ${STAFFOS_PLATFORM_NACOS_SERVICE_NAME:-agentstudio-api}
+      STAFFOS_PLATFORM_NACOS_INSTANCE_IP: ${STAFFOS_PLATFORM_NACOS_INSTANCE_IP:-}
+      STAFFOS_PLATFORM_NACOS_INSTANCE_PORT: ${STAFFOS_PLATFORM_NACOS_INSTANCE_PORT:-5001}
+    networks:
+      default: {}
+      platform_net:
+        aliases:
+          - agentstudio-api
+
+  api_websocket:
+    build: *staffos-api-build
+
+  worker:
+    build: *staffos-api-build
+
+  worker_beat:
+    build: *staffos-api-build
+
+  agent_backend:
+    build:
+      context: ..
+      dockerfile: dify-agent/Dockerfile
+
+  web:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    environment:
+      STAFFOS_PORTAL_BRIDGE: ${STAFFOS_PORTAL_BRIDGE:-true}
+      ENTERPRISE_EMBEDDED_KEEP_NAV: ${ENTERPRISE_EMBEDDED_KEEP_NAV:-true}
+      NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/apps/agentstudio}
+      ALLOW_EMBED: ${ALLOW_EMBED:-true}
+
+  nginx:
+    environment:
+      NGINX_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/apps/agentstudio}
+      NGINX_REWRITE_STRIPPED_BASE_PATH: ${NGINX_REWRITE_STRIPPED_BASE_PATH:-true}
+    networks:
+      default: {}
+      platform_net:
+        aliases:
+          - agentstudio-nginx
+
+networks:
+  platform_net:
+    external: true
+    name: platform_net

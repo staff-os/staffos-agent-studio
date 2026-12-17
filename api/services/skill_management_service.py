@@ -100,6 +100,7 @@ from repositories.agent.agent_runtime_app import create_hidden_backing_app
 from repositories.agent.agent_skill_bindings import copy_agent_bindings, publish_agent_bindings
 from repositories.tag_repository import replace_skill_tag_bindings
 from services.file_upload_policy import is_file_size_within_limit
+from staffos import hooks  # [staffos] portal-access skill list seam
 
 logger = logging.getLogger(__name__)
 
@@ -883,6 +884,8 @@ class SkillManagementService:
                     .having(func.count(func.distinct(func.lower(Tag.name))) == len(requested_tag_keys))
                 )
                 stmt = stmt.where(Skill.id.in_(tagged_skill_ids))
+            # [staffos] StaffOS Platform: only the skills the caller owns or was granted, before paging.
+            stmt = hooks.apply("skill.list_stmt", stmt)
             total = session.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
             offset = (page - 1) * limit
             page_skills = list(session.scalars(stmt.offset(offset).limit(limit)))

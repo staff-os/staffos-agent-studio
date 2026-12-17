@@ -23,34 +23,34 @@ the app lifespan and injected into each run's runner.
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing_extensions import cast
+from typing import cast
 
 import httpx
 from fastapi import APIRouter, FastAPI
 from redis.asyncio import Redis
 
 from dify_agent.agent_stub.server.knowledge import AgentStubKnowledgeHandler
-from dify_agent.agent_stub.shell_env import ShellAgentStubTokenFactory
 from dify_agent.agent_stub.server.router import create_agent_stub_router
 from dify_agent.agent_stub.server.routes.difyctl import create_difyctl_router
 from dify_agent.agent_stub.tunnel.types import ASGIApp
+from dify_agent.agent_stub.shell_env import ShellAgentStubTokenFactory
 from dify_agent.layers.execution_context import DifyExecutionContextLayerConfig
 from dify_agent.runtime.context import Services
 from dify_agent.runtime.run_scheduler import RunScheduler
 from dify_agent.server.auth import create_bearer_token_dependency
+from dify_agent.server.binding_files import BindingFileService
+from dify_agent.server.execution_bindings import ExecutionBindingService
+from dify_agent.server.home_snapshots import HomeSnapshotService
 from dify_agent.server.observability import (
     configure_agent_observability,
     configure_application_observability,
     configure_server_observability,
 )
+from dify_agent.server.routes.binding_files import create_binding_files_router
 from dify_agent.server.routes.e2b_usage import create_e2b_usage_router
-from dify_agent.server.routes.runs import create_runs_router
 from dify_agent.server.routes.execution_bindings import create_execution_bindings_router
 from dify_agent.server.routes.home_snapshots import create_home_snapshots_router
-from dify_agent.server.routes.binding_files import create_binding_files_router
-from dify_agent.server.execution_bindings import ExecutionBindingService
-from dify_agent.server.binding_files import BindingFileService
-from dify_agent.server.home_snapshots import HomeSnapshotService
+from dify_agent.server.routes.runs import create_runs_router
 from dify_agent.server.settings import ServerSettings
 from dify_agent.storage.redis_knowledge_sessions import RedisKnowledgeSessionStore
 from dify_agent.storage.redis_run_store import RedisRunStore
@@ -172,6 +172,7 @@ def create_app(settings: ServerSettings | None = None) -> FastAPI:
                 shell_redact_patterns=resolved_settings.get_shell_redact_patterns(),
                 agent_stub_channel_mode=resolved_settings.agent_stub_channel_mode,
                 embedded_agent_stub_app=embedded_agent_stub_app,
+                sandbox_offline_dependencies=resolved_settings.sandbox_offline_dependencies,
                 agent_stub_api_base_url=resolved_settings.agent_stub_api_base_url,
                 agent_stub_token_factory=agent_stub_token_factory,
                 knowledge_session_store=knowledge_store,

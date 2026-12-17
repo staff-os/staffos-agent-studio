@@ -9,6 +9,8 @@ import { useStudioListHref } from '@/app/components/apps/list-navigation-state'
 import { DetailSidebarToggleButton } from '@/app/components/detail-sidebar/toggle-button'
 import { gotoAnythingDialogHandle } from '@/app/components/goto-anything/handles'
 import { GOTO_ANYTHING_HOTKEY } from '@/app/components/goto-anything/hotkeys'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+import { useBreadcrumbHomeHref } from '@/staffos/breadcrumb-home'
 import Link from '@/next/link'
 
 type AppDetailTopProps = {
@@ -20,6 +22,7 @@ export function AppDetailTop({ expand = true, onToggle }: AppDetailTopProps) {
   const formatForDisplay = useFormatForDisplay()
   const { t } = useTranslation(['app', 'navigation'])
   const appsHref = useStudioListHref('/apps')
+  const homeHref = useBreadcrumbHomeHref('/apps')
 
   if (!expand) {
     return (
@@ -39,6 +42,13 @@ export function AppDetailTop({ expand = true, onToggle }: AppDetailTopProps) {
 
   return (
     <div className="flex items-center p-2">
+      <Link
+        href={homeHref}
+        aria-label={t(($) => $['mainNav.home'], { ns: 'navigation' })}
+        className="me-1 flex size-8 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-background-default-hover focus-visible:outline-2 focus-visible:outline-state-accent-solid"
+      >
+        <span aria-hidden className="i-custom-vender-main-nav-app-home size-4" />
+      </Link>
       <Link
         href={appsHref}
         className="me-auto inline-flex h-8 min-w-18.5 items-center rounded-lg py-2 ps-0.5 pe-1.5 system-sm-semibold-uppercase whitespace-nowrap text-text-secondary transition-colors hover:bg-background-default-hover hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-state-accent-solid focus-visible:outline-solid"

@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Alle in deinem Arbeitsbereich verfügbaren Tools — integrierte Tools und aus dem Marketplace installierte Integrationen.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Arbeitsbereich erstellen",
+  "workspaces.current": "Aktueller Arbeitsbereich",
+  "workspaces.deleteConfirm": "Diesen leeren Arbeitsbereich löschen? Alle Mitgliedschaften werden entfernt und der Bereich deaktiviert. Entfernen Sie zuerst Apps, Datensätze, Agenten und Skills.",
+  "workspaces.name": "Name des Arbeitsbereichs",
+  "workspaces.scopeAll": "Alle Arbeitsbereiche",
+  "workspaces.scopeMine": "Meine Arbeitsbereiche",
+  "workspaces.switch": "Wechseln",
+  "workspaces.title": "Arbeitsbereiche"
 }

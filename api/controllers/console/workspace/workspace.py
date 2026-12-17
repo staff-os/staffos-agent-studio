@@ -1,10 +1,12 @@
 from datetime import datetime
 from http import HTTPStatus
+from typing import Annotated
+from uuid import UUID
 
 from flask import request
 from flask_restx import Resource
-from pydantic import BaseModel, Field, field_validator
-from werkzeug.exceptions import NotFound
+from pydantic import BaseModel, Field, StringConstraints, field_validator
+from werkzeug.exceptions import Conflict, Forbidden, NotFound
 
 from controllers.common.errors import (
     FilenameNotExistsError,
@@ -39,6 +41,8 @@ from machinery.context import RequestContext
 from services.errors import file as file_errors
 from services.errors.workspace import (
     WorkspaceArchivedError,
+    WorkspaceDeletionBlockedError,
+    WorkspaceManagementDeniedError,
     WorkSpaceNotAllowedCreateError,
     WorkspaceNotFoundError,
     WorkspaceNotLinkedError,
@@ -68,7 +72,26 @@ class WorkspaceCustomConfigResponse(ResponseModel):
 
 
 class WorkspaceInfoPayload(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+
+
+class ManagedWorkspaceResponse(ResponseModel):
+    id: str
     name: str
+    current: bool
+    can_switch: bool
+    can_edit: bool
+    can_delete: bool
+
+
+class WorkspaceManagementResponse(ResponseModel):
+    workspaces: list[ManagedWorkspaceResponse]
+    is_platform_admin: bool
+    can_create: bool
+
+
+class WorkspaceManagementResultResponse(ResponseModel):
+    result: str
 
 
 class WorkspaceActivationPayload(BaseModel):
@@ -227,6 +250,9 @@ register_schema_models(
 )
 register_response_schema_models(
     console_ns,
+    ManagedWorkspaceResponse,
+    WorkspaceManagementResponse,
+    WorkspaceManagementResultResponse,
     CurrentWorkspaceSummaryResponse,
     TenantInfoResponse,
     TenantListItemResponse,
@@ -386,7 +412,67 @@ class WorkspaceInfoApi(Resource):
             tenant = application_services().workspaces.management.rename(context, args.name)
         except WorkspaceNotFoundError as exc:
             raise NotFound() from exc
+        except WorkspaceManagementDeniedError as exc:
+            raise Forbidden() from exc
         return dump_response(WorkspaceTenantResultResponse, {"result": "success", "tenant": tenant})
+
+
+@console_ns.route("/workspaces/manage")
+class WorkspaceManagementApi(Resource):
+    @console_ns.response(HTTPStatus.OK, "Success", console_ns.models[WorkspaceManagementResponse.__name__])
+    @console_account_admission(editions=frozenset({DeploymentEdition.COMMUNITY, DeploymentEdition.ENTERPRISE}))
+    def get(self, context: RequestContext):
+        """认证后返回可管理范围；平台身份仅由后端持久化权限决定。"""
+        try:
+            result = application_services().workspaces.console_management.overview(context)
+        except WorkspaceManagementDeniedError as exc:
+            raise Forbidden() from exc
+        return dump_response(WorkspaceManagementResponse, result)
+
+    @console_ns.expect(console_ns.models[WorkspaceInfoPayload.__name__])
+    @console_ns.response(HTTPStatus.CREATED, "Created", console_ns.models[WorkspaceManagementResultResponse.__name__])
+    @console_account_admission(editions=frozenset({DeploymentEdition.COMMUNITY, DeploymentEdition.ENTERPRISE}))
+    def post(self, context: RequestContext):
+        """验证名称与创建资格；成功后新空间归当前账号所有，不改变当前空间。"""
+        args = WorkspaceInfoPayload.model_validate(console_ns.payload or {})
+        try:
+            application_services().workspaces.console_management.create(context, args.name)
+        except (WorkspaceManagementDeniedError, WorkSpaceNotAllowedCreateError) as exc:
+            raise Forbidden() from exc
+        except WorkspacesLimitExceededError as exc:
+            raise Conflict("Workspace license limit exceeded.") from exc
+        return dump_response(WorkspaceManagementResultResponse, {"result": "success"}), HTTPStatus.CREATED
+
+
+@console_ns.route("/workspaces/manage/<uuid:workspace_id>")
+class ManagedWorkspaceApi(Resource):
+    @console_ns.expect(console_ns.models[WorkspaceInfoPayload.__name__])
+    @console_ns.response(HTTPStatus.OK, "Success", console_ns.models[WorkspaceManagementResultResponse.__name__])
+    @console_account_admission(editions=frozenset({DeploymentEdition.COMMUNITY, DeploymentEdition.ENTERPRISE}))
+    def patch(self, context: RequestContext, workspace_id: UUID):
+        """验证目标 UUID 和名称；拒绝越权修改，成功仅更新名称。"""
+        args = WorkspaceInfoPayload.model_validate(console_ns.payload or {})
+        try:
+            application_services().workspaces.console_management.rename(context, str(workspace_id), args.name)
+        except WorkspaceManagementDeniedError as exc:
+            raise Forbidden() from exc
+        except WorkspaceNotFoundError as exc:
+            raise NotFound() from exc
+        return dump_response(WorkspaceManagementResultResponse, {"result": "success"})
+
+    @console_ns.response(HTTPStatus.NO_CONTENT, "Deleted")
+    @console_account_admission(editions=frozenset({DeploymentEdition.COMMUNITY, DeploymentEdition.ENTERPRISE}))
+    def delete(self, context: RequestContext, workspace_id: UUID):
+        """确认目标权限和可删除状态；成功禁用空间并撤销成员，失败保留原状态。"""
+        try:
+            application_services().workspaces.console_management.delete(context, str(workspace_id))
+        except WorkspaceManagementDeniedError as exc:
+            raise Forbidden() from exc
+        except WorkspaceNotFoundError as exc:
+            raise NotFound() from exc
+        except WorkspaceDeletionBlockedError as exc:
+            raise Conflict(str(exc)) from exc
+        return "", HTTPStatus.NO_CONTENT
 
 
 @console_ns.route("/workspaces/current/permission")

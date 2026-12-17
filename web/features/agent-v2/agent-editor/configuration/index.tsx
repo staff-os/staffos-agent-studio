@@ -15,6 +15,7 @@ import {
 } from '@langgenius/dify-ui/scroll-area'
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { StaffOSClassicKnowledgeRetrieval } from '@/staffos/agent-classic-knowledge'
 import { AgentOrchestrateAddActionsProvider } from './add-actions'
 import { AgentAdvancedSettings } from './advanced'
 import { AgentOrchestrateBottomActions } from './bottom-actions'
@@ -181,6 +182,8 @@ export function AgentConfigurationPanel({
                             <AgentTools />
                           </>
                         )}
+                        {/* [staffos] Classic Knowledge Base bindings; renders nothing upstream. */}
+                        <StaffOSClassicKnowledgeRetrieval />
                         <AgentKnowledgeRetrieval />
                         {!isTemplatePreview && <AgentDifyctlPatCard />}
                         {!isTemplatePreview && <AgentAdvancedSettings />}

@@ -8,6 +8,8 @@ import {
 } from '@langgenius/dify-ui/dialog'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+// [staffos] injection point -- see docs/staffos/injection-points.md
+import { MessageTraceRow } from '@/staffos/agent-trace'
 import AgentLogDetail from './detail'
 
 type AgentLogModalProps = {
@@ -64,7 +66,8 @@ const AgentLogModal = ({
             >
               <span aria-hidden="true" className="i-ri-close-line size-4 text-text-tertiary" />
             </button>
-            {activeLogItem?.conversationId && (
+            {activeLogItem?.id && <MessageTraceRow messageId={activeLogItem.id} className="shrink-0 border-b border-divider-regular px-4 py-1" />}
+          {activeLogItem?.conversationId && (
               <AgentLogDetail
                 appId={appId}
                 conversationID={activeLogItem.conversationId}
@@ -108,6 +111,7 @@ const AgentLogModal = ({
           >
             <span aria-hidden="true" className="i-ri-close-line size-4 text-text-tertiary" />
           </button>
+          {activeLogItem?.id && <MessageTraceRow messageId={activeLogItem.id} className="shrink-0 border-b border-divider-regular px-4 py-1" />}
           {activeLogItem?.conversationId && (
             <AgentLogDetail
               appId={appId}

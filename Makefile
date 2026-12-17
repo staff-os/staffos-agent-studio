@@ -159,9 +159,21 @@ test-all:
 	@echo "✅ Tests complete"
 
 # Build Docker images
+
+# [staffos] The web image is built with a placeholder basePath and stamped at container start from
+# NEXT_PUBLIC_BASE_PATH in .env, so one image serves any deployment. Set this only to bake a
+# fixed prefix into the image instead and skip that startup step:
+#   make build-web NEXT_PUBLIC_BASE_PATH=/dify
+NEXT_PUBLIC_BASE_PATH ?=
+
+# web/Dockerfile.cn mirrors apk/npm and raises the fetch timeouts; mainland hosts time out
+# against registry.npmjs.org without it.
+WEB_DOCKERFILE ?= web/Dockerfile
+
 build-web:
-	@echo "Building web Docker image: $(WEB_IMAGE):$(VERSION)..."
-	docker build -f web/Dockerfile -t $(WEB_IMAGE):$(VERSION) .
+	@echo "Building web Docker image: $(WEB_IMAGE):$(VERSION) (basePath: $(if $(NEXT_PUBLIC_BASE_PATH),baked as '$(NEXT_PUBLIC_BASE_PATH)',runtime placeholder))..."
+	docker build -f $(WEB_DOCKERFILE) -t $(WEB_IMAGE):$(VERSION) \
+		$(if $(NEXT_PUBLIC_BASE_PATH),--build-arg BUILD_BASE_PATH=$(NEXT_PUBLIC_BASE_PATH)) .
 	@echo "Web Docker image built successfully: $(WEB_IMAGE):$(VERSION)"
 
 build-api:

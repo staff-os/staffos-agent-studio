@@ -1,0 +1,173 @@
+# [staffos] StaffOS Platform Product Manifest for AgentStudio.
+#
+# Conforms to staffos-platform/schemas/product-manifest.schema.json (v1.0).
+# Two ways to register in StaffOS:
+#   1. Auto-discovery (recommended): set STAFFOS_PLATFORM_ENABLED=true &
+#      STAFFOS_PLATFORM_NACOS_ENABLED=true; platform-iam pulls /.well-known/staffos-manifest.yaml.
+#   2. Manual import: paste this file in StaffOS Portal -> 产品清单与集成中心 -> 手动导入 Manifest.
+#      (If not using Nacos, keep backend.uri as http://agentstudio-api:5001; if using Nacos,
+#       change backend.uri to lb://agentstudio-api.)
+
+schemaVersion: "1.0"
+product:
+  key: agentstudio
+  name: 智能体平台
+  productLine: AI_STUDIO
+  version: 1.0.0
+  embedMode: iframe-sdk
+  sort: 20
+  description: 企业级智能体与大模型应用开发平台（应用中心、智能体编排、知识库、技能与运维审计）
+
+routing:
+  frontend:
+    mountPath: /apps/agentstudio
+    uri: http://agentstudio-nginx:80
+    healthCheck: /signin
+  backend:
+    mountPath: /api/agentstudio
+    stripPrefix: 2
+    uri: http://agentstudio-api:5001
+    healthCheck: /health
+    connectTimeoutMs: 5000
+    responseTimeoutMs: 300000
+
+menus:
+  - code: agentstudio:overview
+    name: 总览
+    path: /
+    sort: 10
+    openMode: self
+  - code: agentstudio:apps
+    name: 应用中心
+    path: /apps
+    sort: 20
+    openMode: self
+  - code: agentstudio:agents
+    name: 智能体
+    path: /agents
+    sort: 30
+    openMode: self
+    permissions:
+      - code: agentstudio:agent:read
+        name: 查看智能体
+        type: BUTTON
+        auditEnabled: false
+      - code: agentstudio:agent:create
+        name: 新建智能体
+        type: BUTTON
+        auditEnabled: true
+      - code: agentstudio:agent:edit
+        name: 编辑智能体
+        type: BUTTON
+        auditEnabled: true
+      - code: agentstudio:agent:debug
+        name: 调试与运行智能体
+        type: BUTTON
+        auditEnabled: false
+      - code: agentstudio:agent:publish
+        name: 发布智能体版本
+        type: BUTTON
+        auditEnabled: true
+      - code: agentstudio:agent:api-manage
+        name: 管理智能体访问凭据
+        type: BUTTON
+        auditEnabled: true
+      - code: agentstudio:agent:logs
+        name: 查看智能体日志
+        type: BUTTON
+        auditEnabled: false
+      - code: agentstudio:agent:monitor
+        name: 查看智能体监控
+        type: BUTTON
+        auditEnabled: false
+      - code: agentstudio:agent:grant
+        name: 管理智能体资源授权
+        type: BUTTON
+        auditEnabled: true
+      - code: agentstudio:agent:export
+        name: 导入导出智能体 DSL
+        type: BUTTON
+        auditEnabled: true
+      - code: agentstudio:agent:delete
+        name: 删除智能体
+        type: BUTTON
+        auditEnabled: true
+  - code: agentstudio:datasets
+    name: 知识库
+    path: /datasets
+    sort: 40
+    openMode: self
+  - code: agentstudio:skills
+    name: 技能中心
+    path: /skills
+    sort: 50
+    openMode: self
+  - code: agentstudio:workspace
+    name: 工作空间管理
+    path: /resource-access
+    sort: 60
+    openMode: self
+    permissions:
+      - code: agentstudio:workspace:admin
+        name: 工作空间管理员
+        type: BUTTON
+        auditEnabled: true
+
+roleTemplates:
+  - code: agentstudio:role:admin
+    name: 智能体平台管理员
+    description: 具备工作空间管理、模型与插件配置、资源授权及全部智能体操作权限
+    strategy: additive
+    grants:
+      - agentstudio:overview
+      - agentstudio:apps
+      - agentstudio:agents
+      - agentstudio:datasets
+      - agentstudio:skills
+      - agentstudio:workspace
+      - agentstudio:workspace:admin
+      - agentstudio:agent:read
+      - agentstudio:agent:create
+      - agentstudio:agent:edit
+      - agentstudio:agent:debug
+      - agentstudio:agent:publish
+      - agentstudio:agent:api-manage
+      - agentstudio:agent:logs
+      - agentstudio:agent:monitor
+      - agentstudio:agent:grant
+      - agentstudio:agent:export
+      - agentstudio:agent:delete
+  - code: agentstudio:role:developer
+    name: 智能体平台开发者
+    description: 具备应用、知识库、技能及智能体的创建、编排、调试与发布权限
+    strategy: additive
+    grants:
+      - agentstudio:overview
+      - agentstudio:apps
+      - agentstudio:agents
+      - agentstudio:datasets
+      - agentstudio:skills
+      - agentstudio:agent:read
+      - agentstudio:agent:create
+      - agentstudio:agent:edit
+      - agentstudio:agent:debug
+      - agentstudio:agent:publish
+      - agentstudio:agent:api-manage
+      - agentstudio:agent:logs
+      - agentstudio:agent:monitor
+      - agentstudio:agent:grant
+      - agentstudio:agent:export
+      - agentstudio:agent:delete
+  - code: agentstudio:role:viewer
+    name: 智能体平台使用者
+    description: 具备已授权应用与智能体的查看、对话与运行权限
+    strategy: additive
+    grants:
+      - agentstudio:overview
+      - agentstudio:apps
+      - agentstudio:agents
+      - agentstudio:datasets
+      - agentstudio:skills
+      - agentstudio:agent:read
+      - agentstudio:agent:debug
+      - agentstudio:agent:monitor

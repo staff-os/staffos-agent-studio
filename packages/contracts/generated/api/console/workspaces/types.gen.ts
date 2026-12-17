@@ -1869,6 +1869,16 @@ export type WorkspaceInfoPayload = {
   name: string
 }
 
+export type WorkspaceManagementResponse = {
+  can_create: boolean
+  is_platform_admin: boolean
+  workspaces: Array<ManagedWorkspaceResponse>
+}
+
+export type WorkspaceManagementResultResponse = {
+  result: string
+}
+
 export type SwitchWorkspacePayload = {
   tenant_id: string
 }
@@ -2983,6 +2993,15 @@ export type TenantInfoResponse = {
   trial_credits_exhausted_at?: number | null
   trial_credits_used?: number | null
   trial_end_reason?: string | null
+}
+
+export type ManagedWorkspaceResponse = {
+  can_delete: boolean
+  can_edit: boolean
+  can_switch: boolean
+  current: boolean
+  id: string
+  name: string
 }
 
 export type PendingWorkspaceInvitationResponse = {
@@ -11413,6 +11432,92 @@ export type PostWorkspacesInfoResponses = {
 
 export type PostWorkspacesInfoResponse =
   PostWorkspacesInfoResponses[keyof PostWorkspacesInfoResponses]
+
+export type GetWorkspacesManageData = {
+  body?: never
+  path?: never
+  query?: never
+  url: '/workspaces/manage'
+}
+
+export type GetWorkspacesManageErrors = {
+  default: ErrorResponse
+}
+
+export type GetWorkspacesManageError = GetWorkspacesManageErrors[keyof GetWorkspacesManageErrors]
+
+export type GetWorkspacesManageResponses = {
+  200: WorkspaceManagementResponse
+}
+
+export type GetWorkspacesManageResponse =
+  GetWorkspacesManageResponses[keyof GetWorkspacesManageResponses]
+
+export type PostWorkspacesManageData = {
+  body: WorkspaceInfoPayload
+  path?: never
+  query?: never
+  url: '/workspaces/manage'
+}
+
+export type PostWorkspacesManageErrors = {
+  default: ErrorResponse
+}
+
+export type PostWorkspacesManageError = PostWorkspacesManageErrors[keyof PostWorkspacesManageErrors]
+
+export type PostWorkspacesManageResponses = {
+  201: WorkspaceManagementResultResponse
+}
+
+export type PostWorkspacesManageResponse =
+  PostWorkspacesManageResponses[keyof PostWorkspacesManageResponses]
+
+export type DeleteWorkspacesManageByWorkspaceIdData = {
+  body?: never
+  path: {
+    workspace_id: string
+  }
+  query?: never
+  url: '/workspaces/manage/{workspace_id}'
+}
+
+export type DeleteWorkspacesManageByWorkspaceIdErrors = {
+  default: ErrorResponse
+}
+
+export type DeleteWorkspacesManageByWorkspaceIdError =
+  DeleteWorkspacesManageByWorkspaceIdErrors[keyof DeleteWorkspacesManageByWorkspaceIdErrors]
+
+export type DeleteWorkspacesManageByWorkspaceIdResponses = {
+  204: void
+}
+
+export type DeleteWorkspacesManageByWorkspaceIdResponse =
+  DeleteWorkspacesManageByWorkspaceIdResponses[keyof DeleteWorkspacesManageByWorkspaceIdResponses]
+
+export type PatchWorkspacesManageByWorkspaceIdData = {
+  body: WorkspaceInfoPayload
+  path: {
+    workspace_id: string
+  }
+  query?: never
+  url: '/workspaces/manage/{workspace_id}'
+}
+
+export type PatchWorkspacesManageByWorkspaceIdErrors = {
+  default: ErrorResponse
+}
+
+export type PatchWorkspacesManageByWorkspaceIdError =
+  PatchWorkspacesManageByWorkspaceIdErrors[keyof PatchWorkspacesManageByWorkspaceIdErrors]
+
+export type PatchWorkspacesManageByWorkspaceIdResponses = {
+  200: WorkspaceManagementResultResponse
+}
+
+export type PatchWorkspacesManageByWorkspaceIdResponse =
+  PatchWorkspacesManageByWorkspaceIdResponses[keyof PatchWorkspacesManageByWorkspaceIdResponses]
 
 export type PostWorkspacesSwitchData = {
   body: SwitchWorkspacePayload

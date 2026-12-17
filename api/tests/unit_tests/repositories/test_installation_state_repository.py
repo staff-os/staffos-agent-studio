@@ -8,6 +8,20 @@ from models.model import DifySetup
 from repositories.installation_state_repository import InstallationStateRepository
 
 
+def test_setup_grants_platform_role_only_to_initialization_account(
+    sqlite_session_factory: sessionmaker[Session],
+) -> None:
+    with sqlite_session_factory.begin() as session:
+        root = Account(name="Root", email="root@example.com")
+        member = Account(name="Member", email="member@example.com")
+        session.add_all([root, member])
+        root_id, member_id = root.id, member.id
+    InstallationStateRepository(sqlite_session_factory).mark_setup(attempt_id="setup-test", account_id=root_id)
+    with sqlite_session_factory() as session:
+        assert session.get(Account, root_id).is_platform_admin
+        assert not session.get(Account, member_id).is_platform_admin
+
+
 def test_empty_database_has_no_installation_state(sqlite_session_factory: sessionmaker[Session]) -> None:
     repository = InstallationStateRepository(session_factory=sqlite_session_factory)
 

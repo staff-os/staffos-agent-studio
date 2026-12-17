@@ -15,6 +15,7 @@ import {
   IconPickerIcon,
   IconPickerTrigger,
 } from '@/app/components/base/icon-picker'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
 import PermissionSelector from '../../permission-selector'
 
 const rowClass = 'flex min-w-0 flex-col gap-2 @3xl/settings:flex-row @3xl/settings:gap-x-1'
@@ -53,6 +54,7 @@ const BasicInfoSection = ({
 }: BasicInfoSectionProps) => {
   const { t } = useTranslation(['datasetSettings'])
   const permissionLabelId = useId()
+  const portalAccessEnabled = usePortalAccessEnabled()
 
   return (
     <>
@@ -120,7 +122,7 @@ const BasicInfoSection = ({
       </div>
 
       {/* Permissions */}
-      <div className={rowClass}>
+      <div className={portalAccessEnabled ? 'hidden' : rowClass}>
         <div className={labelClass}>
           <div id={permissionLabelId} className="system-sm-semibold text-text-secondary">
             {t(($) => $['form.permissions'], { ns: 'datasetSettings' })}

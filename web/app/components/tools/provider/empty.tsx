@@ -5,6 +5,7 @@ import { TextLink } from '@/app/components/base/text-link'
 import { buildIntegrationPath } from '@/app/components/integrations/routes'
 import { ToolType } from '@/app/components/workflow/block-selector/types'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import Link from '@/next/link'
 
 type Props = {
@@ -31,6 +32,9 @@ const getLink = (type?: ToolType) => {
 const Empty = ({ type, isAgent }: Props) => {
   const { t } = useTranslation(['tools'])
   const docLink = useDocLink()
+  // [staffos] hides 需要帮助？了解如何将工作流发布为工具 at the foot of the workflow-tool
+  // empty state; the three-step guide above it stays, it points at the studio, not the docs.
+  const docLinkEnabled = useDocLinkEnabled()
 
   const hasLink = type === ToolType.Custom || type === ToolType.MCP
   const renderType = isAgent ? ('agent' as const) : type
@@ -97,14 +101,16 @@ const Empty = ({ type, isAgent }: Props) => {
             </span>
           </TextLink>
         </div>
-        <Link
-          href={docLink('/use-dify/workspace/tools#workflow')}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-[5px] border border-divider-deep bg-components-badge-bg-dimm px-1.25 py-0.75 system-2xs-medium-uppercase text-text-tertiary hover:text-text-accent"
-        >
-          {t(($) => $['workflowToolEmpty.learnMore'], { ns: 'tools' })}
-        </Link>
+        {docLinkEnabled && (
+          <Link
+            href={docLink('/use-dify/workspace/tools#workflow')}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-[5px] border border-divider-deep bg-components-badge-bg-dimm px-1.25 py-0.75 system-2xs-medium-uppercase text-text-tertiary hover:text-text-accent"
+          >
+            {t(($) => $['workflowToolEmpty.learnMore'], { ns: 'tools' })}
+          </Link>
+        )}
       </div>
     )
   }

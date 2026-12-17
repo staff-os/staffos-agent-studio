@@ -2,10 +2,13 @@ import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 
 const NoLinkedAppsPanel = () => {
   const { t } = useTranslation(['common'])
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
 
   return (
     <div className="w-60 rounded-xl border-[0.5px] border-components-panel-border bg-components-panel-bg-blur p-4">
@@ -15,13 +18,15 @@ const NoLinkedAppsPanel = () => {
       <div className="my-2 text-xs text-text-tertiary">
         {t(($) => $['datasetMenus.emptyTip'], { ns: 'common' })}
       </div>
-      <TextLink
-        className="mt-2 inline-block text-xs"
-        href={docLink('/use-dify/knowledge/integrate-knowledge-within-application')}
-        target="_blank"
-      >
-        {t(($) => $['datasetMenus.viewDoc'], { ns: 'common' })}
-      </TextLink>
+      {docLinkEnabled && (
+        <TextLink
+          className="mt-2 inline-block text-xs"
+          href={docLink('/use-dify/knowledge/integrate-knowledge-within-application')}
+          target="_blank"
+        >
+          {t(($) => $['datasetMenus.viewDoc'], { ns: 'common' })}
+        </TextLink>
+      )}
     </div>
   )
 }

@@ -1623,7 +1623,14 @@ export const zUnsupportedFileTypeError = zErrorResponse.and(
  * WorkspaceInfoPayload
  */
 export const zWorkspaceInfoPayload = z.object({
-  name: z.string(),
+  name: z.string().min(1).max(255),
+})
+
+/**
+ * WorkspaceManagementResultResponse
+ */
+export const zWorkspaceManagementResultResponse = z.object({
+  result: z.string(),
 })
 
 /**
@@ -3076,6 +3083,27 @@ export const zWorkspaceTenantResultResponse = z.object({
 export const zSwitchWorkspaceResponse = z.object({
   new_tenant: zTenantInfoResponse,
   result: z.string(),
+})
+
+/**
+ * ManagedWorkspaceResponse
+ */
+export const zManagedWorkspaceResponse = z.object({
+  can_delete: z.boolean(),
+  can_edit: z.boolean(),
+  can_switch: z.boolean(),
+  current: z.boolean(),
+  id: z.string(),
+  name: z.string(),
+})
+
+/**
+ * WorkspaceManagementResponse
+ */
+export const zWorkspaceManagementResponse = z.object({
+  can_create: z.boolean(),
+  is_platform_admin: z.boolean(),
+  workspaces: z.array(zManagedWorkspaceResponse),
 })
 
 /**
@@ -9692,6 +9720,38 @@ export const zPostWorkspacesInfoBody = zWorkspaceInfoPayload
  * Success
  */
 export const zPostWorkspacesInfoResponse = zWorkspaceTenantResultResponse
+
+/**
+ * Success
+ */
+export const zGetWorkspacesManageResponse = zWorkspaceManagementResponse
+
+export const zPostWorkspacesManageBody = zWorkspaceInfoPayload
+
+/**
+ * Created
+ */
+export const zPostWorkspacesManageResponse = zWorkspaceManagementResultResponse
+
+export const zDeleteWorkspacesManageByWorkspaceIdPath = z.object({
+  workspace_id: z.uuid(),
+})
+
+/**
+ * Deleted
+ */
+export const zDeleteWorkspacesManageByWorkspaceIdResponse = z.void()
+
+export const zPatchWorkspacesManageByWorkspaceIdBody = zWorkspaceInfoPayload
+
+export const zPatchWorkspacesManageByWorkspaceIdPath = z.object({
+  workspace_id: z.uuid(),
+})
+
+/**
+ * Success
+ */
+export const zPatchWorkspacesManageByWorkspaceIdResponse = zWorkspaceManagementResultResponse
 
 export const zPostWorkspacesSwitchBody = zSwitchWorkspacePayload
 

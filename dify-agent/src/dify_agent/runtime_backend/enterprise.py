@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 import logging
 import shlex
+from dataclasses import dataclass, field
+from http import HTTPStatus
 from typing import cast
 from urllib.parse import quote
 
@@ -40,6 +42,7 @@ from dify_agent.runtime_backend.protocols import (
     HomeSnapshotCreateSpec,
     RuntimeLayout,
     RuntimeLease,
+    SandboxContainerSpec,  # [staffos]
 )
 from dify_agent.runtime_backend.shellctl import (
     ShellctlRuntimeLease,
@@ -167,6 +170,29 @@ class EnterpriseHomeSnapshotBackend:
             raise BindingDestroyError(str(exc)) from exc
 
 
+# [staffos] Render the backend-neutral spec into the Gateway's wire shape.
+#
+# Only fields the caller actually set are sent. The Gateway reads a zero as "use the
+# deployment default" rather than "unlimited", so sending zeros would be harmless -- but
+# sending nothing is what keeps an empty spec indistinguishable from no spec at all, and the
+# Gateway's own tests pin that a create without one is byte-for-byte what it always was.
+def _gateway_spec(spec: SandboxContainerSpec | None) -> dict[str, object]:
+    if spec is None:
+        return {}
+    body: dict[str, object] = {}
+    if spec.image:
+        body["image"] = spec.image
+    if spec.memory_mb:
+        body["memoryMb"] = spec.memory_mb
+    if spec.cpus:
+        body["cpus"] = spec.cpus
+    if spec.pids_limit:
+        body["pidsLimit"] = spec.pids_limit
+    # setup_script is deliberately absent: the Gateway builds containers, it does not run
+    # anything inside them. The script goes over the data plane below, once the sandbox answers.
+    return body
+
+
 @dataclass(slots=True)
 class EnterpriseExecutionBindingBackend:
     """Manage each logical Gateway sandbox as a coupled Binding and Workspace."""
@@ -192,6 +218,12 @@ class EnterpriseExecutionBindingBackend:
             create_body: dict[str, object] = {"tenantId": spec.tenant_id}
             if spec.home_snapshot_ref is not None:
                 create_body["homeSnapshotRef"] = spec.home_snapshot_ref
+            # [staffos] Per-sandbox overrides, when the caller asked for any. Omitted
+            # entirely otherwise: the Gateway reads an absent spec as "this deployment's
+            # defaults", which is what every request made before the field existed meant.
+            gateway_spec = _gateway_spec(spec.sandbox_spec)
+            if gateway_spec:
+                create_body["spec"] = gateway_spec
             payload = await _gateway_request(
                 endpoint=self.gateway_endpoint,
                 auth_token=self.auth_token,
@@ -223,6 +255,26 @@ class EnterpriseExecutionBindingBackend:
             )
             if result.exit_code != 0:
                 raise BindingCreateError(result.output)
+            # [staffos] The Environment's setup script, after the canonical layout exists and
+            # before anybody is told the sandbox is ready. A non-zero exit fails the create --
+            # a sandbox whose dependencies did not install is worse than no sandbox, because
+            # the agent fails later and somewhere much harder to read. The except clause below
+            # then deletes it, so a failed setup leaves nothing behind.
+            setup_script = spec.sandbox_spec.setup_script if spec.sandbox_spec is not None else None
+            if setup_script:
+                setup = await run_shellctl_control_command(
+                    ShellctlCommands(
+                        client=data_plane.client,
+                        home_dir=self.layout.home_dir,
+                        workspace_dir=self.layout.workspace_dir,
+                    ),
+                    # Not `set -eu`: this is the operator's script and its own shell options are
+                    # its business. `exec 2>&1` is kept so a failure's stderr reaches the error
+                    # message rather than disappearing into the sandbox.
+                    "exec 2>&1\n" + setup_script,
+                )
+                if setup.exit_code != 0:
+                    raise BindingCreateError(f"environment setup script failed: {setup.output}")
             await data_plane.close()
             data_plane = None
             return ExecutionBindingAllocation(binding_ref=sandbox_id, workspace_ref=sandbox_id)

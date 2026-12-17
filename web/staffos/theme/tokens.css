@@ -1,0 +1,120 @@
+/* [staffos] Non-colour design tokens: radii, shadows, type faces.
+ *
+ * Everything here is a Tailwind v4 theme variable that upstream components already resolve
+ * through — `rounded-xl` is `var(--radius-xl)`, `shadow-xs` is `var(--shadow-xs)`, and
+ * preflight sets `font-family: var(--font-sans, …)`. Redefining the variable therefore
+ * restyles every call site without touching a single component.
+ *
+ * Declared on an attribute selector rather than in @theme: @theme writes to :root, which would
+ * apply unconditionally, and the skin has to stay opt-in. Tailwind's utilities read these
+ * variables at use time, so `rounded-xl` picks up the override through normal inheritance.
+ *
+ * What this deliberately does NOT change: the type scale. The `system-*` / `title-*` utilities
+ * in packages/dify-ui hard-code their px values and are used ~2000 times, so moving body text
+ * from 13px to the design system's 14px would mean redefining upstream utilities and carrying
+ * that conflict forever. A console is denser than a content site; 13px is right here.
+ */
+
+html[data-staffos-skin='on'] {
+  /* Radii — DESIGN.md 4. 圆角.
+   * xl is the card/panel radius (~395 call sites), lg the button/input radius (~818),
+   * md the small-label radius (~390). Note that ~190 call sites use arbitrary values
+   * (`rounded-[10px]`, `rounded-[5px]`) which no variable can reach; they stay as-is. */
+  --radius-md: 6px;
+  --radius-lg: 9px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+
+  /* Shadows — DESIGN.md 5. 阴影（极轻，仅两档）.
+   * Tinted with the brand green rather than neutral black, and much lighter than upstream's:
+   * a resting card should read as a 1px warm border, with elevation reserved for hover and
+   * for surfaces that genuinely float. */
+  --shadow-xs: 0 1px 2px 0 rgba(20, 20, 20, 0.04);
+  --shadow-sm: 0 1px 2px 0 rgba(20, 20, 20, 0.04), 0 8px 24px -12px rgba(15, 77, 58, 0.12);
+  --shadow-sm-no-bottom:
+    0 -1px 2px 0 rgba(20, 20, 20, 0.04), 0 -8px 24px -12px rgba(15, 77, 58, 0.12);
+  --shadow-md: 0 2px 4px -2px rgba(20, 20, 20, 0.05), 0 8px 20px -10px rgba(15, 77, 58, 0.16);
+  --shadow-lg: 0 12px 32px -16px rgba(15, 77, 58, 0.25);
+  --shadow-xl: 0 16px 40px -16px rgba(15, 77, 58, 0.28);
+  --shadow-2xl: 0 24px 48px -16px rgba(15, 77, 58, 0.3);
+  --shadow-3xl: 0 32px 64px -20px rgba(15, 77, 58, 0.32);
+
+  /* Type faces — DESIGN.md 2. 字体.
+   * Mono is an identity marker here, not just a code face: model ids, versions, endpoints and
+   * commands all take it. Both families are self-hosted (see @font-face below) because this
+   * deployment has no route to fonts.googleapis.com.
+   *
+   * The fallbacks after 'Noto Sans SC' are load-bearing rather than decorative: the shipped
+   * subset stops at GB2312, so a traditional or rare character is painted by PingFang SC or
+   * Microsoft YaHei. Do not trim them. */
+  --font-sans:
+    'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+
+/* Self-hosted faces.
+ *
+ * The files live in `./fonts/` and ship in the repo. This deployment has no route to
+ * fonts.googleapis.com, and an offline install has nowhere else to fetch them from.
+ *
+ * They sit next to this stylesheet, not in `web/public/`, and are referenced relatively so the
+ * bundler emits them and writes the URL. A `url()` in CSS cannot be given a base path -- there
+ * is no JavaScript in a stylesheet -- so a `/staffos/fonts/...` written by hand is correct only
+ * for a deployment mounted at the root, and 404s under a sub-path one with nothing to say why.
+ *
+ * `noto-sans-sc.woff2` is a subset, not the whole family: GB2312's 6 763 hanzi plus Latin and
+ * punctuation, 1.84 MB. Cut by ./subset-font.py from `fonts/source/`, which holds the full
+ * 7.8 MB file and is referenced by nothing else, so the bundler never emits it.
+ *
+ * It used to ship whole, and that was 86% of everything a first page load transferred.
+ * `font-display: swap` kept it off the critical path for painting text, but not off the wire.
+ * The console is served over plain HTTP/1.1, where a browser opens six connections per origin,
+ * and that one file held one of them for seconds while the stylesheet and the lazy chunks
+ * behind it queued. That is what produced the two bugs this fixes: a first paint of unstyled
+ * HTML, and `ChunkLoadError` surfacing as "an unexpected error occurred while rendering this
+ * component". Both cleared on reload, because by then the font was in the browser cache.
+ *
+ * What the subset gives up: anything outside GB2312 -- traditional forms, rare given names,
+ * CJK extensions -- is painted by the next family in --font-sans instead. It still renders,
+ * but the shape visibly changes mid-sentence. That is the accepted trade for one 1.84 MB file
+ * and no build machinery.
+ *
+ * IBM Plex Mono ships 400 and 700 only, at 39 KB each, and needs no subsetting.
+ * The mono spans the UI renders at `font-medium` and `font-semibold` resolve onto those two by
+ * the CSS font-matching rules.
+ */
+
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  /* A range, not a weight: this is what tells the browser to instantiate the variable axis
+   * instead of treating the file as its default instance -- which is Thin, not Regular. */
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/noto-sans-sc.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-mono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/ibm-plex-mono-700.woff2') format('woff2');
+}
+
+@layer base {
+  /* DESIGN.md 2: antialiased everywhere. Upstream's preflight leaves smoothing at the browser
+   * default, which renders Noto Sans SC noticeably heavier than the design intends. */
+  html[data-staffos-skin='on'] {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

@@ -26,6 +26,9 @@ import {
   isCurrentWorkspaceOwnerAtom,
 } from '@/context/workspace-state'
 import { env } from '@/env'
+import { AdminSettingPage } from '@/staffos/admin-settings'
+import { useAdminSettingItems } from '@/staffos/admin-settings/items'
+import { isAdminSettingTab } from '@/staffos/admin-settings/tabs'
 import { selectIMCentrallyManaged } from '@/features/contacts/im-capability'
 import { isContactsImPlatformEnabled } from '@/features/contacts/im-platform/feature-flag'
 import { canReadNetworkAccessAtom } from '@/features/network-access/permissions'
@@ -41,6 +44,7 @@ import PermissionsPage from './permissions-page'
 import PreferencePage from './preference-page'
 import ResourceAccessTokenPage from './resource-access-token-page'
 import WorkflowLogArchivesPage from './workflow-log-archives-page'
+import WorkspacesPage from './workspaces-page'
 
 const ContactsImPlatformAccountSettingPage = lazy(() =>
   import('@/features/contacts/im-platform/account-setting-page').then((module) => ({
@@ -123,7 +127,16 @@ function AccountSettingContent({
     featuresQuery.isSuccess &&
     isContactsImPlatformEnabled(selectIMCentrallyManaged(featuresQuery.data))
   const canViewIpPolicies = useAtomValue(canReadNetworkAccessAtom)
+  // [staffos] The "System administration" group; empty for anyone it is not for.
+  const adminSettingItems: GroupItem[] = useAdminSettingItems(iconClassName)
   const activeMenu = (() => {
+    if (isAdminSettingTab(activeTab) && !adminSettingItems.some((item) => item.key === activeTab))
+      return ACCOUNT_SETTING_TAB.MEMBERS
+    if (
+      activeTab === ACCOUNT_SETTING_TAB.WORKSPACES &&
+      systemFeatures.deployment_edition === 'CLOUD'
+    )
+      return ACCOUNT_SETTING_TAB.MEMBERS
     if (activeTab === ACCOUNT_SETTING_TAB.IP_POLICIES && !canViewIpPolicies)
       return ACCOUNT_SETTING_TAB.MEMBERS
     if (activeTab === ACCOUNT_SETTING_TAB.BILLING && !canViewBilling)
@@ -149,6 +162,12 @@ function AccountSettingContent({
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
   const settingItems: GroupItem[] = [
+    {
+      key: ACCOUNT_SETTING_TAB.WORKSPACES,
+      name: t(($) => $['workspaces.title'], { ns: 'navigation' }),
+      icon: <span className={cn('i-ri-building-line', iconClassName)} />,
+      activeIcon: <span className={cn('i-ri-building-fill', iconClassName)} />,
+    },
     {
       key: ACCOUNT_SETTING_TAB.MEMBERS,
       name: t(($) => $['settings.members'], { ns: 'navigation' }),
@@ -220,10 +239,12 @@ function AccountSettingContent({
       activeIcon: <span className={cn('i-ri-equalizer-2-fill', iconClassName)} />,
     },
   ]
-  const activeItem = settingItems.find((item) => item.key === activeMenu)
+  const activeItem = [...settingItems, ...adminSettingItems].find((item) => item.key === activeMenu)
 
   const visibleSettingItems: GroupItem[] = (() => {
     const visibleTabs: AccountSettingTab[] = []
+    if (systemFeatures.deployment_edition !== 'CLOUD')
+      visibleTabs.push(ACCOUNT_SETTING_TAB.WORKSPACES)
 
     visibleTabs.push(ACCOUNT_SETTING_TAB.MEMBERS)
     if (canViewIpPolicies) visibleTabs.push(ACCOUNT_SETTING_TAB.IP_POLICIES)
@@ -257,6 +278,16 @@ function AccountSettingContent({
       name: t(($) => $['settings.workspace'], { ns: 'navigation' }),
       items: visibleSettingItems,
     },
+    // [staffos] Beside "Workspace", for the administrators it lists anything for.
+    ...(adminSettingItems.length > 0
+      ? [
+          {
+            key: 'admin-group',
+            name: t(($) => $['staffos.settings.adminGroup'], { ns: 'common' }),
+            items: adminSettingItems,
+          },
+        ]
+      : []),
     {
       key: 'user-group',
       items: preferenceItem ? [preferenceItem] : [],
@@ -355,6 +386,7 @@ function AccountSettingContent({
                 {/* First-use translations and queries must not suspend the dialog shell. */}
                 <Suspense fallback={<LoadingPlaceholder className="py-10" />}>
                   {deferredMenu === ACCOUNT_SETTING_TAB.MEMBERS && <MembersPage />}
+                  {deferredMenu === ACCOUNT_SETTING_TAB.WORKSPACES && <WorkspacesPage />}
                   {deferredMenu === ACCOUNT_SETTING_TAB.IM_PLATFORM && (
                     <ContactsImPlatformAccountSettingPage
                       canManage={isCurrentWorkspaceManager}
@@ -373,6 +405,7 @@ function AccountSettingContent({
                   )}
                   {deferredMenu === ACCOUNT_SETTING_TAB.CUSTOM && <CustomPage />}
                   {deferredMenu === ACCOUNT_SETTING_TAB.PREFERENCES && <PreferencePage />}
+                  {isAdminSettingTab(deferredMenu) && <AdminSettingPage tab={deferredMenu} />}
                 </Suspense>
               </div>
             </ScrollAreaContent>

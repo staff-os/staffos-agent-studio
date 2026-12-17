@@ -1,12 +1,15 @@
 'use client'
 
 import type { ReactNode, Ref } from 'react'
-import type { MainNavItem } from './components/nav-link'
+import type { StaffOSOverlayResources } from '@/staffos/i18n-overlay/resources'
+import type GeneratedResources from '@/i18n/resources.generated'
+import type { MainNavItem } from './types'
 import { cn } from '@langgenius/dify-ui/cn'
 import { Separator } from '@langgenius/dify-ui/separator'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
-import { Suspense, useMemo, useRef } from 'react'
+import dynamic from 'next/dynamic'
+import { Fragment, Suspense, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DifyLogo } from '@/app/components/base/logo/dify-logo'
 import StepByStepTourMount from '@/app/components/step-by-step-tour/mount'
@@ -14,6 +17,11 @@ import {
   isCurrentWorkspaceDatasetOperatorAtom,
   isCurrentWorkspaceManagerAtom,
 } from '@/context/workspace-state'
+import { brandLogoSrc } from '@/staffos/branding'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
+import { hostOwnedNavProps } from '@/staffos/embedded'
+import { useMainNavGroups } from '@/staffos/main-nav-groups'
+import { workspaceSwitcherEnabled } from '@/staffos/workspace-switcher'
 import { isAgentV2Enabled } from '@/features/agent-v2/feature-flag'
 import { isContactsManagementEnabled } from '@/features/contacts/management/feature-flag'
 import { useMarketplace } from '@/features/marketplace/client'
@@ -32,11 +40,14 @@ import WebAppsSection from './components/web-apps-section'
 import { WorkspaceCard } from './components/workspace-card'
 import { isMainNavRouteVisible, MAIN_NAV_ROUTES } from './routes'
 
+const MainNavRecentApps = dynamic(() => import('@/staffos/main-nav-recent-apps'), { ssr: false })
+
 export function MainNavLogo() {
   const { data: branding } = useSuspenseQuery({
     ...systemFeaturesQueryOptions(),
     select: (data) => data.branding,
   })
+  const logoSrc = brandLogoSrc(branding, 'workspace_logo')
   const appTitle =
     branding.enabled && branding.application_title ? branding.application_title : 'Dify'
 
@@ -46,8 +57,8 @@ export function MainNavLogo() {
       className="flex h-8 shrink-0 items-center overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-state-accent-solid focus-visible:outline-solid"
       aria-label={appTitle}
     >
-      {branding.enabled && branding.workspace_logo ? (
-        <img src={branding.workspace_logo} className="block h-5.5 w-auto object-contain" alt="" />
+      {logoSrc ? (
+        <img src={logoSrc} className="block h-5.5 w-auto object-contain" alt="" />
       ) : (
         <DifyLogo alt="" />
       )}
@@ -88,9 +99,16 @@ export function MainNavPanel({ headerAction }: { headerAction: ReactNode }) {
             ? route.label
             : 'ns' in route
               ? t(($) => $[route.labelKey], { ns: route.ns })
-              : t(($) => $[route.labelKey], { ns: 'navigation' })
+              : route.labelKey.startsWith('staffos.')
+                ? t(($) => $[route.labelKey as keyof StaffOSOverlayResources['common']], {
+                    ns: 'common',
+                  })
+                : t(($) => $[route.labelKey as keyof GeneratedResources['navigation']], {
+                    ns: 'navigation',
+                  })
 
         return {
+          key: route.key,
           href: route.href,
           label,
           active: route.active,
@@ -110,21 +128,34 @@ export function MainNavPanel({ headerAction }: { headerAction: ReactNode }) {
     ],
   )
 
+  const navGroups = useMainNavGroups(navItems)
+
   return (
     <div className="flex min-h-0 w-60 flex-1 flex-col overflow-hidden">
       <div className="flex items-center justify-between ps-4 pe-2 pt-3 pb-2">
         <MainNavLogo />
         {headerAction}
       </div>
-      <div className="p-2">
-        <WorkspaceCard />
-      </div>
+      {workspaceSwitcherEnabled() && (
+        <div className="p-2">
+          <WorkspaceCard />
+        </div>
+      )}
       <nav
         aria-label={t(($) => $['navigation.primary'], { ns: 'common' })}
         className="isolate flex flex-col gap-px p-2"
       >
-        {navItems.map((item) => (
-          <MainNavLink key={item.href} item={item} pathname={pathname} />
+        {navGroups.map(({ key, labelKey, items }) => (
+          <Fragment key={key}>
+            {labelKey && (
+              <div className="mt-2 flex h-6 items-center px-2 system-xs-medium text-text-quaternary">
+                {t(($) => $[labelKey], { ns: 'common' })}
+              </div>
+            )}
+            {items.map((item) => (
+              <MainNavLink key={item.href} item={item} pathname={pathname} />
+            ))}
+          </Fragment>
         ))}
         {!isCurrentWorkspaceDatasetOperator && (
           <Suspense fallback={null}>
@@ -132,6 +163,7 @@ export function MainNavPanel({ headerAction }: { headerAction: ReactNode }) {
           </Suspense>
         )}
       </nav>
+      {!isCurrentWorkspaceDatasetOperator && <MainNavRecentApps />}
       <EnvironmentBadge />
     </div>
   )
@@ -142,6 +174,7 @@ export function MainNavFooter({
 }: {
   helpMenuTriggerRef?: Ref<HTMLButtonElement>
 }) {
+  const docLinkEnabled = useDocLinkEnabled()
   const { t } = useTranslation(['navigation'])
   const { data: webappAccountLoginEnabled } = useQuery(
     consoleQuery.features.get.queryOptions({
@@ -183,7 +216,7 @@ export function MainNavFooter({
           <AccountSection />
         </div>
         <div className="flex shrink-0 items-center justify-center rounded-full p-1">
-          <HelpMenu triggerRef={helpMenuTriggerRef} />
+          {docLinkEnabled && <HelpMenu triggerRef={helpMenuTriggerRef} />}
         </div>
       </div>
     </div>
@@ -199,6 +232,7 @@ export function MainNav({ className }: { className?: string }) {
 
   return (
     <aside
+      {...hostOwnedNavProps()}
       className={cn(
         'relative flex h-full w-60 shrink-0 flex-col overflow-hidden bg-background-body transition-all',
         className,

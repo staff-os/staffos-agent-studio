@@ -34,6 +34,7 @@ import {
 } from '@/app/components/step-by-step-tour/menu'
 import { toast } from '@/app/notifications'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { usePortalAccessGrantsEntry } from '@/staffos/portal-access/grants-entry'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { useAsyncWindowOpen } from '@/hooks/use-async-window-open'
@@ -370,6 +371,12 @@ export function AppCardInteractions({
   const shouldShowExportOption = appACLCapabilities.canImportExportDSL
   const shouldShowSwitchOption =
     appACLCapabilities.canEdit && (app.mode === 'completion' || app.mode === 'chat')
+  const { onOpen: openPortalAccessAccess, dialog: portalAccessDialog } = usePortalAccessGrantsEntry({
+    kind: 'apps',
+    resourceId: app.id,
+    resourceName: app.name,
+    canManage: appACLCapabilities.canAccessConfig,
+  })
   const shouldShowAccessConfigOption = appACLCapabilities.canAccessConfig
   const shouldShowDeleteOption = appACLCapabilities.canDelete
   const shouldShowOperationsMenu =
@@ -395,7 +402,9 @@ export function AppCardInteractions({
     onExport: exportCheck,
     onSwitch: () => dialogs.switchApp.openWithPayload(app),
     onDelete,
-    onAccessConfig: () => push(`/app/${app.id}/access-config`),
+    onAccessConfig: openPortalAccessAccess
+      ? () => queueMicrotask(openPortalAccessAccess)
+      : () => push(`/app/${app.id}/access-config`),
   }
 
   return (
@@ -483,6 +492,7 @@ export function AppCardInteractions({
           )}
         </div>
       </div>
-    </>
+    {portalAccessDialog}
+      </>
   )
 }

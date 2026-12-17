@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Semua alat yang tersedia di workspace Anda — alat bawaan dan integrasi yang diinstal dari Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Buat ruang kerja",
+  "workspaces.current": "Ruang kerja saat ini",
+  "workspaces.deleteConfirm": "Hapus ruang kerja kosong ini? Semua keanggotaan akan dihapus dan ruang dinonaktifkan. Hapus aplikasi, dataset, agen, dan keterampilan terlebih dahulu.",
+  "workspaces.name": "Nama ruang kerja",
+  "workspaces.scopeAll": "Semua ruang kerja",
+  "workspaces.scopeMine": "Ruang kerja saya",
+  "workspaces.switch": "Beralih",
+  "workspaces.title": "Ruang kerja"
 }

@@ -9,6 +9,7 @@ import { AccessPointCard } from '@/app/components/base/access-point/card'
 import { AccessPointUrl } from '@/app/components/base/access-point/url'
 import { toast } from '@/app/notifications'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { useAgentPermissions } from '@/features/agent-v2/permissions'
 import { consoleQuery } from '@/service/console'
 import { getErrorMessage } from '@/utils/error-message'
@@ -18,6 +19,7 @@ export function ServiceApiAccessCard({ agentId }: { agentId: string }) {
   const { t } = useTranslation(['agentV2'])
   const { t: tCommon } = useTranslation(['common'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const { canManageAccessPoint } = useAgentPermissions(agentId)
   const apiAccessQueryOptions = consoleQuery.agent.byAgentId.apiAccess.get.queryOptions({
     input: {
@@ -146,20 +148,22 @@ export function ServiceApiAccessCard({ agentId }: { agentId: string }) {
               }}
             />
           </Dialog>
-          <a
-            href={docLink('/api-reference/guides/agent')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({
-              variant: 'secondary',
-              size: 'medium',
-              className: 'flex items-center gap-1 px-3',
-            })}
-          >
-            <span aria-hidden className="i-ri-book-open-line size-4" />
-            {t(($) => $['agentDetail.access.serviceApi.actions.apiReference'])}
-            <span aria-hidden className="i-ri-arrow-right-up-line size-3.5" />
-          </a>
+          {docLinkEnabled && (
+            <a
+              href={docLink('/api-reference/guides/agent')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'medium',
+                className: 'flex items-center gap-1 px-3',
+              })}
+            >
+              <span aria-hidden className="i-ri-book-open-line size-4" />
+              {t(($) => $['agentDetail.access.serviceApi.actions.apiReference'])}
+              <span aria-hidden className="i-ri-arrow-right-up-line size-3.5" />
+            </a>
+          )}
           {apiAccessQuery.isError && (
             <Button
               variant="secondary"

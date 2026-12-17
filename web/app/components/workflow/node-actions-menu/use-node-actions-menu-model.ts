@@ -8,6 +8,7 @@ import { useHooksStore } from '@/app/components/workflow/hooks-store/store'
 import { useWorkflowStore } from '@/app/components/workflow/store/workflow'
 import { BlockEnum, NodeRunningStatus } from '@/app/components/workflow/types'
 import { canRunBySingle } from '@/app/components/workflow/utils/workflow'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { consoleQuery } from '@/service/console'
 import { matchesProviderReference } from '@/utils/provider-reference'
 import { useNodesInteractions } from '../hooks/use-nodes-interactions'
@@ -35,6 +36,7 @@ export function useNodeActionsMenuModel({
   const { nodesReadOnly } = useNodesReadOnly()
   const canRunWorkflow = useHooksStore((s) => s.accessControl.canRun)
   const nodeMetaData = useNodeMetaData({ id, data } as Node)
+  const docLinkEnabled = useDocLinkEnabled()
   const { data: workflowTools } = useQuery(
     consoleQuery.workspaces.current.tools.workflow.get.queryOptions({
       select: selectToolsWithProvider,
@@ -111,7 +113,7 @@ export function useNodeActionsMenuModel({
     handleDelete,
     handleDuplicate,
     handleRun,
-    helpLinkUri: showHelpLink ? nodeMetaData.helpLinkUri : undefined,
+    helpLinkUri: showHelpLink && docLinkEnabled ? nodeMetaData.helpLinkUri : undefined,
     id,
     isSingleton: nodeMetaData.isSingleton,
     isSingleRunning,

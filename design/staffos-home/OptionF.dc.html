@@ -1,0 +1,767 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              'Noto Sans SC',
+              -apple-system,
+              'PingFang SC',
+              'Microsoft YaHei',
+              system-ui,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #0f4d3a;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0a3527;
+          }
+          .mono {
+            font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+          }
+          .card {
+            background: #ffffff;
+            border: 1px solid #e8e6df;
+            border-radius: 14px;
+            box-shadow: 0 1px 2px 0 rgba(20, 20, 20, 0.04);
+          }
+          .sec-t {
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 600;
+            color: #141414;
+          }
+          .note {
+            font-size: 12px;
+            line-height: 16px;
+            color: #a8a8a0;
+          }
+          .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            flex: 0 0 auto;
+          }
+          .chip {
+            display: inline-flex;
+            align-items: center;
+            height: 18px;
+            padding: 0 6px;
+            border-radius: 5px;
+            background: #f4f3ee;
+            color: #5c5c56;
+            font-size: 11px;
+            line-height: 14px;
+            font-weight: 500;
+          }
+          .appicon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            flex: 0 0 auto;
+            border-radius: 9px;
+            background: #eaf3ee;
+            color: #0f4d3a;
+          }
+          .row-div {
+            border-top: 1px solid #f0efe9;
+          }
+          .fb {
+            display: grid;
+            grid-template-columns: 1fr 132px 84px 48px;
+            align-items: center;
+            gap: 12px;
+            padding: 0 16px;
+            height: 48px;
+            border-top: 1px solid #f0efe9;
+          }
+          .seg {
+            display: flex;
+            padding: 2px;
+            border-radius: 9px;
+            background: #f4f3ee;
+            gap: 2px;
+          }
+          .seg > span {
+            display: inline-flex;
+            align-items: center;
+            height: 24px;
+            padding: 0 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #5c5c56;
+          }
+          .seg > span.on {
+            background: #ffffff;
+            color: #141414;
+            box-shadow: 0 1px 2px 0 rgba(20, 20, 20, 0.04);
+          }
+          .up {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+          }
+        </style>
+      </helmet>
+
+      <div style="display: flex; width: 1440px; height: 1080px; background: #fafaf7">
+        <dc-import name="Nav" hint-size="248px,1080px"></dc-import>
+
+        <main
+          style="
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: hidden;
+          "
+        >
+          <!-- 页头 -->
+          <header style="display: flex; align-items: flex-end; justify-content: space-between">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="font-size: 20px; line-height: 1.2; font-weight: 600; color: #141414">
+                我的应用
+              </div>
+              <div style="font-size: 13px; line-height: 18px; color: #5c5c56">
+                你负责的 5 个应用最近跑得怎么样，用户抱怨了什么。
+              </div>
+            </div>
+            <div class="seg">
+              <span class="on">近 7 天</span>
+              <span>近 30 天</span>
+            </div>
+          </header>
+
+          <!-- 应用健康卡 -->
+          <section
+            style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px"
+          >
+            <div
+              class="card"
+              style="padding: 16px; display: flex; flex-direction: column; gap: 12px"
+            >
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span class="appicon">
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <path
+                      d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span
+                  style="
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    font-size: 14px;
+                    line-height: 20px;
+                    font-weight: 600;
+                    color: #141414;
+                  "
+                >
+                  告警研判助手
+                </span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px">
+                <span
+                  class="mono"
+                  style="font-size: 22px; line-height: 1.1; font-weight: 600; color: #141414"
+                  >12,430</span
+                >
+                <span class="up" style="color: #256b50">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  14%
+                </span>
+              </div>
+              <svg viewBox="0 0 216 36" style="display: block; width: 100%; height: 36px">
+                <path
+                  d="M0,30 L36,26 L72,28 L108,18 L144,14 L180,10 L216,5"
+                  fill="none"
+                  stroke="#0f4d3a"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="note">成功率 99.4%</span>
+                <span style="color: #e2e0d8">·</span>
+                <span class="note">平均 1.8s</span>
+              </div>
+            </div>
+
+            <div
+              class="card"
+              style="padding: 16px; display: flex; flex-direction: column; gap: 12px"
+            >
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span class="appicon">
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <rect
+                      x="4"
+                      y="7.5"
+                      width="16"
+                      height="12"
+                      rx="3"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                    <path
+                      d="M12 4v3.5"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span
+                  style="
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    font-size: 14px;
+                    line-height: 20px;
+                    font-weight: 600;
+                    color: #141414;
+                  "
+                >
+                  威胁情报问答
+                </span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px">
+                <span
+                  class="mono"
+                  style="font-size: 22px; line-height: 1.1; font-weight: 600; color: #141414"
+                  >5,880</span
+                >
+                <span class="up" style="color: #256b50">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  6%
+                </span>
+              </div>
+              <svg viewBox="0 0 216 36" style="display: block; width: 100%; height: 36px">
+                <path
+                  d="M0,20 L36,24 L72,16 L108,22 L144,14 L180,17 L216,11"
+                  fill="none"
+                  stroke="#0f4d3a"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="note">成功率 99.1%</span>
+                <span style="color: #e2e0d8">·</span>
+                <span class="note">平均 2.4s</span>
+              </div>
+            </div>
+
+            <div
+              class="card"
+              style="padding: 16px; display: flex; flex-direction: column; gap: 12px"
+            >
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span class="appicon">
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <rect
+                      x="3.5"
+                      y="4.5"
+                      width="7"
+                      height="5.5"
+                      rx="1.6"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                    <rect
+                      x="13.5"
+                      y="14"
+                      width="7"
+                      height="5.5"
+                      rx="1.6"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                    <path
+                      d="M10.5 7.25h4a2.5 2.5 0 0 1 2.5 2.5V14"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span
+                  style="
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    font-size: 14px;
+                    line-height: 20px;
+                    font-weight: 600;
+                    color: #141414;
+                  "
+                >
+                  日志解析工作流
+                </span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px">
+                <span
+                  class="mono"
+                  style="font-size: 22px; line-height: 1.1; font-weight: 600; color: #141414"
+                  >3,210</span
+                >
+                <span class="up" style="color: #8a8a82">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 3.5v9M8 12.5 4.5 9M8 12.5 11.5 9"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  8%
+                </span>
+              </div>
+              <svg viewBox="0 0 216 36" style="display: block; width: 100%; height: 36px">
+                <path
+                  d="M0,8 L36,12 L72,10 L108,18 L144,16 L180,24 L216,27"
+                  fill="none"
+                  stroke="#0f4d3a"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span style="font-size: 12px; line-height: 16px; color: #dc6803">成功率 97.2%</span>
+                <span style="color: #e2e0d8">·</span>
+                <span class="note">平均 12.4s</span>
+              </div>
+            </div>
+
+            <div
+              class="card"
+              style="padding: 16px; display: flex; flex-direction: column; gap: 12px"
+            >
+              <div style="display: flex; align-items: center; gap: 10px">
+                <span class="appicon">
+                  <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                    <path
+                      d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </span>
+                <span
+                  style="
+                    flex: 1 1 auto;
+                    min-width: 0;
+                    font-size: 14px;
+                    line-height: 20px;
+                    font-weight: 600;
+                    color: #141414;
+                  "
+                >
+                  资产测绘助手
+                </span>
+              </div>
+              <div style="display: flex; align-items: baseline; gap: 8px">
+                <span
+                  class="mono"
+                  style="font-size: 22px; line-height: 1.1; font-weight: 600; color: #141414"
+                  >1,140</span
+                >
+                <span class="up" style="color: #256b50">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  2%
+                </span>
+              </div>
+              <svg viewBox="0 0 216 36" style="display: block; width: 100%; height: 36px">
+                <path
+                  d="M0,22 L36,20 L72,25 L108,19 L144,21 L180,17 L216,18"
+                  fill="none"
+                  stroke="#0f4d3a"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="note">成功率 98.6%</span>
+                <span style="color: #e2e0d8">·</span>
+                <span class="note">平均 2.1s</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 用户反馈 + 本周变化 -->
+          <section
+            style="display: grid; grid-template-columns: 748px 380px; gap: 16px; align-items: start"
+          >
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  padding: 14px 16px 12px 16px;
+                "
+              >
+                <span class="sec-t">用户点踩的回答</span>
+                <span class="note">13 条待标注</span>
+              </div>
+
+              <div class="fb" style="border-top: 1px solid #f0efe9">
+                <span style="font-size: 13px; line-height: 18px; color: #141414"
+                  >「这条告警是不是误报」——回答给出了与值班结论相反的判断</span
+                >
+                <span class="note">告警研判助手</span>
+                <span class="note">今天 10:12</span>
+                <a href="#" style="font-size: 12px; font-weight: 500; text-align: right">标注</a>
+              </div>
+              <div class="fb">
+                <span style="font-size: 13px; line-height: 18px; color: #141414"
+                  >查询域名历史解析记录时返回为空，但情报库里有数据</span
+                >
+                <span class="note">威胁情报问答</span>
+                <span class="note">今天 09:31</span>
+                <a href="#" style="font-size: 12px; font-weight: 500; text-align: right">标注</a>
+              </div>
+              <div class="fb">
+                <span style="font-size: 13px; line-height: 18px; color: #141414"
+                  >处置建议里引用了已经下线的工单系统地址</span
+                >
+                <span class="note">告警研判助手</span>
+                <span class="note">昨天 16:47</span>
+                <a href="#" style="font-size: 12px; font-weight: 500; text-align: right">标注</a>
+              </div>
+              <div class="fb">
+                <span style="font-size: 13px; line-height: 18px; color: #141414"
+                  >报告里的时间口径和值班表对不上，差了 8 小时</span
+                >
+                <span class="note">值班报告生成</span>
+                <span class="note">昨天 09:05</span>
+                <a href="#" style="font-size: 12px; font-weight: 500; text-align: right">标注</a>
+              </div>
+              <div class="fb">
+                <span style="font-size: 13px; line-height: 18px; color: #141414"
+                  >资产责任人字段返回的是三个月前的旧数据</span
+                >
+                <span class="note">资产测绘助手</span>
+                <span class="note">2 天前</span>
+                <a href="#" style="font-size: 12px; font-weight: 500; text-align: right">标注</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="padding: 14px 16px 12px 16px">
+                <span class="sec-t">本周变化</span>
+              </div>
+              <div class="row-div" style="display: flex; align-items: center; padding: 13px 16px">
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 16px; color: #141414"
+                  >总调用量</span
+                >
+                <span
+                  class="mono"
+                  style="
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 600;
+                    color: #141414;
+                    margin-right: 10px;
+                  "
+                  >23,280</span
+                >
+                <span class="up" style="color: #256b50; width: 52px; justify-content: flex-end">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  12%
+                </span>
+              </div>
+              <div class="row-div" style="display: flex; align-items: center; padding: 13px 16px">
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 16px; color: #141414"
+                  >失败率</span
+                >
+                <span
+                  class="mono"
+                  style="
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 600;
+                    color: #dc6803;
+                    margin-right: 10px;
+                  "
+                  >0.8%</span
+                >
+                <span class="up" style="color: #dc6803; width: 52px; justify-content: flex-end">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  0.3pt
+                </span>
+              </div>
+              <div class="row-div" style="display: flex; align-items: center; padding: 13px 16px">
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 16px; color: #141414"
+                  >使用人数</span
+                >
+                <span
+                  class="mono"
+                  style="
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 600;
+                    color: #141414;
+                    margin-right: 10px;
+                  "
+                  >214</span
+                >
+                <span class="up" style="color: #256b50; width: 52px; justify-content: flex-end">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 12.5v-9M8 3.5 4.5 7M8 3.5 11.5 7"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  18
+                </span>
+              </div>
+              <div class="row-div" style="display: flex; align-items: center; padding: 13px 16px">
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 16px; color: #141414"
+                  >知识库命中率</span
+                >
+                <span
+                  class="mono"
+                  style="
+                    font-size: 13px;
+                    line-height: 16px;
+                    font-weight: 600;
+                    color: #141414;
+                    margin-right: 10px;
+                  "
+                  >76%</span
+                >
+                <span class="up" style="color: #8a8a82; width: 52px; justify-content: flex-end">
+                  <svg viewBox="0 0 16 16" fill="none" style="width: 11px; height: 11px">
+                    <path
+                      d="M8 3.5v9M8 12.5 4.5 9M8 12.5 11.5 9"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  4pt
+                </span>
+              </div>
+              <div
+                class="row-div"
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  padding: 12px 16px;
+                  background: #f7f6f2;
+                  border-radius: 0 0 13px 13px;
+                "
+              >
+                <span style="flex: 1 1 auto; font-size: 12px; line-height: 16px; color: #5c5c56"
+                  >命中率下降多半是知识库该补内容了</span
+                >
+                <a href="#" style="font-size: 12px; font-weight: 500">去看看</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- 失败运行 + 我的知识库 -->
+          <section
+            style="display: grid; grid-template-columns: 748px 380px; gap: 16px; align-items: start"
+          >
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  padding: 14px 16px 12px 16px;
+                "
+              >
+                <span class="sec-t">最近失败的运行</span>
+                <a href="#" style="font-size: 12px; line-height: 16px; font-weight: 500"
+                  >全部日志</a
+                >
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <span class="dot" style="background: #d92d20"></span>
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 18px; color: #141414"
+                  >日志解析工作流 · 「实体抽取」节点超时</span
+                >
+                <span class="note">3 次</span>
+                <span class="note mono">今天 10:41</span>
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <span class="dot" style="background: #d92d20"></span>
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 18px; color: #141414"
+                  >值班报告生成 · 模型返回 429（并发上限）</span
+                >
+                <span class="note">2 次</span>
+                <span class="note mono">今天 09:58</span>
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <span class="dot" style="background: #dc6803"></span>
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 18px; color: #141414"
+                  >日志解析工作流 · 输入 JSON 解析失败</span
+                >
+                <span class="note">1 次</span>
+                <span class="note mono">昨天 22:14</span>
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <span class="dot" style="background: #dc6803"></span>
+                <span style="flex: 1 1 auto; font-size: 13px; line-height: 18px; color: #141414"
+                  >威胁情报问答 · 工具调用返回 502</span
+                >
+                <span class="note">1 次</span>
+                <span class="note mono">昨天 15:03</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  padding: 14px 16px 12px 16px;
+                "
+              >
+                <span class="sec-t">我的知识库</span>
+                <span class="note">3 个</span>
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <div style="flex: 1 1 auto; min-width: 0">
+                  <div style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414">
+                    攻防案例库
+                  </div>
+                  <div style="font-size: 12px; line-height: 16px; color: #dc6803">
+                    1,284 份 · 3 份解析失败
+                  </div>
+                </div>
+                <span class="note">昨天更新</span>
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <div style="flex: 1 1 auto; min-width: 0">
+                  <div style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414">
+                    资产台账
+                  </div>
+                  <div class="note">402 份</div>
+                </div>
+                <span class="note">3 天前更新</span>
+              </div>
+              <div
+                class="row-div"
+                style="display: flex; align-items: center; gap: 10px; padding: 12px 16px"
+              >
+                <div style="flex: 1 1 auto; min-width: 0">
+                  <div style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414">
+                    处置 SOP
+                  </div>
+                  <div class="note">156 份</div>
+                </div>
+                <span class="note">上周更新</span>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </x-dc>
+    <script data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+      class Component extends DCLogic {}
+    </script>
+  </body>
+</html>

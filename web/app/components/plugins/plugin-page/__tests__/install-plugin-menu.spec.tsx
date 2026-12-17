@@ -119,3 +119,16 @@ it('passes the selected file to the real installer and permits selecting the sam
   await screen.findByRole('dialog', { name: 'plugin.installModal.uploadFailed' })
   expect(upload).toHaveBeenCalledTimes(2)
 })
+
+it('hides GitHub installation for enterprise deployments while retaining local packages', async () => {
+  document.documentElement.dataset.enterpriseMode = 'true'
+  try {
+    const user = userEvent.setup()
+    renderMenu()
+    await openMenu(user)
+    expect(screen.queryByRole('menuitem', { name: 'plugin.source.github' })).not.toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'plugin.source.local' })).toBeInTheDocument()
+  } finally {
+    delete document.documentElement.dataset.enterpriseMode
+  }
+})

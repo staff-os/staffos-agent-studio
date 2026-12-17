@@ -29,8 +29,13 @@ class InstallationStateRepository:
         with self._session_factory() as session:
             return session.scalar(select(exists().select_from(Tenant))) is True
 
-    def mark_setup(self, *, attempt_id: str) -> None:
+    def mark_setup(self, *, attempt_id: str, account_id: str) -> None:
+        """初始化成功时授予指定账号平台权限；账号不存在则回滚初始化标记。"""
         with self._session_factory.begin() as session:
+            account = session.get(Account, account_id)
+            if account is None:
+                raise ValueError("Setup account does not exist")
+            account.is_platform_admin = True
             session.add(DifySetup(version=dify_config.project.version, instance_id=attempt_id))
 
     def reset_setup(self, *, attempt_id: str, account_id: str, workspace_id: str | None) -> None:

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="{{ language }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    <style nonce="{{ nonce }}">
+      body { margin: 0; font-family: system-ui, sans-serif; color: #333; background: #fff; }
+      main { max-width: 32rem; margin: 18vh auto; padding: 2rem; text-align: center; }
+      h1 { font-size: 1.5rem; }
+      p { line-height: 1.6; }
+      a { display: inline-block; padding: .75rem 1.25rem; color: #fff; background: #245b49; border-radius: .5rem; }
+      a:focus-visible { outline: 3px solid #245b49; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{ title }}</h1>
+      <p role="status">{{ message }}</p>
+      <a href="{{ login_url }}" target="_top" rel="noreferrer">{{ link_text }}</a>
+    </main>
+    <script nonce="{{ nonce }}">
+      const loginUrl = {{ login_url | tojson }};
+      // 清除本次 SSO 的冷却记录，门户重新登录后可立即进入 Studio。
+      try { sessionStorage.removeItem('staffos:sso-auto-attempt'); } catch {}
+      if (window.self === window.top) {
+        window.location.replace(loginUrl);
+      } else {
+        // StaffOS Platform 与 Studio 同源，只向该来源通知门户会话失效。
+        window.parent.postMessage(
+          {
+            channel: 'staffos-platform-portal-v1',
+            type: 'SESSION_EXPIRED',
+            payload: { reason: 'session_expired' },
+          },
+          window.location.origin,
+        );
+        // 不支持消息协议的门户尝试顶层导航；浏览器限制时保留可点击入口。
+        setTimeout(() => {
+          try { window.top.location.href = loginUrl; } catch {}
+        }, 500);
+      }
+    </script>
+  </body>
+</html>

@@ -44,6 +44,7 @@ class Services:
     shell_redact_patterns: list[str] = field(default_factory=list)
     agent_stub_channel_mode: AgentStubChannelMode = "auto"
     embedded_agent_stub_app: ASGIApp | None = None
+    sandbox_offline_dependencies: bool = False
     agent_stub_api_base_url: str | None = None
     agent_stub_token_factory: ShellAgentStubTokenFactory | None = None
     knowledge_session_store: KnowledgeFsSessionStore | None = None

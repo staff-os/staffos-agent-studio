@@ -44,6 +44,28 @@ COPY . .
 WORKDIR /app/web
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 ENV pnpm_config_verify_deps_before_run=false
+# [staffos] The prefixes carry basePath, and are set below alongside it — a sub-path
+# deployment serves the API under the same prefix as the page, so the two cannot be
+# baked in independently.
+# Next.js bakes basePath into the build output — routes-manifest, asset URLs and the Location
+# of every framework redirect — so it cannot be read from the environment at runtime. The
+# default below is a placeholder that entrypoint.sh replaces with NEXT_PUBLIC_BASE_PATH when
+# the container starts (see web/docker/stamp-basepath.js), which keeps ONE image usable for a
+# root deployment and for a sub-path one alike. Pass BUILD_BASE_PATH explicitly to bake a
+# fixed prefix in instead and skip that startup step.
+#
+# The arg is named apart from NEXT_PUBLIC_BASE_PATH because the base stage sits upstream of
+# pnpm install: giving that variable a value there changes the stage's cache key and forces
+# the whole dependency layer to be rebuilt.
+ARG BUILD_BASE_PATH="/__BASE_PATH__"
+ENV NEXT_PUBLIC_BASE_PATH="$BUILD_BASE_PATH"
+# Relative prefixes, so the browser targets the same origin that served the page and no host
+# is hardcoded into the build; Nginx proxies them on to the api container. They have to carry
+# basePath themselves: Next.js does not prepend it to fetch() URLs, only to its own assets and
+# routes. Deriving them from BUILD_BASE_PATH here means the placeholder build gets the token
+# too, so the same startup pass that stamps basePath also stamps these.
+ENV NEXT_PUBLIC_API_PREFIX="$BUILD_BASE_PATH/console/api"
+ENV NEXT_PUBLIC_PUBLIC_API_PREFIX="$BUILD_BASE_PATH/api"
 RUN pnpm build
 
 
@@ -81,6 +103,13 @@ COPY --from=builder --chown=dify:dify /app/web/public ./targets/next/web/public
 COPY --from=builder --chown=dify:dify /app/web/.next/standalone ./targets/next/
 COPY --from=builder --chown=dify:dify /app/web/.next/static ./targets/next/web/.next/static
 
+# The image ships a placeholder basePath so one image serves both a root deployment and a
+# sub-path one; entrypoint.sh stamps the real value in from NEXT_PUBLIC_BASE_PATH at start.
+# The file list is precomputed here so startup does not scan the whole build output.
+RUN grep -rl "__BASE_PATH__" targets > /app/basepath-files.txt 2>/dev/null || true; \
+    chown dify:dify /app/basepath-files.txt
+
+COPY --chown=dify:dify web/docker/stamp-basepath.js ./stamp-basepath.js
 COPY --chown=dify:dify --chmod=755 web/docker/entrypoint.sh ./entrypoint.sh
 
 ARG COMMIT_SHA

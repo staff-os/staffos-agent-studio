@@ -1,0 +1,16 @@
+[project]
+name = "staffos-managed"
+version = "0.1.0"
+description = "Thin client for the StaffOS Managed Agents API."
+readme = "README.md"
+requires-python = ">=3.11"
+# Deliberately empty. Everything here is standard library, including the SSE reader, so this
+# cannot conflict with whatever HTTP stack the caller already chose.
+dependencies = []
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["staffos_managed"]

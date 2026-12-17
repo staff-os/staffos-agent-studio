@@ -27,6 +27,7 @@ class KnowledgeFSWorkspaceMembershipChange(StrEnum):
     MEMBER_ADDED = "member_added"
     MEMBER_REMOVED = "member_removed"
     ROLE_CHANGED = "role_changed"
+    WORKSPACE_DELETED = "workspace_deleted"
 
 
 class KnowledgeFSMembershipChangeInvariantError(RuntimeError):
@@ -98,11 +99,12 @@ def apply_workspace_membership_change(
 
         if change is KnowledgeFSWorkspaceMembershipChange.MEMBER_ADDED:
             continue
-        reason_code = (
-            "workspace_membership_removed"
-            if change is KnowledgeFSWorkspaceMembershipChange.MEMBER_REMOVED
-            else "workspace_role_changed"
-        )
+        # 删除整个空间时不转移所有权，统一撤销全部原成员的授权。
+        reason_code = {
+            KnowledgeFSWorkspaceMembershipChange.MEMBER_REMOVED: "workspace_membership_removed",
+            KnowledgeFSWorkspaceMembershipChange.ROLE_CHANGED: "workspace_role_changed",
+            KnowledgeFSWorkspaceMembershipChange.WORKSPACE_DELETED: "workspace_deleted",
+        }[change]
         for account_id in normalized_accounts:
             producer.enqueue_principal_grants(
                 session=session,

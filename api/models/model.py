@@ -1653,7 +1653,9 @@ class Message(TypeBase):
 
     @property
     def retriever_resources(self) -> Any:
-        resources = self.message_metadata_dict.get("retriever_resources", []) if self.message_metadata else []
+        # [staffos] agent 任务被中断时，_persist_message_usage 只往 message_metadata 写 usage 一个键，
+        # 这里的 .get() 会返回 None，把 MessageListItem 的校验弄成 400。
+        resources = self.message_metadata_dict.get("retriever_resources", [])
         return [] if resources is None else resources
 
     def message_files_with_session(self, *, session: Session) -> list[MessageFileInfo]:

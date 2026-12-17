@@ -10,6 +10,8 @@ import { useLocale } from '#i18n'
 import AccessRulesEditor from '@/app/components/access-rules-editor'
 import { RESOURCE_ACCESS_SETTINGS_PAGE_SIZE } from '@/app/components/access-rules-editor/constants'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
+import { PortalAccessResourceGrantsPage } from '@/staffos/portal-access/resource-grants'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { getAccessControlTemplateLanguage } from '@/i18n/language'
@@ -278,6 +280,7 @@ const AppAccessConfigPage = ({ appId }: AppAccessConfigPageProps) => {
     },
   )
   const currentUserId = userProfile.profile.id
+  const portalAccessEnabled = usePortalAccessEnabled()
   const workspacePermissionKeys = useAtomValue(workspacePermissionKeysAtom)
   const isRbacEnabled = systemFeatures.rbac_enabled
   const appACLCapabilities = useMemo(
@@ -299,6 +302,7 @@ const AppAccessConfigPage = ({ appId }: AppAccessConfigPageProps) => {
 
   if (appDetail.mode === 'agent' || !appACLCapabilities.canAccessConfig) return null
 
+  if (portalAccessEnabled) return <PortalAccessResourceGrantsPage kind="apps" resourceId={appId} />
   return <AppAccessConfigContent appId={appId} maintainerId={appDetail.maintainer} />
 }
 

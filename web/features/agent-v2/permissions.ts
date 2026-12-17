@@ -3,6 +3,7 @@
 import { skipToken, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useAtomValue } from 'jotai'
 import { canCreateAgentsAtom, canImportAgentsAtom } from '@/context/permission-state'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { consoleQuery } from '@/service/console'
 import { getAgentACLCapabilities } from './acl'
@@ -24,9 +25,13 @@ export function useAgentPermissions(agentId: string | undefined) {
   )
 
   const capabilities = getAgentACLCapabilities(agentQuery.data?.permission_keys)
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // StaffOS Platform grants are this deployment's access configuration when RBAC is off.
+  const portalAccessEnabled = usePortalAccessEnabled()
   return {
     agentQuery,
     ...capabilities,
-    canAccessConfig: capabilities.canAccessConfig && systemFeatures.rbac_enabled,
+    canAccessConfig:
+      capabilities.canAccessConfig && (systemFeatures.rbac_enabled || portalAccessEnabled),
   }
 }

@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { SecretInput } from '@/app/components/base/secret-input'
 import { TextLink } from '@/app/components/base/text-link'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 
 type ExternalAPIFormProps = {
   id: string
@@ -38,6 +39,7 @@ const ExternalAPIForm = memo(
   }: ExternalAPIFormProps) => {
     const { t, i18n } = useTranslation(['common', 'dataset'])
     const docLink = useDocLink()
+    const docLinkEnabled = useDocLinkEnabled()
 
     const handleFormChange = (key: string, val: string) => {
       if (key === 'name') {
@@ -79,7 +81,7 @@ const ExternalAPIForm = memo(
               {label[i18n.language] || label.en_US}
               {required && <span className="ms-1 text-red-500">*</span>}
             </label>
-            {variable === 'endpoint' && (
+            {variable === 'endpoint' && docLinkEnabled && (
               <TextLink
                 href={docLink('/use-dify/knowledge/external-knowledge-api') || '/'}
                 target="_blank"

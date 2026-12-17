@@ -60,6 +60,17 @@ const clientSchema = {
    */
   NEXT_PUBLIC_BATCH_CONCURRENCY: coercedNumber.default(5),
   /**
+   * [staffos] Brand name substituted for "Dify" in translated copy.
+   * Consumed by web/staffos/i18n-overlay; the default keeps upstream text untouched.
+   */
+  NEXT_PUBLIC_BRAND_NAME: z.string().default('Dify'),
+  /**
+   * [staffos] Simplified-Chinese brand name, used instead of NEXT_PUBLIC_BRAND_NAME when the
+   * active locale is zh-Hans. Only that one locale: zh-Hant would need its own traditional
+   * form, so it falls back to the base name rather than being served simplified characters.
+   */
+  NEXT_PUBLIC_BRAND_NAME_ZH_HANS: z.string().optional(),
+  /**
    * When the frontend and backend run on different subdomains, set NEXT_PUBLIC_COOKIE_DOMAIN=1.
    */
   NEXT_PUBLIC_COOKIE_DOMAIN: z.string().optional(),
@@ -77,6 +88,11 @@ const clientSchema = {
    */
   NEXT_PUBLIC_DEPLOY_ENV: z.enum(['DEVELOPMENT', 'PRODUCTION', 'TESTING']).optional(),
   NEXT_PUBLIC_DISABLE_UPLOAD_IMAGE_AS_ICON: coercedBoolean.default(false),
+  /**
+   * [staffos] Base URL for every documentation link produced by useDocLink.
+   * Point it at the internal documentation site. Empty keeps the upstream default.
+   */
+  NEXT_PUBLIC_DOC_BASE_URL: z.string().optional(),
   NEXT_PUBLIC_ENABLE_ACCESS_TOKEN: coercedBoolean.default(false),
   NEXT_PUBLIC_ENABLE_AGENT_V2: coercedBoolean.default(false),
   /**
@@ -98,6 +114,93 @@ const clientSchema = {
   NEXT_PUBLIC_ENABLE_WEBSITE_FIRECRAWL: coercedBoolean.default(true),
   NEXT_PUBLIC_ENABLE_WEBSITE_JINAREADER: coercedBoolean.default(true),
   NEXT_PUBLIC_ENABLE_WEBSITE_WATERCRAWL: coercedBoolean.default(false),
+  /**
+   * [staffos] The single switch that makes this an enterprise build.
+   *
+   * On, every customisation in web/staffos takes its enterprise value: the dark-green skin, the
+   * regrouped navigation without a Home entry, enterprise icons on new apps and agents, and no
+   * entry points to documentation, community sites, GitHub installs or the plugin debugger.
+   *
+   * Each of those still has its own NEXT_PUBLIC_* variable for the deployment that wants one of
+   * them the other way, but none of them has to be set to get a coherent enterprise console.
+   * Off, every one of them takes the upstream value and the app renders as upstream does.
+   */
+  NEXT_PUBLIC_ENTERPRISE_MODE: coercedBoolean.default(false),
+  /**
+   * [staffos] Whether enterprise wording is merged over the shipped locales (工作室 → 应用中心,
+   * and the enterprise-only strings the navigation overlay needs).
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_ENTERPRISE_COPY: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether the console behaves as a console inside somebody else's page when it is
+   * being displayed inside another application's frame: hiding what that application already
+   * provides -- its own left navigation, and the account entry in the editor -- and signing the
+   * user in through SSO without asking them to click a button.
+   *
+   * A deployment that embeds the console gives it a page that already has a menu and a user
+   * menu, and hands it only the functional pages -- apps, agents, knowledge, to a user who
+   * signed in to reach them. Two menus down the left, two account entries, and a second
+   * sign-in are the result of not knowing, so the console asks. Consumed by
+   * web/staffos/embedded and web/staffos/sso-auto-signin.
+   *
+   * Only framing changes anything: opened directly, the console renders its navigation either
+   * way. Note that framing at all needs NEXT_PUBLIC_ALLOW_EMBED, which is upstream's, and
+   * without which every console page answers with X-Frame-Options: DENY.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_ENTERPRISE_EMBEDDED_CONSOLE: coercedBoolean.optional(),
+  /**
+   * [staffos] Keep the console's left main navigation visible when embedded inside a portal frame
+   * that provides only a top product bar (such as StaffOS Platform), while still hiding redundant
+   * account bars in detail editors. Defaults to true when NEXT_PUBLIC_STAFFOS_PORTAL_BRIDGE is on,
+   * and false for a generic embedding host.
+   */
+  NEXT_PUBLIC_ENTERPRISE_EMBEDDED_KEEP_NAV: coercedBoolean.optional(),
+  /**
+   * [staffos] Enable the StaffOS Platform same-origin postMessage bridge
+   * (channel `staffos-platform-portal-v1`) for theme sync, route sync, and session-expiry relay.
+   */
+  NEXT_PUBLIC_STAFFOS_PORTAL_BRIDGE: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether newly created apps and agents start with an enterprise icon instead of
+   * upstream's default emoji (🤖 for apps, 🧸 for agents).
+   *
+   * Only the value a create form starts with changes; the picker, the storage format and every
+   * existing app are untouched. Consumed by web/staffos/default-entity-icons.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_ENTERPRISE_ENTITY_ICONS: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether the brand assets shipped in this image stand in when the backend hands
+   * down no branding of its own.
+   *
+   * `SystemFeatures.branding` carries VALUES (logo URLs), which no switch can imply, so upstream
+   * renders the Dify logo whenever the API has not been given them. That makes the console's
+   * identity depend on two services agreeing: a web container built as an enterprise console but
+   * talking to an API that was not, shows Dify. This lets the web container answer for its own
+   * surfaces from `web/public/staffos/`. Backend branding still wins when it is set.
+   * Consumed by web/staffos/branding.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_ENTERPRISE_BRAND_ASSETS: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether the enterprise skin is applied (dark-green / warm-white palette).
+   * Consumed by web/staffos/theme; the stylesheet ships either way, this only puts the
+   * `data-staffos-skin` attribute on <html> and pins the theme to light.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_ENTERPRISE_SKIN: coercedBoolean.optional(),
   /**
    * The maximum number of tokens for segmentation
    */
@@ -149,8 +252,94 @@ const clientSchema = {
    * SENTRY
    */
   NEXT_PUBLIC_SENTRY_DSN: z.string().optional(),
+  /**
+   * [staffos] Whether entry points to Dify's public community sites are rendered.
+   * Unlike documentation, these have no configurable destination and no internal
+   * equivalent, so on an intranet deployment they can only ever be dead links.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_COMMUNITY_LINKS: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether documentation entry points are rendered at all.
+   * Setting a doc base URL only redirects links; this hides the entry points themselves.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_DOC_LINKS: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether Notion and web-crawler sources are offered when creating a knowledge base.
+   * Both reach out to services an intranet deployment has no route to -- notion.com, and whichever
+   * crawler (Firecrawl / Jina / WaterCrawl) is configured -- so the entries can only ever fail.
+   * Uploading files, the third source, is unaffected. Consumed by web/staffos/data-sources.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_EXTERNAL_DATA_SOURCES: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether GitHub is offered as a plugin install source.
+   * An intranet deployment cannot reach github.com, so the entry can only ever fail; the
+   * marketplace and local-package sources are unaffected. Consumed by web/staffos/install-sources.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_GITHUB_INSTALL_SOURCE: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether the sign-in page carries Dify's copyright line and the links to
+   * dify.ai/terms and dify.ai/privacy.
+   *
+   * Upstream hides both behind `branding.enabled`, which is the backend's answer; this is the
+   * web container's, for the same reason as NEXT_PUBLIC_ENTERPRISE_BRAND_ASSETS. An enterprise
+   * deployment substitutes its own terms here, if it carries any -- this only stops the console
+   * from attributing itself, and its users' agreement, to LangGenius.
+   * Consumed by web/staffos/branding.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_LEGAL_NOTICES: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether `/` renders the enterprise overview instead of upstream's template gallery.
+   *
+   * Replaces NEXT_PUBLIC_SHOW_HOME_NAV, which used to take the Home entry OUT of the navigation.
+   * That switch existed because the page behind it was a gallery of example apps; with an
+   * overview page there instead, the entry belongs in the navigation in both modes and the only
+   * thing left to switch is which page `/` serves. web/staffos/home/flag reads it WITHOUT
+   * importing `env`, for the reason documented on NEXT_PUBLIC_SPLIT_INTEGRATIONS_NAV below; this
+   * entry is what makes `getDatasetMap()` emit the attribute it reads.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_ENTERPRISE_HOME: coercedBoolean.optional(),
+  /**
+   * [staffos] Whether the plugin remote-debugging entry point is rendered.
+   * Not a link switch: it exposes the debug host/port/key used when developing a plugin
+   * against this instance, which an enterprise deployment hands to no one but its integrators.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_PLUGIN_DEBUG_ENTRY: coercedBoolean.optional(),
   NEXT_PUBLIC_SITE_ABOUT: z.string().optional(),
   NEXT_PUBLIC_SOCKET_URL: z.string().optional(),
+  /**
+   * [staffos] Whether the main navigation lists model providers and tools as two top-level
+   * entries instead of the single "Integrations" entry that holds both. The default keeps the
+   * upstream navigation untouched, so upstream tests that assert on it keep passing unmodified.
+   *
+   * web/staffos/main-nav-routes reads this WITHOUT importing `env` -- straight from process.env
+   * on the server and the <body> data attribute in the browser. This entry is still required:
+   * it is what makes `getDatasetMap()` emit that attribute. See the comment there for why.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SPLIT_INTEGRATIONS_NAV: coercedBoolean.optional(),
   NEXT_PUBLIC_SUPPORT_EMAIL_ADDRESS: z.email().optional(),
   NEXT_PUBLIC_SUPPORT_MAIL_LOGIN: coercedBoolean.default(false),
   /**
@@ -170,6 +359,20 @@ const clientSchema = {
    */
   NEXT_PUBLIC_UPLOAD_IMAGE_AS_ICON: coercedBoolean.default(false),
   NEXT_PUBLIC_WEB_PREFIX: z.url().optional(),
+  /**
+   * [staffos] Whether the workspace card sits at the top of the main navigation.
+   *
+   * The card is a workspace switcher, and the community edition creates exactly one workspace
+   * per instance with no way to add another -- so it opens onto a list of one, under a name
+   * ("admin's Workspace") that is an artefact of who signed up first.
+   *
+   * The card is also where upstream puts workspace settings and "invite members"; with the
+   * card gone those are reached through 账户 → 偏好设置 instead.
+   *
+   * An override, not a setting: unset means "whatever ENTERPRISE_MODE implies", which is why it
+   * carries no default. Resolution lives in web/staffos/enterprise-flags.
+   */
+  NEXT_PUBLIC_SHOW_WORKSPACE_SWITCHER: coercedBoolean.optional(),
   /**
    * The timeout for the cmd+k workflow generation in millisecond
    */
@@ -210,8 +413,12 @@ export const env = createEnv({
   },
   client: clientSchema,
   experimental__runtimeEnv: {
+    // Read at runtime so that flipping ALLOW_EMBED in `.env` takes effect on
+    // restart, without rebuilding the image. See getServerRuntimeEnv.
     NEXT_PUBLIC_ALLOW_EMBED: isServer
-      ? process.env.NEXT_PUBLIC_ALLOW_EMBED
+      ? (getServerRuntimeEnv('NEXT_PUBLIC_ALLOW_EMBED') ??
+        getServerRuntimeEnv('ALLOW_EMBED') ??
+        process.env.NEXT_PUBLIC_ALLOW_EMBED)
       : getRuntimeEnv('allowEmbed'),
     NEXT_PUBLIC_ALLOW_INLINE_STYLES: isServer
       ? process.env.NEXT_PUBLIC_ALLOW_INLINE_STYLES
@@ -232,6 +439,12 @@ export const env = createEnv({
     NEXT_PUBLIC_BATCH_CONCURRENCY: isServer
       ? process.env.NEXT_PUBLIC_BATCH_CONCURRENCY
       : getRuntimeEnv('batchConcurrency'),
+    NEXT_PUBLIC_BRAND_NAME: isServer
+      ? process.env.NEXT_PUBLIC_BRAND_NAME
+      : getRuntimeEnv('brandName'),
+    NEXT_PUBLIC_BRAND_NAME_ZH_HANS: isServer
+      ? process.env.NEXT_PUBLIC_BRAND_NAME_ZH_HANS
+      : getRuntimeEnv('brandNameZhHans'),
     NEXT_PUBLIC_COOKIE_DOMAIN: isServer
       ? process.env.NEXT_PUBLIC_COOKIE_DOMAIN
       : getRuntimeEnv('cookieDomain'),
@@ -250,6 +463,9 @@ export const env = createEnv({
     NEXT_PUBLIC_DISABLE_UPLOAD_IMAGE_AS_ICON: isServer
       ? process.env.NEXT_PUBLIC_DISABLE_UPLOAD_IMAGE_AS_ICON
       : getRuntimeEnv('disableUploadImageAsIcon'),
+    NEXT_PUBLIC_DOC_BASE_URL: isServer
+      ? process.env.NEXT_PUBLIC_DOC_BASE_URL
+      : getRuntimeEnv('docBaseUrl'),
     NEXT_PUBLIC_ENABLE_ACCESS_TOKEN: isServer
       ? process.env.NEXT_PUBLIC_ENABLE_ACCESS_TOKEN
       : getRuntimeEnv('enableAccessToken'),
@@ -274,6 +490,24 @@ export const env = createEnv({
     NEXT_PUBLIC_ENABLE_WEBSITE_WATERCRAWL: isServer
       ? process.env.NEXT_PUBLIC_ENABLE_WEBSITE_WATERCRAWL
       : getRuntimeEnv('enableWebsiteWatercrawl'),
+    NEXT_PUBLIC_ENTERPRISE_COPY: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_COPY
+      : getRuntimeEnv('enterpriseCopy'),
+    NEXT_PUBLIC_ENTERPRISE_BRAND_ASSETS: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_BRAND_ASSETS
+      : getRuntimeEnv('enterpriseBrandAssets'),
+    NEXT_PUBLIC_ENTERPRISE_EMBEDDED_CONSOLE: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_EMBEDDED_CONSOLE
+      : getRuntimeEnv('enterpriseEmbeddedConsole'),
+    NEXT_PUBLIC_ENTERPRISE_ENTITY_ICONS: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_ENTITY_ICONS
+      : getRuntimeEnv('enterpriseEntityIcons'),
+    NEXT_PUBLIC_ENTERPRISE_MODE: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_MODE
+      : getRuntimeEnv('enterpriseMode'),
+    NEXT_PUBLIC_ENTERPRISE_SKIN: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_SKIN
+      : getRuntimeEnv('enterpriseSkin'),
     NEXT_PUBLIC_INDEXING_MAX_SEGMENTATION_TOKENS_LENGTH: isServer
       ? process.env.NEXT_PUBLIC_INDEXING_MAX_SEGMENTATION_TOKENS_LENGTH
       : getRuntimeEnv('indexingMaxSegmentationTokensLength'),
@@ -313,12 +547,42 @@ export const env = createEnv({
     NEXT_PUBLIC_SENTRY_DSN: isServer
       ? process.env.NEXT_PUBLIC_SENTRY_DSN
       : getRuntimeEnv('sentryDsn'),
+    NEXT_PUBLIC_SHOW_COMMUNITY_LINKS: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_COMMUNITY_LINKS
+      : getRuntimeEnv('showCommunityLinks'),
+    NEXT_PUBLIC_SHOW_DOC_LINKS: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_DOC_LINKS
+      : getRuntimeEnv('showDocLinks'),
+    NEXT_PUBLIC_SHOW_EXTERNAL_DATA_SOURCES: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_EXTERNAL_DATA_SOURCES
+      : getRuntimeEnv('showExternalDataSources'),
+    NEXT_PUBLIC_SHOW_GITHUB_INSTALL_SOURCE: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_GITHUB_INSTALL_SOURCE
+      : getRuntimeEnv('showGithubInstallSource'),
+    NEXT_PUBLIC_SHOW_LEGAL_NOTICES: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_LEGAL_NOTICES
+      : getRuntimeEnv('showLegalNotices'),
+    NEXT_PUBLIC_ENTERPRISE_HOME: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_HOME
+      : getRuntimeEnv('enterpriseHome'),
+    NEXT_PUBLIC_SHOW_PLUGIN_DEBUG_ENTRY: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_PLUGIN_DEBUG_ENTRY
+      : getRuntimeEnv('showPluginDebugEntry'),
     NEXT_PUBLIC_SITE_ABOUT: isServer
       ? process.env.NEXT_PUBLIC_SITE_ABOUT
       : getRuntimeEnv('siteAbout'),
     NEXT_PUBLIC_SOCKET_URL: isServer
       ? process.env.NEXT_PUBLIC_SOCKET_URL
       : getRuntimeEnv('socketUrl'),
+    NEXT_PUBLIC_SPLIT_INTEGRATIONS_NAV: isServer
+      ? process.env.NEXT_PUBLIC_SPLIT_INTEGRATIONS_NAV
+      : getRuntimeEnv('splitIntegrationsNav'),
+    NEXT_PUBLIC_ENTERPRISE_EMBEDDED_KEEP_NAV: isServer
+      ? process.env.NEXT_PUBLIC_ENTERPRISE_EMBEDDED_KEEP_NAV
+      : getRuntimeEnv('enterpriseEmbeddedKeepNav'),
+    NEXT_PUBLIC_STAFFOS_PORTAL_BRIDGE: isServer
+      ? process.env.NEXT_PUBLIC_STAFFOS_PORTAL_BRIDGE
+      : getRuntimeEnv('staffosPortalBridge'),
     NEXT_PUBLIC_SUPPORT_EMAIL_ADDRESS: isServer
       ? process.env.NEXT_PUBLIC_SUPPORT_EMAIL_ADDRESS
       : getRuntimeEnv('supportEmailAddress'),
@@ -328,6 +592,9 @@ export const env = createEnv({
     NEXT_PUBLIC_TEXT_GENERATION_TIMEOUT_MS: isServer
       ? process.env.NEXT_PUBLIC_TEXT_GENERATION_TIMEOUT_MS
       : getRuntimeEnv('textGenerationTimeoutMs'),
+    NEXT_PUBLIC_SHOW_WORKSPACE_SWITCHER: isServer
+      ? process.env.NEXT_PUBLIC_SHOW_WORKSPACE_SWITCHER
+      : getRuntimeEnv('showWorkspaceSwitcher'),
     NEXT_PUBLIC_TOP_K_MAX_VALUE: isServer
       ? process.env.NEXT_PUBLIC_TOP_K_MAX_VALUE
       : getRuntimeEnv('topKMaxValue'),
@@ -365,8 +632,14 @@ export const env = createEnv({
   emptyStringAsUndefined: true,
 })
 
-type ClientEnvKey = keyof typeof clientSchema
-type DatasetKey = CamelCase<Replace<ClientEnvKey, typeof CLIENT_ENV_PREFIX>>
+/**
+ * [staffos] Exported so `web/staffos/enterprise-flags` can name the same variables in its own
+ * table. It reads them raw rather than through `env` (see the comment there); a type-only import
+ * is erased at build time, so it keeps the compile-time check on the names without pulling zod
+ * into that module's dependency graph.
+ */
+export type ClientEnvKey = keyof typeof clientSchema
+export type DatasetKey = CamelCase<Replace<ClientEnvKey, typeof CLIENT_ENV_PREFIX>>
 
 function getDatasetAttributeName(envKey: ClientEnvKey) {
   const datasetName = kebabCase(slice(envKey, length(CLIENT_ENV_PREFIX))).replace(/-(\d)/g, '$1')
@@ -384,6 +657,19 @@ function getRuntimeEnv(key: DatasetKey) {
 
   const value = document.documentElement.dataset[key]
   return value || undefined
+}
+
+/**
+ * Server-only function to read a variable from the real runtime environment.
+ *
+ * Next.js statically replaces every literal `process.env.NEXT_PUBLIC_*` reference
+ * at build time, so those values are frozen into the image and cannot be changed
+ * by editing `.env` afterwards. Indexing `process.env` dynamically defeats that
+ * substitution and keeps the lookup at runtime — the proxy runs on the Node.js
+ * runtime, where the container environment is actually available.
+ */
+function getServerRuntimeEnv(key: string) {
+  return process.env[key] || undefined
 }
 
 /**

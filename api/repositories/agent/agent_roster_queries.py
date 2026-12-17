@@ -93,6 +93,7 @@ def project_agent_draft_summary(draft: AgentConfigDraft) -> AgentDraftSummary:
         created_at=to_timestamp(draft.created_at),
         updated_at=to_timestamp(draft.updated_at),
     )
+from staffos import hooks
 
 
 @dataclass(frozen=True)
@@ -132,7 +133,7 @@ def build_roster_agents_stmt(*, tenant_id: str, keyword: str | None = None) -> S
     if keyword:
         escaped_keyword = escape_like_pattern(keyword)
         stmt = stmt.where(Agent.name.ilike(f"%{escaped_keyword}%", escape="\\"))
-    return stmt.order_by(Agent.updated_at.desc())
+    return hooks.apply("agent.list_stmt", stmt).order_by(Agent.updated_at.desc())
 
 
 def load_published_workflows_by_agent_id(

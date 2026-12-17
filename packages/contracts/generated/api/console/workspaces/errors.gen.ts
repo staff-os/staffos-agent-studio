@@ -707,13 +707,13 @@ export const post94Errors = {
   unsupported_file_type: { status: 415, data: zUnsupportedFileTypeError },
 }
 
-export const post97Errors = {
+export const post98Errors = {
   account_not_link_tenant: { status: 403, data: zAccountNotLinkTenantError },
 }
 
-export const post98Errors = {
+export const post99Errors = {
   forbidden: { status: 403, data: zForbiddenError },
   pending_invitation_not_found: { status: 404, data: zPendingInvitationNotFoundError },
 }
 
-export const get140Errors = { forbidden: { status: 403, data: zForbiddenError } }
+export const get141Errors = { forbidden: { status: 403, data: zForbiddenError } }

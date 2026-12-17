@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Wszystkie narzędzia dostępne w Twoim workspace — narzędzia wbudowane i integracjay zainstalowane z Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Utwórz obszar roboczy",
+  "workspaces.current": "Bieżący obszar",
+  "workspaces.deleteConfirm": "Usunąć ten pusty obszar? Wszystkie członkostwa zostaną usunięte, a obszar wyłączony. Najpierw usuń aplikacje, zbiory danych, agentów i umiejętności.",
+  "workspaces.name": "Nazwa obszaru",
+  "workspaces.scopeAll": "Wszystkie obszary",
+  "workspaces.scopeMine": "Moje obszary",
+  "workspaces.switch": "Przełącz",
+  "workspaces.title": "Obszary robocze"
 }

@@ -21,6 +21,7 @@ import { AccessPointCard } from '@/app/components/base/access-point/card'
 import { AccessPointUrl } from '@/app/components/base/access-point/url'
 import AppIcon from '@/app/components/base/app-icon'
 import { toast } from '@/app/notifications'
+import { useCommunityLinkEnabled } from '@/staffos/community-links'
 import { getAgentACLCapabilities } from '@/features/agent-v2/acl'
 import { consoleQuery } from '@/service/console'
 import { getErrorMessage } from '@/utils/error-message'
@@ -40,6 +41,7 @@ export function WebAppAccessCard({
   agentId: string
   isLoading: boolean
 }) {
+  const communityLinkEnabled = useCommunityLinkEnabled()
   const { t } = useTranslation(['agentV2'])
   const { t: tCommon } = useTranslation(['common'])
   const { t: tApp } = useTranslation(['app'])
@@ -210,20 +212,21 @@ export function WebAppAccessCard({
                 />
               )}
             </Dialog>
-            {canManageWebApp && customizeConfig ? (
-              <CustomizeDialog
-                appId={customizeConfig.appId}
-                api_base_url={customizeConfig.apiBaseUrl}
-                sourceCodeRepository="webapp-conversation"
-                disabled={!canUseIntegrationActions}
-                triggerLabel={t(($) => $['agentDetail.access.webApp.actions.customFrontend'])}
-              />
-            ) : (
-              <Button variant="secondary" disabled className="flex items-center gap-1 px-3">
-                <span aria-hidden className="i-custom-vender-deploy-code-block size-4" />
-                {t(($) => $['agentDetail.access.webApp.actions.customFrontend'])}
-              </Button>
-            )}
+            {communityLinkEnabled &&
+              (canManageWebApp && customizeConfig ? (
+                <CustomizeDialog
+                  appId={customizeConfig.appId}
+                  api_base_url={customizeConfig.apiBaseUrl}
+                  sourceCodeRepository="webapp-conversation"
+                  disabled={!canUseIntegrationActions}
+                  triggerLabel={t(($) => $['agentDetail.access.webApp.actions.customFrontend'])}
+                />
+              ) : (
+                <Button variant="secondary" disabled className="flex items-center gap-1 px-3">
+                  <span aria-hidden className="i-custom-vender-deploy-code-block size-4" />
+                  {t(($) => $['agentDetail.access.webApp.actions.customFrontend'])}
+                </Button>
+              ))}
             <SettingsDialog
               key={appId}
               isChat

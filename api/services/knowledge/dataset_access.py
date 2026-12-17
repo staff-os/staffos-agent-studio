@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import NamedTuple, Protocol
 
 from machinery.context import RequestContext
+from staffos import hooks  # [staffos] portal-access knowledge base seam
 
 _OWNER_ROLE = "owner"
 _ALL_TEAM_MEMBERS = "all_team_members"
@@ -140,7 +141,7 @@ class DatasetAccessService:
             raise DatasetAccessDeniedError()
         if context.resource_dataset_ids is not None and snapshot.dataset.id not in context.resource_dataset_ids:
             raise DatasetAccessDeniedError()
-        if self._legacy_permissions_enabled:
+        if self._legacy_permissions_enabled and hooks.apply("dataset.permission_check", True):
             workspace_role = self._workspace_roles.get_legacy_role(
                 workspace_id=context.active_workspace_id,
                 account_id=context.account_id,

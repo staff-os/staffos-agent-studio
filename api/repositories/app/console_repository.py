@@ -97,6 +97,7 @@ from services.errors.base import NoPermissionError
 from services.openapi.visibility import apply_openapi_gate
 from services.retention.log_export_command import AppLogExportTarget
 from services.workflow.draft_variables.contracts import DraftOwnerReader
+from staffos import hooks
 
 logger = logging.getLogger(__name__)
 
@@ -810,7 +811,7 @@ class ConsoleAppRepository(ConsoleApps, DiscoveryApps, RelatedApps, DraftOwnerRe
             else:
                 return []
 
-        return filters
+        return hooks.apply("app.list_filters", filters)
 
     @staticmethod
     def _build_app_list_order_by(sort_by: AppListSortBy) -> sa.ColumnElement[Any]:

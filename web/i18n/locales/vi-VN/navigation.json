@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Tất cả công cụ có trong workspace của bạn — công cụ tích hợp sẵn và tích hợp được cài đặt từ Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Tạo không gian làm việc",
+  "workspaces.current": "Không gian hiện tại",
+  "workspaces.deleteConfirm": "Xóa không gian trống này? Mọi tư cách thành viên sẽ bị xóa và không gian bị vô hiệu hóa. Hãy xóa ứng dụng, tập dữ liệu, tác tử và kỹ năng trước.",
+  "workspaces.name": "Tên không gian",
+  "workspaces.scopeAll": "Tất cả không gian",
+  "workspaces.scopeMine": "Không gian của tôi",
+  "workspaces.switch": "Chuyển",
+  "workspaces.title": "Không gian làm việc"
 }

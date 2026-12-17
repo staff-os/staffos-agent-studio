@@ -1,0 +1,56 @@
+/* [staffos] Colour overrides that palette.css cannot reach.
+ *
+ * palette.css is generated from `packages/dify-ui/src/themes/light.css`, which holds the
+ * ~700 *semantic* variables. Two things live outside that file and therefore outside the
+ * generator, and both of them are visible on the console shell at all times:
+ *
+ *   1. the legacy Tailwind ramp upstream declares in `packages/dify-ui/src/styles/styles.css`
+ *      under `@theme` -- `--color-primary-*`, `--color-gray-*`, ... Those are raw Dify blue,
+ *      not semantic roles, so nothing in the generated palette redirects them.
+ *   2. a handful of components that hard-code a *named* colour utility for what is really a
+ *      brand surface. Repointing the named variable would recolour every other use of that
+ *      name, so the override is pinned to the component instead.
+ *
+ * Hand-written on purpose: both lists are short and neither tracks an upstream file closely
+ * enough for generation to pay for itself. After an upstream merge, check `@theme` in
+ * styles/styles.css for ramp entries that appeared or moved.
+ */
+
+html[data-staffos-skin='on'] {
+  /* The legacy brand ramp. Upstream's `@theme` block writes these to `:root`; the attribute
+   * selector here is more specific, so it wins wherever the utilities resolve them.
+   *
+   * The most visible consumer is the account avatar at the bottom of the main navigation:
+   * `AvatarRoot` in @langgenius/dify-ui paints its fallback with `bg-primary-600`, which is
+   * why the signed-in user's initial reads as a Dify-blue disc on an otherwise dark-green
+   * shell. The ramp is mapped as a whole rather than that one step, so the older CSS modules
+   * that still say `text-primary-600` / `caret-primary-600` come along with it.
+   *
+   * Values are the brand ramp already used by palette.css, so the two stay in step. */
+  --color-primary-25: #f4faf7;
+  --color-primary-50: #eaf3ee;
+  --color-primary-100: #d7e8de;
+  --color-primary-200: #b6cec2;
+  --color-primary-300: #8fb8a4;
+  --color-primary-400: #5c9a80;
+  --color-primary-500: #2e7d5f;
+  --color-primary-600: #0f4d3a;
+  --color-primary-700: #0c4030;
+  --color-primary-800: #0a3527;
+  --color-primary-900: #08291f;
+}
+
+/* The workspace avatar in the main navigation.
+ *
+ * `WorkspaceAvatar` fills its tile with `bg-components-icon-bg-orange-dark-solid` and lays a
+ * white gradient mask over it, so the workspace initial shows up as an orange chip beside the
+ * workspace name -- the one saturated warm colour on the shell.
+ *
+ * Redefining `--color-components-icon-bg-orange-dark-solid` itself would also recolour the
+ * dataset credential icon and the human-input email-delivery icon, which are genuinely meant
+ * to read as orange. The selector is therefore the pair of utilities that only this component
+ * puts on one element: the solid orange fill *and* the gradient mask above it.
+ */
+html[data-staffos-skin='on'] .bg-components-icon-bg-orange-dark-solid.bg-linear-to-br {
+  background-color: #0f4d3a;
+}

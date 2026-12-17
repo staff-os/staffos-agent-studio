@@ -180,6 +180,8 @@ class FeatureService:
     @staticmethod
     def is_evaluation_supported() -> bool:
         """Report Evaluation's deployment availability before checking Cloud workspace plans."""
+        if dify_config.STAFFOS_EVALUATION_ENABLED:
+            return True
         return dify_config.ENABLE_EVALUATION and dify_config.DEPLOYMENT_EDITION in {
             DeploymentEdition.ENTERPRISE,
             DeploymentEdition.CLOUD,

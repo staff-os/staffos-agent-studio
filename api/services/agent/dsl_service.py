@@ -65,6 +65,7 @@ from services.agent.session_policy import (
 )
 from services.entities.dsl_entities import DslImportWarning
 from services.file_reference_parser import trusted_upload_file_ids
+from staffos import hooks  # [staffos] data scoping hook seam
 
 
 class AgentPackageImportResult(BaseModel):
@@ -596,6 +597,8 @@ class AgentDslService:
 
     def _require_agent(self, *, tenant_id: str, agent_id: str) -> Agent:
         agent = self.session.scalar(select(Agent).where(Agent.tenant_id == tenant_id, Agent.id == agent_id).limit(1))
+        # [staffos] Data scoping: no exporting an Agent the caller cannot see.
+        agent = hooks.apply("agent.visible", agent, session=self.session)
         if agent is None:
             raise ValueError("Agent package source Agent is unavailable.")
         return agent

@@ -7,6 +7,8 @@ import { createDialogHandle, Dialog } from '@langgenius/dify-ui/dialog'
 import { useAtomValue, useSetAtom } from 'jotai'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { kfsSectionRows } from '@/staffos/agent-classic-knowledge/rows'
+import { enterpriseModeEnabled } from '@/staffos/enterprise-flags'
 import {
   agentComposerKnowledgeRetrievalsAtom,
   getVisibleKnowledgeRetrievals,
@@ -70,6 +72,7 @@ export function AgentKnowledgeRetrieval() {
   const { t } = useTranslation(['agentV2', 'knowledgeSpace'])
   const retrievals = useAtomValue(agentComposerKnowledgeRetrievalsAtom)
   const enabled = useAtomValue(agentKnowledgeFsEnabledAtom)
+  const spacesOnly = enterpriseModeEnabled()
   const readOnly = useAgentOrchestrateReadOnly()
   const setRetrievals = useSetAtom(agentComposerKnowledgeRetrievalsAtom)
   const removeKnowledgeRetrieval = useSetAtom(removeKnowledgeRetrievalAtom)
@@ -82,7 +85,7 @@ export function AgentKnowledgeRetrieval() {
   const retrievalListId = useId()
 
   const addRetrieval = (options?: AgentOrchestrateAddActionOptions) => {
-    if (readOnly) return
+    if (readOnly || (spacesOnly && !enabled)) return
     addOptionsRef.current = options
     addDialog.open(null)
   }
@@ -111,12 +114,18 @@ export function AgentKnowledgeRetrieval() {
 
   useRegisterAgentOrchestrateAddAction('knowledge', addRetrieval)
 
-  const visibleRetrievals = getVisibleKnowledgeRetrievals(retrievals, enabled)
+  const visibleRetrievals = spacesOnly
+    ? kfsSectionRows(retrievals)
+    : getVisibleKnowledgeRetrievals(retrievals, enabled)
 
   return (
     <>
       <ConfigureSection
-        label={t(($) => $['agentDetail.configure.knowledgeRetrieval.label'])}
+        label={
+          spacesOnly
+            ? t(($) => $['agentDetail.configure.knowledgeFs.title'])
+            : t(($) => $['agentDetail.configure.knowledgeRetrieval.label'])
+        }
         labelId={`${retrievalListId}-label`}
         panelId={retrievalListId}
         tip={knowledgeRetrievalTip}
@@ -124,7 +133,12 @@ export function AgentKnowledgeRetrieval() {
         actions={
           !readOnly ? (
             <ConfigureSectionAddButton
-              ariaLabel={t(($) => $['agentDetail.configure.knowledgeRetrieval.add'])}
+              disabled={spacesOnly && !enabled}
+              ariaLabel={
+                spacesOnly
+                  ? t(($) => $['agentDetail.configure.knowledgeFs.select'])
+                  : t(($) => $['agentDetail.configure.knowledgeRetrieval.add'])
+              }
               onClick={() => addRetrieval()}
             />
           ) : undefined

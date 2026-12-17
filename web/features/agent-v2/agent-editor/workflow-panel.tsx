@@ -20,6 +20,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LoadingPlaceholder } from '@/app/components/base/loading-placeholder'
 import { toast } from '@/app/notifications'
+import { enterpriseModeEnabled } from '@/staffos/enterprise-flags'
 import {
   agentSoulConfigToFormState,
   formStateToAgentSoulConfig,
@@ -195,7 +196,7 @@ function WorkflowInlineAgentEditorContent({
   const appId = resource?.kind === 'app' ? resource.appId : undefined
   const conversationIds = useAtomValue(agentConfigureConversationIdsAtom)
   const [rightPanelMode, setRightPanelMode] = useAtom(agentConfigureRightPanelModeAtom)
-  const previewEnabled = agentPreviewEnabled === true
+  const previewEnabled = (agentPreviewEnabled === true || enterpriseModeEnabled())
   const [showWorkingDirectory, setShowWorkingDirectory] = useState(false)
 
   const resetConversation = useSetAtom(resetAgentConfigureConversationAtom)

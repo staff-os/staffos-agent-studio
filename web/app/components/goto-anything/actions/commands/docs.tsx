@@ -1,9 +1,11 @@
 import type { SlashCommand } from './types'
+import { docLinksEnabled } from '@/staffos/community-links'
 
 /**
  * Documentation command - Opens help documentation
  */
 export const docsCommand: SlashCommand = {
+  isAvailable: () => docLinksEnabled(),
   name: 'docs',
   description: 'Open documentation',
   mode: 'direct',

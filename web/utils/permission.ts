@@ -1,4 +1,6 @@
 import type { PermissionKey } from '@/models/access-control'
+// [staffos] StaffOS Platform grants are an access configuration of their own, RBAC or not.
+import { portalAccessManagesAccess } from '@/staffos/portal-access/manages-access'
 
 export const AppACLPermission = {
   AccessPointManage: 'app.acl.access_point_manage',
@@ -185,7 +187,7 @@ export const getAppACLCapabilities = (
       hasMaintainerPermissions,
     ),
     canAccessConfig:
-      Boolean(options?.isRbacEnabled) &&
+      (Boolean(options?.isRbacEnabled) || portalAccessManagesAccess()) &&
       hasResourcePermission(
         permissionKeys,
         AppACLPermission.AccessConfig,
@@ -255,7 +257,7 @@ export const getDatasetACLCapabilities = (
       hasMaintainerPermissions,
     ),
     canAccessConfig:
-      Boolean(options?.isRbacEnabled) &&
+      (Boolean(options?.isRbacEnabled) || portalAccessManagesAccess()) &&
       hasResourcePermission(
         permissionKeys,
         DatasetACLPermission.AccessConfig,

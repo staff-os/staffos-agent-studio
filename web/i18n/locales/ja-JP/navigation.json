@@ -50,5 +50,13 @@
   "settings.trigger": "トリガー",
   "settings.workspace": "ワークスペース",
   "toolsPage.description": "ワークスペースで利用可能なすべてのツール —— 組み込みのものとマーケットプレイスからインストールしたものを含みます。",
-  "toolsPage.toolPlugin": "ツールプラグイン"
+  "toolsPage.toolPlugin": "ツールプラグイン",
+  "workspaces.create": "ワークスペースを作成",
+  "workspaces.current": "現在のワークスペース",
+  "workspaces.deleteConfirm": "この空のワークスペースを削除しますか？すべてのメンバー登録が解除され、無効になります。先にアプリ、データセット、エージェント、スキルを削除してください。",
+  "workspaces.name": "ワークスペース名",
+  "workspaces.scopeAll": "すべてのワークスペース",
+  "workspaces.scopeMine": "自分のワークスペース",
+  "workspaces.switch": "切り替え",
+  "workspaces.title": "ワークスペース管理"
 }

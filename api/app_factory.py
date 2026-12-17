@@ -204,6 +204,7 @@ def initialize_extensions(app: DifyApp):
         ext_sentry,
         ext_session_factory,
         ext_set_secretkey,
+        ext_staffos,
         ext_storage,
         ext_timezone,
         ext_warnings,
@@ -243,6 +244,10 @@ def initialize_extensions(app: DifyApp):
         ext_knowledge_fs_observability,
         ext_application_services,
         ext_oauth_bearer,
+        # [staffos] injection point -- see docs/staffos/injection-points.md
+        # Last so the enterprise layer sees a fully initialised application. Gated by
+        # STAFFOS_EXTENSION_ENABLED, which defaults to false.
+        ext_staffos,
     ]
     for ext in extensions:
         short_name = ext.__name__.split(".")[-1]

@@ -1,0 +1,766 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              'Noto Sans SC',
+              -apple-system,
+              'PingFang SC',
+              'Microsoft YaHei',
+              system-ui,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #0f4d3a;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0a3527;
+          }
+          .mono {
+            font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+            font-variant-numeric: tabular-nums;
+          }
+          .card {
+            background: #ffffff;
+            border: 1px solid #e8e6df;
+            border-radius: 14px;
+            box-shadow: 0 1px 2px 0 rgba(20, 20, 20, 0.04);
+          }
+          .sec-t {
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 600;
+            color: #141414;
+          }
+          .note {
+            font-size: 12px;
+            line-height: 16px;
+            color: #a8a8a0;
+          }
+          .chip {
+            display: inline-flex;
+            align-items: center;
+            height: 30px;
+            padding: 0 14px;
+            border-radius: 9px;
+            background: #ffffff;
+            border: 1px solid #e2e0d8;
+            color: #5c5c56;
+            font-size: 13px;
+            line-height: 16px;
+            font-weight: 500;
+          }
+          .chip.on {
+            background: #0f4d3a;
+            border-color: #0f4d3a;
+            color: #ffffff;
+          }
+          .appicon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 auto;
+            border-radius: 11px;
+            background: #eaf3ee;
+            color: #0f4d3a;
+          }
+          .appicon.sm {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+          }
+          .open {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 30px;
+            padding: 0 12px;
+            border-radius: 9px;
+            background: #f4f3ee;
+            color: #0f4d3a;
+            font-size: 12px;
+            font-weight: 600;
+          }
+          .desc {
+            font-size: 13px;
+            line-height: 18px;
+            color: #5c5c56;
+          }
+        </style>
+      </helmet>
+
+      <div style="display: flex; width: 1440px; height: 1080px; background: #fafaf7">
+        <dc-import name="Nav" hint-size="248px,1080px"></dc-import>
+
+        <main
+          style="
+            flex: 1 1 auto;
+            min-width: 0;
+            padding: 40px 0;
+            box-sizing: border-box;
+            overflow: hidden;
+          "
+        >
+          <div
+            style="width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px"
+          >
+            <!-- 搜索入口 -->
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 20px">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+                <div style="font-size: 24px; line-height: 1.2; font-weight: 600; color: #141414">
+                  今天要做什么？
+                </div>
+                <div style="font-size: 13px; line-height: 18px; color: #8a8a82">
+                  搜一个智能体，或者直接说你要处理的事情
+                </div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  width: 640px;
+                  height: 48px;
+                  padding: 0 16px;
+                  box-sizing: border-box;
+                  background: #ffffff;
+                  border: 1px solid #e2e0d8;
+                  border-radius: 14px;
+                  box-shadow:
+                    0 2px 4px -2px rgba(20, 20, 20, 0.05),
+                    0 8px 20px -10px rgba(15, 77, 58, 0.16);
+                "
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  style="width: 19px; height: 19px; color: #8a8a82"
+                >
+                  <circle cx="11" cy="11" r="6.25" stroke="currentColor" stroke-width="1.7" />
+                  <path
+                    d="m19 19-3.4-3.4"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span style="flex: 1 1 auto; font-size: 14px; line-height: 20px; color: #a8a8a0"
+                  >例如：帮我研判这条 IDS 告警</span
+                >
+                <span
+                  class="mono"
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    height: 20px;
+                    padding: 0 6px;
+                    border-radius: 6px;
+                    background: #f4f3ee;
+                    color: #8a8a82;
+                    font-size: 11px;
+                  "
+                  >Ctrl K</span
+                >
+              </div>
+
+              <!-- 场景筛选 -->
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+                <span class="chip on">全部</span>
+                <span class="chip">告警研判</span>
+                <span class="chip">情报分析</span>
+                <span class="chip">报告生成</span>
+                <span class="chip">资产梳理</span>
+                <span class="chip">邮件安全</span>
+              </div>
+            </div>
+
+            <!-- 常用 -->
+            <section style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: baseline; justify-content: space-between">
+                <span class="sec-t">常用</span>
+                <a href="#" style="font-size: 12px; line-height: 16px; font-weight: 500"
+                  >全部 37 个应用</a
+                >
+              </div>
+              <div
+                style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px"
+              >
+                <div
+                  class="card"
+                  style="padding: 18px; display: flex; flex-direction: column; gap: 12px"
+                >
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="appicon">
+                      <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px">
+                        <path
+                          d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <div style="min-width: 0">
+                      <div
+                        style="font-size: 15px; line-height: 20px; font-weight: 600; color: #141414"
+                      >
+                        告警研判助手
+                      </div>
+                      <div class="note">本周用了 128 次</div>
+                    </div>
+                  </div>
+                  <div class="desc" style="text-wrap: pretty">
+                    贴入一条告警，给出研判结论、影响面和处置建议。
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <span class="note">安全运营组</span>
+                    <span class="open">
+                      打开
+                      <svg viewBox="0 0 20 20" fill="none" style="width: 13px; height: 13px">
+                        <path
+                          d="M7.5 4.5 13 10l-5.5 5.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="card"
+                  style="padding: 18px; display: flex; flex-direction: column; gap: 12px"
+                >
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="appicon">
+                      <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px">
+                        <rect
+                          x="4"
+                          y="7.5"
+                          width="16"
+                          height="12"
+                          rx="3"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                        />
+                        <path
+                          d="M12 4v3.5"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                        />
+                        <circle cx="9.2" cy="13" r="1.15" fill="currentColor" />
+                        <circle cx="14.8" cy="13" r="1.15" fill="currentColor" />
+                      </svg>
+                    </span>
+                    <div style="min-width: 0">
+                      <div
+                        style="font-size: 15px; line-height: 20px; font-weight: 600; color: #141414"
+                      >
+                        威胁情报问答
+                      </div>
+                      <div class="note">本周用了 96 次</div>
+                    </div>
+                  </div>
+                  <div class="desc" style="text-wrap: pretty">
+                    查 IP、域名、样本哈希的情报背景与关联事件。
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <span class="note">情报组</span>
+                    <span class="open">
+                      打开
+                      <svg viewBox="0 0 20 20" fill="none" style="width: 13px; height: 13px">
+                        <path
+                          d="M7.5 4.5 13 10l-5.5 5.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="card"
+                  style="padding: 18px; display: flex; flex-direction: column; gap: 12px"
+                >
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="appicon">
+                      <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px">
+                        <rect
+                          x="3.5"
+                          y="4.5"
+                          width="7"
+                          height="5.5"
+                          rx="1.6"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                        />
+                        <rect
+                          x="13.5"
+                          y="14"
+                          width="7"
+                          height="5.5"
+                          rx="1.6"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                        />
+                        <path
+                          d="M10.5 7.25h4a2.5 2.5 0 0 1 2.5 2.5V14"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <div style="min-width: 0">
+                      <div
+                        style="font-size: 15px; line-height: 20px; font-weight: 600; color: #141414"
+                      >
+                        值班报告生成
+                      </div>
+                      <div class="note">本周用了 42 次</div>
+                    </div>
+                  </div>
+                  <div class="desc" style="text-wrap: pretty">
+                    按模板汇总当班事件，一键导出为交接文档。
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <span class="note">安全运营组</span>
+                    <span class="open">
+                      打开
+                      <svg viewBox="0 0 20 20" fill="none" style="width: 13px; height: 13px">
+                        <path
+                          d="M7.5 4.5 13 10l-5.5 5.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="card"
+                  style="padding: 18px; display: flex; flex-direction: column; gap: 12px"
+                >
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="appicon">
+                      <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px">
+                        <rect
+                          x="3.5"
+                          y="4.5"
+                          width="7"
+                          height="5.5"
+                          rx="1.6"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                        />
+                        <rect
+                          x="13.5"
+                          y="14"
+                          width="7"
+                          height="5.5"
+                          rx="1.6"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                        />
+                        <path
+                          d="M10.5 7.25h4a2.5 2.5 0 0 1 2.5 2.5V14"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <div style="min-width: 0">
+                      <div
+                        style="font-size: 15px; line-height: 20px; font-weight: 600; color: #141414"
+                      >
+                        日志解析工作流
+                      </div>
+                      <div class="note">本周用了 31 次</div>
+                    </div>
+                  </div>
+                  <div class="desc" style="text-wrap: pretty">
+                    把原始日志转成结构化字段，支持批量上传。
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <span class="note">数据组</span>
+                    <span class="open">
+                      打开
+                      <svg viewBox="0 0 20 20" fill="none" style="width: 13px; height: 13px">
+                        <path
+                          d="M7.5 4.5 13 10l-5.5 5.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="card"
+                  style="padding: 18px; display: flex; flex-direction: column; gap: 12px"
+                >
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="appicon">
+                      <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px">
+                        <path
+                          d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <div style="min-width: 0">
+                      <div
+                        style="font-size: 15px; line-height: 20px; font-weight: 600; color: #141414"
+                      >
+                        资产测绘助手
+                      </div>
+                      <div class="note">本周用了 24 次</div>
+                    </div>
+                  </div>
+                  <div class="desc" style="text-wrap: pretty">
+                    按网段查资产、开放端口和责任人，输出台账。
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <span class="note">资产组</span>
+                    <span class="open">
+                      打开
+                      <svg viewBox="0 0 20 20" fill="none" style="width: 13px; height: 13px">
+                        <path
+                          d="M7.5 4.5 13 10l-5.5 5.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div
+                  class="card"
+                  style="padding: 18px; display: flex; flex-direction: column; gap: 12px"
+                >
+                  <div style="display: flex; align-items: center; gap: 12px">
+                    <span class="appicon">
+                      <svg viewBox="0 0 24 24" fill="none" style="width: 21px; height: 21px">
+                        <path
+                          d="M5 6.2A2.2 2.2 0 0 1 7.2 4h11.3v16H7.2A2.2 2.2 0 0 1 5 17.8V6.2Z"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          stroke-linejoin="round"
+                        />
+                        <path d="M5 16.4h13.5" stroke="currentColor" stroke-width="1.6" />
+                      </svg>
+                    </span>
+                    <div style="min-width: 0">
+                      <div
+                        style="font-size: 15px; line-height: 20px; font-weight: 600; color: #141414"
+                      >
+                        攻防案例检索
+                      </div>
+                      <div class="note">本周用了 18 次</div>
+                    </div>
+                  </div>
+                  <div class="desc" style="text-wrap: pretty">
+                    从案例库找相似战术、处置手法和历史工单。
+                  </div>
+                  <div style="display: flex; align-items: center; justify-content: space-between">
+                    <span class="note">情报组</span>
+                    <span class="open">
+                      打开
+                      <svg viewBox="0 0 20 20" fill="none" style="width: 13px; height: 13px">
+                        <path
+                          d="M7.5 4.5 13 10l-5.5 5.5"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 最近用过 -->
+            <section style="display: flex; flex-direction: column; gap: 12px">
+              <span class="sec-t">最近用过</span>
+              <div
+                style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"
+              >
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 10px; padding: 12px 14px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <path
+                        d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      告警研判助手
+                    </div>
+                    <div class="note">10 分钟前</div>
+                  </div>
+                </div>
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 10px; padding: 12px 14px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <rect
+                        x="4"
+                        y="7.5"
+                        width="16"
+                        height="12"
+                        rx="3"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M12 4v3.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      威胁情报问答
+                    </div>
+                    <div class="note">今天 09:40</div>
+                  </div>
+                </div>
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 10px; padding: 12px 14px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <rect
+                        x="3.5"
+                        y="4.5"
+                        width="7"
+                        height="5.5"
+                        rx="1.6"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="13.5"
+                        y="14"
+                        width="7"
+                        height="5.5"
+                        rx="1.6"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M10.5 7.25h4a2.5 2.5 0 0 1 2.5 2.5V14"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      值班报告生成
+                    </div>
+                    <div class="note">昨天 18:02</div>
+                  </div>
+                </div>
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 10px; padding: 12px 14px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <path
+                        d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      资产测绘助手
+                    </div>
+                    <div class="note">昨天 14:11</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 团队新上线 -->
+            <section style="display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: baseline; justify-content: space-between">
+                <span class="sec-t">团队新上线</span>
+                <span class="note">本周 3 个</span>
+              </div>
+              <div
+                style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px"
+              >
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 12px; padding: 14px 16px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <rect
+                        x="3.5"
+                        y="4.5"
+                        width="7"
+                        height="5.5"
+                        rx="1.6"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <rect
+                        x="13.5"
+                        y="14"
+                        width="7"
+                        height="5.5"
+                        rx="1.6"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M10.5 7.25h4a2.5 2.5 0 0 1 2.5 2.5V14"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="flex: 1 1 auto; min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      钓鱼邮件识别
+                    </div>
+                    <div class="note">陈静 · 今天上线</div>
+                  </div>
+                  <a href="#" style="font-size: 12px; font-weight: 500">试用</a>
+                </div>
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 12px; padding: 14px 16px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <path
+                        d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="flex: 1 1 auto; min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      漏洞影响面评估
+                    </div>
+                    <div class="note">王强 · 本周上线</div>
+                  </div>
+                  <a href="#" style="font-size: 12px; font-weight: 500">试用</a>
+                </div>
+                <div
+                  class="card"
+                  style="display: flex; align-items: center; gap: 12px; padding: 14px 16px"
+                >
+                  <span class="appicon sm">
+                    <svg viewBox="0 0 24 24" fill="none" style="width: 16px; height: 16px">
+                      <rect
+                        x="4"
+                        y="7.5"
+                        width="16"
+                        height="12"
+                        rx="3"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                      />
+                      <path
+                        d="M12 4v3.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <div style="flex: 1 1 auto; min-width: 0">
+                    <div
+                      style="font-size: 13px; line-height: 16px; font-weight: 500; color: #141414"
+                    >
+                      合规检查助手
+                    </div>
+                    <div class="note">李敏 · 本周上线</div>
+                  </div>
+                  <a href="#" style="font-size: 12px; font-weight: 500">试用</a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+      class Component extends DCLogic {}
+    </script>
+  </body>
+</html>

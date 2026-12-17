@@ -50,5 +50,13 @@
   "settings.trigger": "İşəsalma siqnalı",
   "settings.workspace": "İş sahəsi",
   "toolsPage.description": "İş sahənizdə əlçatan olan bütün alətlər: həm daxili, həm də mağazadan quraşdırılmış alətlər.",
-  "toolsPage.toolPlugin": "Alət plagini"
+  "toolsPage.toolPlugin": "Alət plagini",
+  "workspaces.create": "İş sahəsi yarat",
+  "workspaces.current": "Cari iş sahəsi",
+  "workspaces.deleteConfirm": "Bu boş iş sahəsi silinsin? Bütün üzvlüklər silinəcək və sahə deaktiv ediləcək. Əvvəlcə tətbiqləri, məlumat dəstlərini, agentləri və bacarıqları silin.",
+  "workspaces.name": "İş sahəsinin adı",
+  "workspaces.scopeAll": "Bütün iş sahələri",
+  "workspaces.scopeMine": "Mənim iş sahələrim",
+  "workspaces.switch": "Dəyiş",
+  "workspaces.title": "İş sahələri"
 }

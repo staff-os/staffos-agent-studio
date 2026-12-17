@@ -6,6 +6,7 @@ from dify_agent.protocol import (
     CreateExecutionBindingRequest,
     CreateExecutionBindingResponse,
     DestroyExecutionBindingRequest,
+    SandboxSpec,  # [staffos]
 )
 from dify_agent.runtime_backend import (
     BindingCapacityExhaustedError,
@@ -14,9 +15,25 @@ from dify_agent.runtime_backend import (
     ExecutionBindingBackend,
     ExecutionBindingCreateSpec,
     ExecutionBindingDestroySpec,
+    SandboxContainerSpec,  # [staffos]
     SharedWorkspaceUnsupportedError,
     WorkspacePreservationUnsupportedError,
 )
+
+
+# [staffos] Converts the wire spec into the backend-neutral one. Returns None for an absent
+# spec so that "the caller said nothing" and "the caller said nothing in particular" stay the
+# same thing all the way down.
+def _container_spec(spec: SandboxSpec | None) -> SandboxContainerSpec | None:
+    if spec is None:
+        return None
+    return SandboxContainerSpec(
+        image=spec.image,
+        memory_mb=spec.memory_mb,
+        cpus=spec.cpus,
+        pids_limit=spec.pids_limit,
+        setup_script=spec.setup_script,
+    )
 
 
 class ExecutionBindingServiceError(RuntimeError):
@@ -45,6 +62,9 @@ class ExecutionBindingService:
                     workspace_id=request.workspace_id,
                     existing_workspace_ref=request.existing_workspace_ref,
                     home_snapshot_ref=request.home_snapshot_ref,
+                    # [staffos] Wire DTO to backend contract. The two mirror each other
+                    # field for field, the same way the enclosing objects already do.
+                    sandbox_spec=_container_spec(request.sandbox_spec),
                 )
             )
         except SharedWorkspaceUnsupportedError as exc:

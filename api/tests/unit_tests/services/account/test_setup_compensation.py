@@ -31,11 +31,11 @@ def test_setup_marker_failure_can_retry_the_same_installation(
         fail_next = True
 
         @override
-        def mark_setup(self, *, attempt_id: str) -> None:
+        def mark_setup(self, *, attempt_id: str, account_id: str) -> None:
             if self.fail_next:
                 self.fail_next = False
                 raise RuntimeError("setup marker unavailable")
-            super().mark_setup(attempt_id=attempt_id)
+            super().mark_setup(attempt_id=attempt_id, account_id=account_id)
 
     reported: list[bool] = []
 
@@ -246,8 +246,8 @@ def test_setup_marker_commit_with_lost_ack_removes_only_the_attempt_marker(
 ) -> None:
     class CommitThenLoseAckInstallation(InstallationStateRepository):
         @override
-        def mark_setup(self, *, attempt_id: str) -> None:
-            super().mark_setup(attempt_id=attempt_id)
+        def mark_setup(self, *, attempt_id: str, account_id: str) -> None:
+            super().mark_setup(attempt_id=attempt_id, account_id=account_id)
             with sqlite_session_factory() as session:
                 assert session.scalar(select(DifySetup.instance_id)) == attempt_id
             raise RuntimeError("setup marker commit acknowledgement lost")

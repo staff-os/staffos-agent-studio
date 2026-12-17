@@ -34,6 +34,7 @@ import {
 } from '@/features/agent-v2/agent-composer/knowledge-validation'
 import { consoleQuery } from '@/service/console'
 import { keepPreviousDataForKey } from '@/service/query-placeholder'
+import { enterpriseModeEnabled } from '@/staffos/enterprise-flags'
 import { createClassicBinding, useClassicKnowledgeCatalog } from './classic-catalog'
 import { AgentKnowledgeSettingsDialogContent } from './item-settings'
 import { canBindSpace, isSpaceUnavailable } from './space-availability'
@@ -248,7 +249,9 @@ function AgentKnowledgeRetrievalForm({
   const validationMessage = useKnowledgeValidationMessage()
   const queryClient = useQueryClient()
 
+  const spacesOnly = enterpriseModeEnabled()
   const classic = useClassicKnowledgeCatalog({
+    enabled: !spacesOnly,
     initialBindings,
     addedClassic,
     keyword: debouncedKeyword,
@@ -423,7 +426,7 @@ function AgentKnowledgeRetrievalForm({
     }
   })
 
-  const effectiveFilter: SourceFilter = knowledgeFsEnabled ? sourceFilter : 'classic'
+  const effectiveFilter: SourceFilter = spacesOnly ? 'spaces' : knowledgeFsEnabled ? sourceFilter : 'classic'
   const showSpaces = knowledgeFsEnabled && effectiveFilter !== 'classic'
   const showClassic = effectiveFilter !== 'spaces'
 

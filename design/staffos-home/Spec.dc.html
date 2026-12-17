@@ -1,0 +1,477 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            font-family:
+              'Noto Sans SC',
+              -apple-system,
+              'PingFang SC',
+              'Microsoft YaHei',
+              system-ui,
+              sans-serif;
+            -webkit-font-smoothing: antialiased;
+          }
+          a {
+            color: #0f4d3a;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0a3527;
+          }
+          .mono {
+            font-family: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+            font-size: 12px;
+            line-height: 16px;
+          }
+          .card {
+            background: #ffffff;
+            border: 1px solid #e8e6df;
+            border-radius: 14px;
+            box-shadow: 0 1px 2px 0 rgba(20, 20, 20, 0.04);
+            overflow: hidden;
+          }
+          .head {
+            display: grid;
+            grid-template-columns: 176px 1fr 88px;
+            gap: 16px;
+            align-items: center;
+            padding: 0 18px;
+            height: 34px;
+            background: #f7f6f2;
+            font-size: 12px;
+            line-height: 16px;
+            font-weight: 500;
+            color: #8a8a82;
+          }
+          .row {
+            display: grid;
+            grid-template-columns: 176px 1fr 88px;
+            gap: 16px;
+            align-items: start;
+            padding: 11px 18px;
+            border-top: 1px solid #f0efe9;
+          }
+          .k {
+            font-size: 13px;
+            line-height: 18px;
+            font-weight: 500;
+            color: #141414;
+          }
+          .v {
+            font-size: 12px;
+            line-height: 18px;
+            color: #5c5c56;
+          }
+          .tag {
+            display: inline-flex;
+            align-items: center;
+            height: 18px;
+            padding: 0 6px;
+            border-radius: 5px;
+            font-size: 11px;
+            line-height: 14px;
+            font-weight: 600;
+          }
+          .sec {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            line-height: 20px;
+            font-weight: 600;
+            color: #141414;
+          }
+          .lead {
+            font-size: 12px;
+            line-height: 18px;
+            color: #8a8a82;
+          }
+          .divider {
+            height: 1px;
+            background: #e8e6df;
+            margin: 8px 0;
+          }
+        </style>
+      </helmet>
+
+      <div
+        style="
+          width: 1000px;
+          min-height: 1840px;
+          box-sizing: border-box;
+          padding: 28px;
+          background: #fafaf7;
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+        "
+      >
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="font-size: 20px; line-height: 1.2; font-weight: 600; color: #141414">
+            数据来源与落地成本
+          </div>
+          <div class="lead">
+            上半页是业务版（D / E / F）要的数据，下半页是管理员版（A / B /
+            C）的。按后端改动量分档，最后一栏是用到该数据的方案。
+          </div>
+        </div>
+
+        <!-- 业务版 -->
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sec">
+            <span class="tag" style="background: rgba(15, 77, 58, 0.1); color: #0f4d3a"
+              >业务版</span
+            >
+            D / E / F 要的数据
+            <span class="lead" style="font-weight: 400">（终稿 = D + 顶部搜索 + 最近用过）</span>
+          </div>
+          <div class="card">
+            <div class="head">
+              <span>数据</span>
+              <span>现状与缺口</span>
+              <span>用于</span>
+            </div>
+            <div class="row">
+              <span class="k">继续工作</span>
+              <span class="v"
+                ><span class="mono">GET /console/api/apps/recent</span> 已经存在，上限 8
+                条，注释里写明就是给首页 Continue Work
+                用的；导航的「最近打开」已经在用同一个查询，共享缓存不额外发请求</span
+              >
+              <span class="v">D</span>
+            </div>
+            <div class="row">
+              <span class="k">最近用过 · 收藏</span>
+              <span class="v"
+                ><span class="mono">GET /console/api/installed-apps</span> 已经按「置顶 +
+                最近使用时间」排好序返回，<span class="mono">installed_apps</span> 表上的
+                <span class="mono">is_pinned</span> 与
+                <span class="mono">last_used_at</span> 都是现成字段。注意它和上一行是两份数据：<span
+                  class="mono"
+                  >/apps/recent</span
+                >
+                取的是最近<strong style="font-weight: 600">编辑</strong>，这里是最近<strong
+                  style="font-weight: 600"
+                  >使用</strong
+                ></span
+              >
+              <span class="v">D · E</span>
+            </div>
+            <div class="row">
+              <span class="k">应用列表 · 类型 · 图标 · 标签</span>
+              <span class="v"
+                >应用列表接口和
+                <span class="mono">tag-management</span>
+                都是现成的，场景分组直接复用应用标签，不用新建分类体系</span
+              >
+              <span class="v">D · E · F</span>
+            </div>
+            <div class="row">
+              <span class="k">未发布的草稿</span>
+              <span class="v"
+                >草稿与已发布版本本来就分开存（<span class="mono"
+                  >/apps/&lt;id&gt;/workflows/draft</span
+                >），但列表接口不返回「有未发布改动」这个标记，要在列表里补一个布尔字段</span
+              >
+              <span class="v">D · F</span>
+            </div>
+            <div class="row">
+              <span class="k">@我的评论</span>
+              <span class="v"
+                >工作流评论已有提及和已解决状态（<span class="mono"
+                  >controllers/console/app/workflow_comment.py</span
+                >，含
+                <span class="mono">mentioned_user_ids</span
+                >），缺的是「跨应用查我被提到的地方」这一个聚合查询</span
+              >
+              <span class="v">D</span>
+            </div>
+            <div class="row">
+              <span class="k">待标注（点踩的回答）</span>
+              <span class="v"
+                >标注接口和消息的反馈字段都有，同样只到单应用粒度，首页要的是跨应用汇总</span
+              >
+              <span class="v">D · F</span>
+            </div>
+            <div class="row">
+              <span class="k">单应用调用量 · 成功率 · 响应</span>
+              <span class="v"
+                ><span class="mono">statistic.py</span> 的七个接口本来就是按应用出的，F
+                只看自己的几个应用，逐个取即可 —— 不需要新增聚合接口</span
+              >
+              <span class="v">F</span>
+            </div>
+            <div class="row">
+              <span class="k">知识库状态</span>
+              <span class="v">文档数、最近更新时间、解析失败数都在现有的知识库与文档接口里</span>
+              <span class="v">D · F</span>
+            </div>
+            <div class="row" style="background: rgba(247, 144, 9, 0.04)">
+              <span class="k">应用负责人</span>
+              <span class="v"
+                >这是 F 的前提，但目前只有权限（谁能编辑），没有「谁负责」这个字段。要么加一个
+                owner，要么先用「我能编辑的应用」近似</span
+              >
+              <span class="v">F</span>
+            </div>
+            <div class="row" style="background: rgba(247, 144, 9, 0.04)">
+              <span class="k">团队动态</span>
+              <span class="v"
+                >没有事件流表。可以先用「应用更新时间 + 发布记录 +
+                知识库更新时间」拼一个近似版本，够用就不必新建事件表</span
+              >
+              <span class="v">D</span>
+            </div>
+            <div class="row" style="background: rgba(247, 144, 9, 0.04)">
+              <span class="k">人工确认待办</span>
+              <span class="v"
+                >工作流的 HumanInput 节点会把表单交给人来填（<span class="mono"
+                  >controllers/console/human_input_form.py</span
+                >），但只能按 token 单个访问，缺一个「等我处理的表单」列表 ——
+                这是待办里唯一真正新增的一项</span
+              >
+              <span class="v">终稿</span>
+            </div>
+            <div class="row" style="background: rgba(247, 144, 9, 0.04)">
+              <span class="k">使用次数 · 语义搜索</span>
+              <span class="v"
+                >「本周用了 N
+                次」要按用户聚合消息记录（收藏与最近使用见上文，已现成）。搜索若只匹配应用名称与描述则很轻；要做成「直接说你要处理的事」那种语义匹配，还得再挂一层检索</span
+              >
+              <span class="v">E · 终稿</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- 管理员版：现成 -->
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sec">
+            <span class="tag" style="background: rgba(46, 125, 95, 0.1); color: #256b50"
+              >无需后端改动</span
+            >
+            管理员版 · 调用现有接口即可
+          </div>
+          <div class="card">
+            <div class="head">
+              <span>指标</span>
+              <span>现有来源</span>
+              <span>用于</span>
+            </div>
+            <div class="row">
+              <span class="k">全部配额</span>
+              <span class="v"
+                >应用数、成员席位、向量存储、知识库文档、标注、触发事件、API 速率，都在
+                <span class="mono">GET /console/api/features</span> 一次返回（<span class="mono"
+                  >FeatureModel</span
+                >，见 <span class="mono">api/services/feature_service.py</span>）</span
+              >
+              <span class="v">A · B · C</span>
+            </div>
+            <div class="row">
+              <span class="k">授权状态</span>
+              <span class="v"
+                >到期日、席位、工作区数、授权是否有效，同属 <span class="mono">/features</span> 的
+                <span class="mono">license</span> 字段</span
+              >
+              <span class="v">A · B · C</span>
+            </div>
+            <div class="row">
+              <span class="k">模型服务清单</span>
+              <span class="v"
+                >已配置的供应商与模型、启用状态，来自
+                <span class="mono">/console/api/workspaces/current/model-providers</span></span
+              >
+              <span class="v">A · B · C</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 管理员版：需聚合 -->
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sec">
+            <span class="tag" style="background: rgba(247, 144, 9, 0.12); color: #dc6803"
+              >需新增聚合接口</span
+            >
+            管理员版 · 单应用统计已存在，缺租户级汇总
+          </div>
+          <div class="card">
+            <div class="head">
+              <span>指标</span>
+              <span>现状与缺口</span>
+              <span>用于</span>
+            </div>
+            <div class="row">
+              <span class="k">每日消息 / 会话 / 终端用户</span>
+              <span class="v"
+                >已有
+                <span class="mono">/console/api/apps/&lt;id&gt;/statistics/daily-messages</span>
+                等七个单应用接口。首页要的是全租户合计，需要一组
+                <span class="mono">/console/api/statistics/*</span> 汇总接口</span
+              >
+              <span class="v">A · B</span>
+            </div>
+            <div class="row">
+              <span class="k">Token 消耗与应用排行</span>
+              <span class="v"
+                ><span class="mono">token-costs</span> 是按应用出的；排行还需要一个按应用分组、取前
+                N 的查询</span
+              >
+              <span class="v">A · B</span>
+            </div>
+            <div class="row">
+              <span class="k">工作流运行次数</span>
+              <span class="v"
+                ><span class="mono">workflow_statistic.py</span> 的每日运行数 / 终端用户 /
+                Token，同样只到应用粒度</span
+              >
+              <span class="v">A · B</span>
+            </div>
+            <div class="row">
+              <span class="k">失败率 · P95 · 首字延迟</span>
+              <span class="v"
+                >有 <span class="mono">average-response-time</span> 与
+                <span class="mono">tokens-per-second</span>，但没有失败率；失败可从
+                <span class="mono">workflow_run</span> /
+                <span class="mono">message</span> 的状态字段统计得到</span
+              >
+              <span class="v">A · C</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 管理员版：需新增 -->
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sec">
+            <span class="tag" style="background: rgba(240, 68, 56, 0.1); color: #d92d20"
+              >需新增能力</span
+            >
+            管理员版 · 当前后端完全没有
+          </div>
+          <div class="card">
+            <div class="head">
+              <span>指标</span>
+              <span>需要做什么</span>
+              <span>用于</span>
+            </div>
+            <div class="row">
+              <span class="k">组件健康状态</span>
+              <span class="v"
+                >API、Celery、Redis、向量库、插件守护、沙箱的存活与关键读数。建议新增
+                <span class="mono">GET /console/api/system/health</span
+                >，内部探活后返回统一结构；现成的只有
+                <span class="mono">/console/api/ping</span></span
+              >
+              <span class="v">A · C</span>
+            </div>
+            <div class="row">
+              <span class="k">队列积压 · 并发 · 实时 QPS</span>
+              <span class="v"
+                >需要 Celery broker
+                的队列长度和网关侧的实时计数，落到一个短周期缓存里再对外暴露</span
+              >
+              <span class="v">C</span>
+            </div>
+            <div class="row">
+              <span class="k">GPU 显存 · CPU · 数据盘</span>
+              <span class="v"
+                >宿主机层指标，Dify 自身拿不到。要么部署 node-exporter / DCGM-exporter
+                由后端代理查询，要么对接客户现有的 Prometheus</span
+              >
+              <span class="v">C</span>
+            </div>
+            <div class="row">
+              <span class="k">正在运行的任务 · 告警中心</span>
+              <span class="v"
+                ><span class="mono">workflow_run</span>
+                表里有运行中记录，但没有跨应用的列表接口；告警的阈值判定与已读状态也要有地方存</span
+              >
+              <span class="v">A · C</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- 成本对比 -->
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <div class="sec">落地成本对比</div>
+          <div class="card">
+            <div class="head">
+              <span>方案</span>
+              <span>要新增的后端工作</span>
+              <span>相对成本</span>
+            </div>
+            <div class="row" style="background: rgba(15, 77, 58, 0.04)">
+              <span class="k">终稿（D 打底）</span>
+              <span class="v"
+                >继续工作、最近用过、应用列表、知识库状态全部现成，一个请求都不用新写。真正要做的只有一个「我的待办」聚合接口：@我的提及、待标注、发布失败、文档解析失败、人工确认表单，五个来源合成一个列表。团队动态先用「应用更新时间
+                + 发布记录 + 知识库更新」拼近似；顶部搜索先做名称与描述匹配，语义匹配留作后续</span
+              >
+              <span class="v">低</span>
+            </div>
+            <div class="row">
+              <span class="k">E · 应用门户</span>
+              <span class="v"
+                >应用与标签现成；收藏、按用户的使用次数要新增；搜索若只做名称与描述匹配则很轻，做语义匹配则要再挂检索</span
+              >
+              <span class="v">中</span>
+            </div>
+            <div class="row">
+              <span class="k">F · 我的运营台</span>
+              <span class="v"
+                >统计接口全现成，逐个应用取即可。真正的前提是先定义「应用负责人」，否则「我的应用」只能等于「我能编辑的应用」</span
+              >
+              <span class="v">中低</span>
+            </div>
+            <div class="row">
+              <span class="k">A · 运维态势</span>
+              <span class="v">租户级统计聚合接口一组，组件健康接口一个，告警按前端现算实现</span>
+              <span class="v">中</span>
+            </div>
+            <div class="row">
+              <span class="k">B · 资源账本</span>
+              <span class="v">只需要租户级用量汇总；配额与授权全部现成，可以先上线再补趋势</span>
+              <span class="v">低</span>
+            </div>
+            <div class="row">
+              <span class="k">C · 实时值班台</span>
+              <span class="v"
+                >实时指标通道、运行中任务接口、宿主机 exporter 对接，涉及部署形态变更</span
+              >
+              <span class="v">高</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="lead">
+          所有方案共用同一套 token：颜色取自
+          <span class="mono">web/staffos/theme/palette.css</span>，圆角与字体取自
+          <span class="mono">web/staffos/theme/tokens.css</span>，字号沿用
+          <span class="mono">packages/dify-ui</span> 的 system / title
+          字阶，没有新增调色板。管理员版图表里的绿 <span class="mono">#0d8a5f</span>、琥珀
+          <span class="mono">#b45309</span>、蓝 <span class="mono">#3f6fa8</span>
+          是唯一一组新增色，只用于需要区分类别的图形，已按色觉障碍可分辨性校验过。
+        </div>
+      </div>
+    </x-dc>
+    <script data-dc-script data-props='{"$preview":{"width":1000,"height":1840}}'>
+      class Component extends DCLogic {}
+    </script>
+  </body>
+</html>

@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Toate instrumentele disponibile în workspace — instrumente integrate și integrări instalate din Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Creează spațiu de lucru",
+  "workspaces.current": "Spațiul curent",
+  "workspaces.deleteConfirm": "Ștergi acest spațiu gol? Toți membrii vor fi deconectați, iar spațiul va fi dezactivat. Elimină mai întâi aplicațiile, seturile de date, agenții și abilitățile.",
+  "workspaces.name": "Numele spațiului",
+  "workspaces.scopeAll": "Toate spațiile",
+  "workspaces.scopeMine": "Spațiile mele",
+  "workspaces.switch": "Comută",
+  "workspaces.title": "Spații de lucru"
 }

@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next'
 import { SearchInput } from '@/app/components/base/search-input'
 import Category from '@/app/components/explore/category'
+import { useCommunityLinkEnabled } from '@/staffos/community-links'
 import { useMarketplace } from '@/features/marketplace/client'
 
 export function HomeTemplatesHeader({
@@ -21,6 +22,7 @@ export function HomeTemplatesHeader({
   onKeywordsChange: (keywords: string) => void
 }) {
   const { t } = useTranslation(['explore', 'app'])
+  const communityLinkEnabled = useCommunityLinkEnabled()
   const marketplace = useMarketplace()
 
   return (
@@ -32,7 +34,7 @@ export function HomeTemplatesHeader({
         >
           {t(($) => $['apps.title'], { ns: 'explore' })}
         </h2>
-        {marketplace && (
+        {communityLinkEnabled && marketplace && (
           <a
             href={marketplace.page('/templates')}
             target="_blank"

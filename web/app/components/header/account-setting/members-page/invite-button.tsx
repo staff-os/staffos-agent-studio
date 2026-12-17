@@ -14,12 +14,14 @@ export function InviteButton(props: InviteButtonProps) {
   const { t } = useTranslation(['common', 'workspaceMembers'])
   const currentWorkspaceId = useAtomValue(currentWorkspaceIdAtom)
   const { data: systemFeatures } = useSuspenseQuery(systemFeaturesQueryOptions())
+  const workspacePermissionsGoverned =
+    systemFeatures.branding.enabled && systemFeatures.deployment_edition === 'ENTERPRISE'
   const { data: workspacePermissions, isFetching: isFetchingWorkspacePermissions } = useQuery(
     consoleQuery.workspaces.current.permission.get.queryOptions({
-      enabled: systemFeatures.branding.enabled && !!currentWorkspaceId,
+      enabled: workspacePermissionsGoverned && !!currentWorkspaceId,
     }),
   )
-  if (systemFeatures.branding.enabled) {
+  if (workspacePermissionsGoverned) {
     if (isFetchingWorkspacePermissions) {
       return <Spinner aria-label={t(($) => $.loading, { ns: 'common' })} />
     }

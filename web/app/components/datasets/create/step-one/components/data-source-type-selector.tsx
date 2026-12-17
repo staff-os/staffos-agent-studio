@@ -9,6 +9,7 @@ import {
   ENABLE_WEBSITE_JINAREADER,
   ENABLE_WEBSITE_WATERCRAWL,
 } from '@/config'
+import { externalDataSourcesEnabled } from '@/staffos/data-sources'
 import { DataSourceType } from '@/models/datasets'
 import s from '../index.module.css'
 
@@ -72,13 +73,18 @@ function DataSourceTypeSelector({
     [disabled, onChange, onClearPreviews],
   )
 
+  // [staffos] Notion and the crawlers both call out of the network; an intranet deployment has
+  // no route to either, so the entries can only ever fail. See staffos/data-sources.
+  const externalSourcesEnabled = externalDataSourcesEnabled()
+
   const visibleOptions = useMemo(
     () =>
       DATA_SOURCE_OPTIONS.filter((option) => {
-        if (option.type === DataSourceType.WEB) return isWebEnabled
+        if (option.type === DataSourceType.NOTION) return externalSourcesEnabled
+        if (option.type === DataSourceType.WEB) return isWebEnabled && externalSourcesEnabled
         return true
       }),
-    [isWebEnabled],
+    [externalSourcesEnabled, isWebEnabled],
   )
 
   return (

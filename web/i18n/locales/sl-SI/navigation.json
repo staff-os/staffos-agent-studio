@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Vsa orodja, ki so na voljo v vašem workspaceu — vgrajena orodja in integracija-i, nameščeni iz Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Ustvari delovni prostor",
+  "workspaces.current": "Trenutni prostor",
+  "workspaces.deleteConfirm": "Izbrišem ta prazen prostor? Vsa članstva bodo odstranjena, prostor pa onemogočen. Najprej odstranite aplikacije, nabore podatkov, agente in veščine.",
+  "workspaces.name": "Ime prostora",
+  "workspaces.scopeAll": "Vsi prostori",
+  "workspaces.scopeMine": "Moji prostori",
+  "workspaces.switch": "Preklopi",
+  "workspaces.title": "Delovni prostori"
 }

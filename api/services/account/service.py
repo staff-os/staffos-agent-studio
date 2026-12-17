@@ -291,7 +291,7 @@ class AccountService:
 
 
 class InstallationStore(Protocol):
-    def mark_setup(self, *, attempt_id: str) -> None: ...
+    def mark_setup(self, *, attempt_id: str, account_id: str) -> None: ...
 
     def reset_setup(self, *, attempt_id: str, account_id: str, workspace_id: str | None) -> None: ...
 
@@ -333,7 +333,7 @@ class AccountSetupProvisioner:
             )
             workspace = self._workspaces.create_owner_workspace(account.id, is_setup=True, if_missing=True)
             workspace_id = workspace.id if workspace is not None else None
-            self._installation.mark_setup(attempt_id=attempt_id)
+            self._installation.mark_setup(attempt_id=attempt_id, account_id=account.id)
         except Exception as exc:
             if isinstance(exc, WorkspacePostCommitNotificationError):
                 workspace_id = exc.workspace_id

@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import DebugInfo from '@/app/components/plugins/plugin-page/debug-info'
 import InstallPluginMenu from '@/app/components/plugins/plugin-page/install-plugin-menu'
 import PluginTasks from '@/app/components/plugins/plugin-page/plugin-tasks'
+import { usePluginDebugEntryEnabled } from '@/staffos/plugin-debug'
 import { PermissionQuickPanel } from './permission-quick-panel'
 import {
   integrationSidebarInactiveNavItemClassName,
@@ -133,12 +134,15 @@ export function IntegrationSidebarUtilityActions({
   onPermissionChange: (key: PermissionSettingKey, value: PermissionType) => void
 }) {
   const { t } = useTranslation(['plugin'])
+  const pluginDebugEntryEnabled = usePluginDebugEntryEnabled()
   const debugLabel = t(($) => $['debugInfo.title'], { ns: 'plugin' })
   const permissionsLabel = t(($) => $['privilege.permissions'], { ns: 'plugin' })
 
   return (
     <div className="flex w-46 shrink-0 flex-col gap-px pt-2 pb-2.5">
-      {canDebugger && (
+      {/* [staffos] the remote-debugging entry exposes the plugin debug host, port and key;
+          hidden unless the deployment explicitly hands that workflow to its integrators */}
+      {canDebugger && pluginDebugEntryEnabled && (
         <DebugInfo
           triggerVariant="ghost"
           triggerClassName={sidebarUtilityActionClassName}

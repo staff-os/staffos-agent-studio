@@ -35,6 +35,7 @@ import {
   workspacePermissionKeysAtom,
   workspacePermissionKeysLoadingAtom,
 } from '@/context/permission-state'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { useDatasetApiAccessUrl } from '@/hooks/use-api-access-url'
@@ -98,6 +99,7 @@ export function Popup({
   )
   const [, setPricing] = useQueryState(pricingQueryParamName, pricingQueryParser)
   const apiReferenceUrl = useDatasetApiAccessUrl()
+  const docLinkEnabled = useDocLinkEnabled()
   const canAddDocumentsToDataset = getDatasetACLCapabilities(dataset?.permission_keys, {
     currentUserId,
     resourceMaintainer: dataset?.maintainer,
@@ -288,7 +290,9 @@ export function Popup({
             <span aria-hidden="true" className="i-ri-arrow-right-up-line size-4 shrink-0" />
           </Link>
         )}
-        {publishedAt ? (
+        {/* [staffos] hidden with the documentation entry points -- the disabled placeholder
+            too, which would otherwise stand in for a link this deployment never offers */}
+        {!docLinkEnabled ? null : publishedAt ? (
           <Link
             href={apiReferenceUrl}
             target="_blank"

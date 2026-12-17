@@ -86,6 +86,21 @@ def test_owner_lookup_is_exact_and_tolerates_duplicate_emails(sqlite_session_fac
     assert gateway.provision.call_count == 1
 
 
+def test_console_creation_binds_the_authenticated_account_despite_duplicate_email(
+    sqlite_session_factory: sessionmaker[Session],
+) -> None:
+    with sqlite_session_factory.begin() as session:
+        first = Account(name="First", email="same@example.com")
+        second = Account(name="Second", email="same@example.com")
+        session.add_all([first, second])
+        owner_id = second.id
+    repository = SQLAlchemyAccountRepository(sqlite_session_factory)
+    gateway = create_autospec(WorkspaceProvisioningStore, instance=True)
+    service = _service(owners=repository, provisioning=gateway)
+    service.create_managed_workspace(owner_id, name="Managed")
+    assert gateway.provision.call_args.kwargs["owner_id"] == owner_id
+
+
 @pytest.mark.parametrize("role", ["owner", "unknown", "ADMIN"])
 def test_invalid_roles_are_rejected_before_writes(role: str) -> None:
     gateway = create_autospec(WorkspaceProvisioningStore, instance=True)

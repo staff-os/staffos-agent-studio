@@ -24,6 +24,7 @@ import { v4 as uuid4 } from 'uuid'
 import { TextLink } from '@/app/components/base/text-link'
 import { toast } from '@/app/notifications'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { EnvVariablesTable } from '../../advanced/env'
 
 type CliToolFormValues = {
@@ -58,6 +59,7 @@ export function CliToolDialog({
   const { t } = useTranslation(['agentV2', 'common'])
   const { t: tCommon } = useTranslation(['common'])
   const docLink = useDocLink()
+  const docLinkEnabled = useDocLinkEnabled()
   const [installCommand, setInstallCommand] = useState(tool?.installCommand ?? '')
   const [toolName, setToolName] = useState(tool?.name ?? '')
   const [envVariables, setEnvVariables] = useState<EnvVariable[]>(() =>
@@ -237,13 +239,15 @@ export function CliToolDialog({
             </div>
           </DialogBody>
           <DialogFooter>
-            <TextLink
-              href={docLink()}
-              target="_blank"
-              className="me-auto min-w-0 system-xs-regular"
-            >
-              {t(($) => $['agentDetail.configure.tools.cliDialog.learnMore'])}
-            </TextLink>
+            {docLinkEnabled && (
+              <TextLink
+                href={docLink()}
+                target="_blank"
+                className="me-auto min-w-0 system-xs-regular"
+              >
+                {t(($) => $['agentDetail.configure.tools.cliDialog.learnMore'])}
+              </TextLink>
+            )}
             {mode === 'edit' && tool && onDeleteCliTool && (
               <>
                 <Button type="button" tone="destructive" onClick={handleDelete}>

@@ -100,8 +100,17 @@ def test_member_removal_reassigns_owned_spaces_and_revokes_grants_atomically(sql
     ],
     indirect=True,
 )
-def test_workspace_role_change_advances_each_space_epoch_and_revokes_affected_principals(
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        (KnowledgeFSWorkspaceMembershipChange.ROLE_CHANGED, "workspace_role_changed"),
+        (KnowledgeFSWorkspaceMembershipChange.WORKSPACE_DELETED, "workspace_deleted"),
+    ],
+)
+def test_workspace_change_advances_each_space_epoch_and_revokes_affected_principals(
     sqlite_session: Session,
+    change: KnowledgeFSWorkspaceMembershipChange,
+    reason: str,
 ) -> None:
     spaces = [_space(suffix="1"), _space(suffix="2")]
     revisions = [KnowledgeFSAuthorizationRevision(tenant_id="tenant-1", control_space_id=space.id) for space in spaces]
@@ -122,7 +131,7 @@ def test_workspace_role_change_advances_each_space_epoch_and_revokes_affected_pr
         tenant_id="tenant-1",
         actor_account_id="owner-1",
         account_ids=("member-1",),
-        change=KnowledgeFSWorkspaceMembershipChange.ROLE_CHANGED,
+        change=change,
     )
     sqlite_session.commit()
 
@@ -130,7 +139,7 @@ def test_workspace_role_change_advances_each_space_epoch_and_revokes_affected_pr
     commands = tuple(sqlite_session.scalars(select(KnowledgeFSLifecycleOutbox)))
     assert [revision.membership_epoch for revision in revisions] == [1, 1]
     assert len(commands) == 2
-    assert {revoke_payload(command)["reason_code"] for command in commands} == {"workspace_role_changed"}
+    assert {revoke_payload(command)["reason_code"] for command in commands} == {reason}
 
 
 @pytest.mark.parametrize(

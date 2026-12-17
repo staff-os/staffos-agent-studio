@@ -2,6 +2,7 @@ import type { ResourceKey } from 'i18next'
 import type { Locale } from './locale'
 import type { Namespace, NamespaceInFileName } from './resources'
 import { kebabCase } from 'es-toolkit/string'
+import { applyI18nOverlay } from '@/staffos/i18n-overlay'
 import { defaultLocale, normalizeLocale } from './locale'
 
 type LocaleResourceModule = {
@@ -26,5 +27,9 @@ export const loadI18nResource = async (
       ? defaultLocale
       : normalizedLocale
   const { loadResource } = await loadLocaleResources(resourceLocale)
-  return loadResource(fileNamespace)
+  const { default: resource } = await loadResource(fileNamespace)
+  // [staffos] injection point -- see docs/staffos/injection-points.md
+  // Single chokepoint for brand words in translated copy, so web/i18n/** stays untouched.
+  // Returns `resource` unchanged when no brand name and no overlay are configured.
+  return { default: await applyI18nOverlay(normalizeLocale(locale), fileNamespace, resource) }
 }

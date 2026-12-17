@@ -20,6 +20,7 @@ import { getInitialWorkflowLogListQueryOptions } from '@/app/components/app/work
 import { selectEvaluationEntryVisible } from '@/app/components/evaluation/entry'
 import { APP_PAGE_LIMIT } from '@/config'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { getCloudSandboxPlanState } from '@/features/logs/filters/cloud-sandbox-retention'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
@@ -136,6 +137,7 @@ function AppDetailContent({ appId, expand }: { appId: string; expand: boolean })
   const userTimezone = useDisplayTimezone()
   const workspacePermissionKeys = useAtomValue(workspacePermissionKeysAtom)
   const isRbacEnabled = systemFeatures?.rbac_enabled
+  const portalAccessEnabled = usePortalAccessEnabled()
   const appDetail = detailQuery.data
 
   const appACLCapabilities = useMemo(() => {
@@ -235,7 +237,7 @@ function AppDetailContent({ appId, expand }: { appId: string; expand: boolean })
             },
           ]
         : []),
-      ...(supportsResourceAccess && appACLCapabilities.canAccessConfig
+      ...(supportsResourceAccess && appACLCapabilities.canAccessConfig && !portalAccessEnabled
         ? [
             {
               id: 'accessConfig' as const,
@@ -247,7 +249,7 @@ function AppDetailContent({ appId, expand }: { appId: string; expand: boolean })
           ]
         : []),
     ]
-  }, [appACLCapabilities, appDetail, isEvaluationVisible, systemFeatures, t])
+  }, [appACLCapabilities, appDetail, isEvaluationVisible, portalAccessEnabled, systemFeatures, t])
 
   const prefetchTab = (tabId: AppDetailTabId, prefetch: IntentPrefetcher) => {
     if (!appDetail || !systemFeatures || !appACLCapabilities) return

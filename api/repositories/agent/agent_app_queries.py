@@ -3,6 +3,8 @@
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from staffos import hooks
+
 from models.agent import (
     APP_BACKED_AGENT_SOURCES,
     Agent,
@@ -77,6 +79,7 @@ def get_roster_agent_app(session: Session, *, tenant_id: str, agent_id: str) -> 
         )
         .limit(1)
     )
+    agent = hooks.apply("agent.visible", agent, session=session)
     if agent is None or agent.app_id is None:
         return None
     return session.scalar(

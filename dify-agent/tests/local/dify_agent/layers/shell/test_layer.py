@@ -27,6 +27,16 @@ from dify_agent.adapters.shell.protocols import (
     ShellProviderError,
 )
 from dify_agent.layers.execution_context import DifyExecutionContextLayerConfig
+from dify_agent.layers.shell import (
+    DifyShellEnvVarConfig,
+    DifyShellLayerConfig,
+)
+from dify_agent.layers.shell.layer import (
+    DEFAULT_TERMINATE_GRACE_SECONDS,
+    CompleteRemoteCommandResult,
+    ShellSession,
+    State,
+)
 from dify_agent.runtime_backend import (
     RuntimeLayout,
     RuntimeLease,
@@ -207,7 +217,7 @@ def test_shell_layer_uses_sandbox_layout_for_home_and_workspace_cwd() -> None:
     _bind_execution_context(layer)
 
     async def scenario() -> None:
-        run_result = await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
+        run_result = await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
         metadata, output = _parse_tagged_observation(run_result)
         assert metadata["job_id"] == "user-job"
         assert output == expected_home
@@ -272,10 +282,10 @@ def test_shell_layer_tools_map_inputs_and_maintain_offsets_with_tail_end() -> No
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        run_result = await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
-        wait_result = await layer._tool_wait(**{"job_id": "user-job", "timeout": 4.0})
-        input_result = await layer._tool_input(**{"job_id": "user-job", "text": "ls\n", "timeout": 5.0})
-        interrupt_result = await layer._tool_interrupt(**{"job_id": "user-job", "grace_seconds": 1.5})
+        run_result = await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
+        wait_result = await layer._tool_wait(job_id="user-job", timeout=4.0)
+        input_result = await layer._tool_input(job_id="user-job", text="ls\n", timeout=5.0)
+        interrupt_result = await layer._tool_interrupt(job_id="user-job", grace_seconds=1.5)
 
         run_metadata, run_output = _parse_tagged_observation(run_result)
         wait_metadata, wait_output = _parse_tagged_observation(wait_result)
@@ -335,7 +345,7 @@ def test_shell_run_keeps_original_offset_when_tail_lookup_fails_for_truncated_ou
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        run_result = await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
+        run_result = await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
         metadata, output = _parse_tagged_observation(run_result)
         assert metadata == {
             "job_id": "user-job",
@@ -370,7 +380,7 @@ def test_shell_run_formats_large_non_truncated_output_without_tail_lookup() -> N
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "cat large.log"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="cat large.log")  # pyright: ignore[reportArgumentType]
         metadata, output = _parse_tagged_observation(result)
         assert metadata["output_path"] == "/tmp/large.log"
         assert output.startswith("head-y")
@@ -485,7 +495,7 @@ def test_shell_interrupt_succeeds_when_tail_lookup_fails() -> None:
     layer._job_agent_stub_tokens["user-job"] = "actual-long-jwe-token"
 
     async def scenario() -> None:
-        result = await layer._tool_interrupt(**{"job_id": "user-job"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_interrupt(job_id="user-job")  # pyright: ignore[reportArgumentType]
         metadata, output = _parse_tagged_observation(result)
         assert metadata == {
             "job_id": "user-job",
@@ -513,7 +523,7 @@ def test_shell_run_returns_provider_timeout_error_observation_without_unexpected
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
         _assert_error_observation(result, includes="timeout")
 
     asyncio.run(scenario())
@@ -533,7 +543,7 @@ def test_shell_wait_returns_provider_request_error_observation_with_job_id_and_n
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 3}))
 
     async def scenario() -> None:
-        result = await layer._tool_wait(**{"job_id": "user-job", "timeout": 4.0})
+        result = await layer._tool_wait(job_id="user-job", timeout=4.0)
         _assert_error_observation(result, job_id="user-job", includes="request_error")
 
     asyncio.run(scenario())
@@ -553,7 +563,7 @@ def test_shell_input_returns_provider_timeout_error_observation_with_job_id_and_
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 6}))
 
     async def scenario() -> None:
-        result = await layer._tool_input(**{"job_id": "user-job", "text": "ls\n", "timeout": 5.0})
+        result = await layer._tool_input(job_id="user-job", text="ls\n", timeout=5.0)
         _assert_error_observation(result, job_id="user-job", includes="timeout")
 
     asyncio.run(scenario())
@@ -573,7 +583,7 @@ def test_shell_interrupt_returns_provider_request_error_observation_with_job_id_
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 22}))
 
     async def scenario() -> None:
-        result = await layer._tool_interrupt(**{"job_id": "user-job", "grace_seconds": 1.5})
+        result = await layer._tool_interrupt(job_id="user-job", grace_seconds=1.5)
         _assert_error_observation(result, job_id="user-job", includes="request_error")
 
     asyncio.run(scenario())
@@ -592,7 +602,7 @@ def test_shell_run_returns_error_observation_and_logs_unexpected_exception(
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
         _assert_error_observation(result, includes="boom")
 
     asyncio.run(scenario())
@@ -615,7 +625,7 @@ def test_shell_wait_returns_error_observation_and_logs_unexpected_exception(
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 3}))
 
     async def scenario() -> None:
-        result = await layer._tool_wait(**{"job_id": "user-job", "timeout": 4.0})
+        result = await layer._tool_wait(job_id="user-job", timeout=4.0)
         _assert_error_observation(result, job_id="user-job", includes="wait exploded")
 
     asyncio.run(scenario())
@@ -640,7 +650,7 @@ def test_shell_input_returns_error_observation_and_logs_unexpected_exception(
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 6}))
 
     async def scenario() -> None:
-        result = await layer._tool_input(**{"job_id": "user-job", "text": "ls\n", "timeout": 5.0})
+        result = await layer._tool_input(job_id="user-job", text="ls\n", timeout=5.0)
         _assert_error_observation(result, job_id="user-job", includes="stdin exploded")
 
     asyncio.run(scenario())
@@ -665,7 +675,7 @@ def test_shell_interrupt_returns_error_observation_and_logs_unexpected_exception
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 22}))
 
     async def scenario() -> None:
-        result = await layer._tool_interrupt(**{"job_id": "user-job", "grace_seconds": 1.5})
+        result = await layer._tool_interrupt(job_id="user-job", grace_seconds=1.5)
         _assert_error_observation(result, job_id="user-job", includes="interrupt exploded")
 
     asyncio.run(scenario())
@@ -689,7 +699,7 @@ def test_shell_interrupt_logs_unexpected_tail_failure_but_still_succeeds(
     layer.save_state(_runtime_state(job_ids=["user-job"], job_offsets={"user-job": 22}))
 
     async def scenario() -> None:
-        result = await layer._tool_interrupt(**{"job_id": "user-job"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_interrupt(job_id="user-job")  # pyright: ignore[reportArgumentType]
         metadata, output = _parse_tagged_observation(result)
         assert metadata == {
             "job_id": "user-job",
@@ -753,7 +763,7 @@ def test_shell_run_propagates_cancelled_error() -> None:
 
     async def scenario() -> None:
         with pytest.raises(asyncio.CancelledError):
-            await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
+            await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
 
     asyncio.run(scenario())
 
@@ -986,9 +996,9 @@ def test_shell_layer_rejects_untracked_job_ids_without_provider_calls() -> None:
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        wait_result = await layer._tool_wait(**{"job_id": "missing"})  # pyright: ignore[reportArgumentType]
-        input_result = await layer._tool_input(**{"job_id": "missing", "text": "hello"})
-        interrupt_result = await layer._tool_interrupt(**{"job_id": "missing"})  # pyright: ignore[reportArgumentType]
+        wait_result = await layer._tool_wait(job_id="missing")  # pyright: ignore[reportArgumentType]
+        input_result = await layer._tool_input(job_id="missing", text="hello")
+        interrupt_result = await layer._tool_interrupt(job_id="missing")  # pyright: ignore[reportArgumentType]
         _assert_error_observation(wait_result, job_id="missing")
         _assert_error_observation(input_result, job_id="missing")
         _assert_error_observation(interrupt_result, job_id="missing")
@@ -1005,7 +1015,7 @@ def test_shell_layer_hooks_and_tools_fail_clearly_outside_active_resource_contex
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "pwd"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="pwd")  # pyright: ignore[reportArgumentType]
         _assert_error_observation(result, includes="active Runtime lease")
 
     asyncio.run(scenario())
@@ -1078,7 +1088,7 @@ def test_shell_run_issues_one_jwe_and_redaction_does_not_issue_another() -> None
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "env"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="env")  # pyright: ignore[reportArgumentType]
         _, output = _parse_tagged_observation(result)
         assert issued_tokens[0] not in output
         assert "DIFY_AGENT_STUB_AUTH_JWE=***" in output
@@ -1135,15 +1145,15 @@ def test_two_running_jobs_redact_and_clean_up_their_own_jwes_independently() -> 
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        await layer._tool_run(**{"script": "start first"})  # pyright: ignore[reportArgumentType]
-        await layer._tool_run(**{"script": "start second"})  # pyright: ignore[reportArgumentType]
+        await layer._tool_run(script="start first")  # pyright: ignore[reportArgumentType]
+        await layer._tool_run(script="start second")  # pyright: ignore[reportArgumentType]
         assert issued_tokens == tokens
 
-        wait_result = await layer._tool_wait(**{"job_id": "job-1"})  # pyright: ignore[reportArgumentType]
+        wait_result = await layer._tool_wait(job_id="job-1")  # pyright: ignore[reportArgumentType]
         _, wait_output = _parse_tagged_observation(wait_result)
         assert wait_output == "wait=***\n"
 
-        input_result = await layer._tool_input(**{"job_id": "job-2", "text": "finish\n"})
+        input_result = await layer._tool_input(job_id="job-2", text="finish\n")
         _, input_output = _parse_tagged_observation(input_result)
         assert input_output == "input=***\n"
         assert layer._job_agent_stub_tokens == {}
@@ -1176,7 +1186,7 @@ def test_redact_output_applies_server_level_patterns() -> None:
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "cat .env"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="cat .env")  # pyright: ignore[reportArgumentType]
         _, output = _parse_tagged_observation(result)
         assert "sk-proj-abc123xyz" not in output
         assert "api_key=***" in output
@@ -1207,7 +1217,7 @@ def test_redact_output_applies_per_agent_config_patterns() -> None:
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "echo $TOKEN"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="echo $TOKEN")  # pyright: ignore[reportArgumentType]
         _, output = _parse_tagged_observation(result)
         assert "ghp_" not in output
         assert "token: ***" in output
@@ -1238,8 +1248,18 @@ def test_redact_output_skips_short_jwe_values() -> None:
     layer.save_state(_runtime_state())
 
     async def scenario() -> None:
-        result = await layer._tool_run(**{"script": "echo hi"})  # pyright: ignore[reportArgumentType]
+        result = await layer._tool_run(script="echo hi")  # pyright: ignore[reportArgumentType]
         _, output = _parse_tagged_observation(result)
         assert "short" in output
 
     asyncio.run(scenario())
+
+
+def test_enterprise_offline_dependency_prompt_uses_lifespan_settings() -> None:
+    layer, _ = _layer(commands=FakeCommands())
+    layer.deps.services.sandbox_offline_dependencies = True
+    assert shell_layer_module._OFFLINE_DEPENDENCY_PROMPT in layer.build_prefix_prompt()
+    assert shell_layer_module._ONLINE_DEPENDENCY_PROMPT not in layer.build_prefix_prompt()
+    layer.deps.services.sandbox_offline_dependencies = False
+    assert shell_layer_module._ONLINE_DEPENDENCY_PROMPT in layer.build_prefix_prompt()
+    assert shell_layer_module._OFFLINE_DEPENDENCY_PROMPT not in layer.build_prefix_prompt()

@@ -1,5 +1,6 @@
 'use client'
 import { cn } from '@langgenius/dify-ui/cn'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 
 type CreateEntryCardProps = {
   className?: string
@@ -18,6 +19,11 @@ const CreateEntryCard = ({
   stepByStepTourTarget,
   title,
 }: CreateEntryCardProps) => {
+  // [staffos] one guard covers both cards built on this component: 了解更多关于 MCP 服务集成
+  // 的信息 on the MCP page and 了解 Swagger API 作为工具 on the OpenAPI page. With the link
+  // gone the create button takes the whole card rather than leaving its 36px strip empty.
+  const docLinkEnabled = useDocLinkEnabled()
+
   return (
     <div
       data-step-by-step-tour-target={stepByStepTourTarget}
@@ -49,23 +55,25 @@ const CreateEntryCard = ({
           </div>
         </div>
       </button>
-      <a
-        href={linkUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={linkText}
-        className="flex h-8 items-center gap-0.5 border-t border-divider-subtle px-3 py-2 text-components-button-secondary-text outline-hidden hover:bg-components-panel-on-panel-item-bg-hover hover:text-text-accent focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-components-input-border-hover focus-visible:outline-solid"
-      >
-        <div className="min-w-0 flex-1 px-0.5">
-          <div className="truncate system-sm-medium" title={linkText}>
-            {linkText}
+      {docLinkEnabled && (
+        <a
+          href={linkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={linkText}
+          className="flex h-8 items-center gap-0.5 border-t border-divider-subtle px-3 py-2 text-components-button-secondary-text outline-hidden hover:bg-components-panel-on-panel-item-bg-hover hover:text-text-accent focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-components-input-border-hover focus-visible:outline-solid"
+        >
+          <div className="min-w-0 flex-1 px-0.5">
+            <div className="truncate system-sm-medium" title={linkText}>
+              {linkText}
           </div>
-        </div>
-        <span
-          aria-hidden="true"
-          className="i-ri-arrow-right-up-line size-4 shrink-0 rtl:-scale-x-100"
-        />
-      </a>
+          </div>
+          <span
+            aria-hidden="true"
+            className="i-ri-arrow-right-up-line size-4 shrink-0 rtl:-scale-x-100"
+          />
+        </a>
+      )}
     </div>
   )
 }

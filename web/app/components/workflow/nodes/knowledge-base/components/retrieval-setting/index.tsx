@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { TextLink } from '@/app/components/base/text-link'
 import { Field as WorkflowField } from '@/app/components/workflow/nodes/_base/components/layout/field'
 import { useDocLink } from '@/context/i18n'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
 import { useRetrievalSetting } from './hooks'
 import { SearchMethodOption } from './search-method-option'
 
@@ -61,6 +62,8 @@ const RetrievalSetting = ({
 }: RetrievalSettingProps) => {
   const { t } = useTranslation(['datasetSettings', 'workflow'])
   const docLink = useDocLink()
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
   const { options, hybridSearchModeOptions } = useRetrievalSetting(indexMethod)
 
   return (
@@ -69,12 +72,14 @@ const RetrievalSetting = ({
         title: t(($) => $['form.retrievalSetting.title'], { ns: 'datasetSettings' }),
         subTitle: (
           <div className="flex items-center body-xs-regular text-text-tertiary">
-            <TextLink
-              target="_blank"
-              href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
-            >
-              {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
-            </TextLink>
+            {docLinkEnabled && (
+              <TextLink
+                target="_blank"
+                href={docLink('/use-dify/knowledge/create-knowledge/setting-indexing-methods')}
+              >
+                {t(($) => $['form.retrievalSetting.learnMore'], { ns: 'datasetSettings' })}
+              </TextLink>
+            )}
             &nbsp;
             {t(($) => $['nodes.knowledgeBase.aboutRetrieval'], { ns: 'workflow' })}
           </div>

@@ -19,6 +19,7 @@ import { AccessPointCard } from '@/app/components/base/access-point/card'
 import { AccessPointUrl } from '@/app/components/base/access-point/url'
 import AppIcon from '@/app/components/base/app-icon'
 import { toast } from '@/app/notifications'
+import { useCommunityLinkEnabled } from '@/staffos/community-links'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { AccessMode, isAccessMode } from '@/models/access-control'
 import { consoleQuery } from '@/service/console'
@@ -52,6 +53,7 @@ export function EnvironmentWebAppCard({
   canManageAccessPoint,
   highlighted,
 }: EnvironmentWebAppCardProps) {
+  const communityLinkEnabled = useCommunityLinkEnabled()
   const { t } = useTranslation([
     'agentV2',
     'app',
@@ -183,12 +185,14 @@ export function EnvironmentWebAppCard({
         onEnabledChange={siteQuery.isSuccess ? handleEnabledChange : undefined}
         actions={
           <>
-            <CustomizeDialog
-              appId={appId}
-              api_base_url={apiQuery.data?.base_url ?? ''}
-              mode={appInfo?.mode}
-              disabled={!actionsAvailable || !apiQuery.isSuccess || !canManageAccessPoint}
-            />
+            {communityLinkEnabled && (
+              <CustomizeDialog
+                appId={appId}
+                api_base_url={apiQuery.data?.base_url ?? ''}
+                mode={appInfo?.mode}
+                disabled={!actionsAvailable || !apiQuery.isSuccess || !canManageAccessPoint}
+              />
+            )}
             <SettingsDialog
               key={appId}
               isChat={false}

@@ -1,4 +1,7 @@
+import { ADMIN_SETTING_TAB, ADMIN_SETTING_TAB_VALUES } from '@/staffos/admin-settings/tabs'
+
 export const ACCOUNT_SETTING_TAB = {
+  WORKSPACES: 'workspaces',
   MEMBERS: 'members',
   IM_PLATFORM: 'im-platform',
   IP_POLICIES: 'ip-policies',
@@ -9,11 +12,14 @@ export const ACCOUNT_SETTING_TAB = {
   WORKFLOW_LOG_ARCHIVES: 'workflow-log-archives',
   CUSTOM: 'custom',
   PREFERENCES: 'preferences',
+  // [staffos] The "System administration" group.
+  ...ADMIN_SETTING_TAB,
 } as const
 
 export type AccountSettingTab = (typeof ACCOUNT_SETTING_TAB)[keyof typeof ACCOUNT_SETTING_TAB]
 
 export const ACCOUNT_SETTING_TAB_VALUES = [
+  ACCOUNT_SETTING_TAB.WORKSPACES,
   ACCOUNT_SETTING_TAB.MEMBERS,
   ACCOUNT_SETTING_TAB.IM_PLATFORM,
   ACCOUNT_SETTING_TAB.IP_POLICIES,
@@ -24,4 +30,5 @@ export const ACCOUNT_SETTING_TAB_VALUES = [
   ACCOUNT_SETTING_TAB.WORKFLOW_LOG_ARCHIVES,
   ACCOUNT_SETTING_TAB.CUSTOM,
   ACCOUNT_SETTING_TAB.PREFERENCES,
+  ...ADMIN_SETTING_TAB_VALUES,
 ] as const

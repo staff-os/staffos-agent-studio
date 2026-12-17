@@ -20,6 +20,7 @@ from libs.login import current_account_with_tenant
 from models import App, AppMode
 from models.agent import AgentScope
 from models.enums import AppStatus
+from staffos import hooks  # [staffos] data scoping hook seam
 
 __all__ = [
     "get_app_model",
@@ -110,6 +111,13 @@ def get_app_model[**P, R](
                 app_model = _load_app_model_from_scoped_session(app_id)
             else:
                 app_model = _load_app_model(session, app_id)
+
+            # [staffos] Data scoping: an app the caller does not own reads as a miss, so the
+            # not-found below is the single answer for "absent" and "not yours" alike. Placed
+            # in the decorator rather than in the two loaders above so one guard covers every
+            # /apps/<app_id>/** route. Trial and recommended apps are loaded by
+            # `get_app_model_with_trial` instead and are deliberately left unscoped.
+            app_model = hooks.apply("app.visible", app_model)
 
             if not app_model:
                 raise AppNotFoundError()

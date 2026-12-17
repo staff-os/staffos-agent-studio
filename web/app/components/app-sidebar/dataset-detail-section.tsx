@@ -11,6 +11,7 @@ import { selectEvaluationEntryVisible } from '@/app/components/evaluation/entry'
 import DatasetDetailContext from '@/context/dataset-detail'
 import { workspacePermissionKeysAtom } from '@/context/permission-state'
 import { ContextSelectorProvider } from '@/context/selector-provider'
+import { usePortalAccessEnabled } from '@/staffos/portal-access/api'
 import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { usePathname } from '@/next/navigation'
@@ -39,6 +40,7 @@ const DatasetDetailSection = ({ expand = true }: DatasetDetailSectionProps) => {
   })
   const workspacePermissionKeys = useAtomValue(workspacePermissionKeysAtom)
   const isRbacEnabled = systemFeatures.rbac_enabled
+  const portalAccessEnabled = usePortalAccessEnabled()
   const { data: datasetRes, refetch: mutateDatasetRes } = useQuery(
     consoleQuery.datasets.byDatasetId.get.queryOptions({
       input: datasetId ? { params: { dataset_id: datasetId } } : skipToken,
@@ -101,7 +103,7 @@ const DatasetDetailSection = ({ expand = true }: DatasetDetailSectionProps) => {
         selectedIcon: 'i-ri-equalizer-2-fill',
         disabled: false,
       },
-      ...(datasetACLCapabilities.canAccessConfig
+      ...(datasetACLCapabilities.canAccessConfig && !portalAccessEnabled
         ? [
             {
               name: t(($) => $['settings.resourceAccess'], { ns: 'navigation' }),
@@ -147,6 +149,7 @@ const DatasetDetailSection = ({ expand = true }: DatasetDetailSectionProps) => {
     isButtonDisabledWithPipeline,
     datasetRes?.provider,
     datasetACLCapabilities,
+    portalAccessEnabled,
     isEvaluationVisible,
   ])
 

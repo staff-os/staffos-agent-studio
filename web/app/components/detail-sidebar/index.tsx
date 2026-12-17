@@ -11,6 +11,9 @@ import AccountSection from '@/app/components/main-nav/components/account-section
 import ContactSupport from '@/app/components/main-nav/components/contact-support'
 import { EnvironmentBadge } from '@/app/components/main-nav/components/environment-badge'
 import HelpMenu from '@/app/components/main-nav/components/help-menu'
+import { useDocLinkEnabled } from '@/staffos/doc-links'
+import { hostOwnedProps } from '@/staffos/embedded'
+import { userProfileQueryOptions } from '@/features/account-profile/client'
 import { usePathname } from '@/next/navigation'
 import { DETAIL_SIDEBAR_TOGGLE_HOTKEY } from './hotkeys'
 import { detailSidebarModeAtom, setDetailSidebarModeAtom } from './state'
@@ -33,6 +36,10 @@ const secondarySidebarHelpTriggerIcon = (
 )
 
 function SecondarySidebarHelpMenu({ triggerClassName }: { triggerClassName?: string }) {
+  // [staffos] hidden with the documentation entry points
+  const docLinkEnabled = useDocLinkEnabled()
+  if (!docLinkEnabled) return null
+
   return (
     <HelpMenu
       triggerIcon={secondarySidebarHelpTriggerIcon}
@@ -146,8 +153,17 @@ export function DetailSidebarFrame({
           })}
           {visibleExpanded && <EnvironmentBadge />}
         </div>
+        {/* [staffos] injection point -- see docs/staffos/injection-points.md
+            The account entry, which a page that frames this console already offers in its own
+            header -- so inside a frame the user is looking at their second one, in the corner
+            furthest from it. The marker goes on the bar rather than on the entry: the help menu
+            beside it is already gone with the documentation entry points, and hiding the entry
+            alone would leave the bar's padding behind as an empty strip. Absent, and nothing is
+            ever hidden, unless the deployment opts in. */}
+        <ContactSupport placement="sidebar" compact={!visibleExpanded} />
         <ContactSupport placement="sidebar" compact={!visibleExpanded} showDivider />
         <div
+          {...hostOwnedProps()}
           className={cn(
             'flex w-full shrink-0 flex-col items-center gap-0.5 rounded-lg px-2 pt-1 pb-3',
             'data-visible-expanded:flex-row data-visible-expanded:justify-between data-visible-expanded:gap-0 data-visible-expanded:p-3',

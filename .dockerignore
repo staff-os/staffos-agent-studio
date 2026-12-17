@@ -10,6 +10,19 @@
 **/.ruff_cache
 .git
 .github
+# [staffos] Local env files never belong in a build context. `next build` loads
+# web/.env into process.env and bakes every NEXT_PUBLIC_* it finds there into the
+# bundle -- an empty value counts, and lands as "" that no runtime env can override.
+# web/Dockerfile and api/Dockerfile have sibling ignore files that already cover
+# this; the .cn variants and the agent images fall back to this one.
+**/.env
+**/.env.*
+!**/.env.example
 *.md
 !web/README.md
 !api/README.md
+**/.venv
+.claude
+# [staffos] Runtime bind-mount data (db, storage, plugin daemon); it must never reach a
+# build context, and its Linux-created symlinks are unreadable from the Windows host.
+docker/volumes

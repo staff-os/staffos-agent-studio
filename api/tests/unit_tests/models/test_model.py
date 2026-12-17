@@ -1208,6 +1208,28 @@ class TestAppModelsCases:
             # Assert
             assert result is True
 
+        def test_message_retriever_resources_when_metadata_lacks_key(self):
+            """[staffos] agent 任务被中断时只落了 usage，这里必须仍然给出列表而不是 None。"""
+            # Arrange
+            message = Message(
+                app_id=str(uuid4()),
+                conversation_id=str(uuid4()),
+                query="Test query",
+                message={"role": "user", "content": "Test"},
+                answer="",
+                message_unit_price=Decimal("0.0001"),
+                answer_unit_price=Decimal("0.0002"),
+                currency="USD",
+                from_source=ConversationFromSource.API,
+                message_metadata=json.dumps({"usage": {"total_tokens": 1262045}}),
+            )
+
+            # Act
+            result = message.retriever_resources
+
+            # Assert
+            assert result == []
+
         def test_message_metadata_dict_property(self) -> None:
             """Test message_metadata_dict property."""
             # Arrange

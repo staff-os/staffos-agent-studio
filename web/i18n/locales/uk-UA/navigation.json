@@ -50,5 +50,13 @@
   "settings.trigger": "Trigger",
   "settings.workspace": "WORKSPACE",
   "toolsPage.description": "Усі інструменти, доступні у вашому workspace — вбудовані інструменти та інтеграція-и, встановлені з Marketplace.",
-  "toolsPage.toolPlugin": "Tool Plugin"
+  "toolsPage.toolPlugin": "Tool Plugin",
+  "workspaces.create": "Створити простір",
+  "workspaces.current": "Поточний простір",
+  "workspaces.deleteConfirm": "Видалити цей порожній простір? Усі зв’язки з учасниками буде видалено, а простір вимкнено. Спочатку видаліть застосунки, набори даних, агентів і навички.",
+  "workspaces.name": "Назва простору",
+  "workspaces.scopeAll": "Усі простори",
+  "workspaces.scopeMine": "Мої простори",
+  "workspaces.switch": "Перемкнути",
+  "workspaces.title": "Робочі простори"
 }

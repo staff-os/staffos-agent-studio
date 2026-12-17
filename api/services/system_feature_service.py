@@ -203,6 +203,53 @@ class SystemFeatureService:
         system_features.enable_learn_app = dify_config.ENABLE_LEARN_APP
         system_features.webapp_auth.allow_public_access = dify_config.WEBAPP_PUBLIC_ACCESS_ENABLED
         system_features.enable_step_by_step_tour = dify_config.ENABLE_STEP_BY_STEP_TOUR
+        # [staffos] injection point -- see docs/staffos/injection-points.md
+        cls._fulfill_staffos_branding_from_env(system_features)
+        cls._fulfill_staffos_portal_access_from_env(system_features)
+
+    # [staffos] injection point -- see docs/staffos/injection-points.md
+    @classmethod
+    def _fulfill_staffos_branding_from_env(cls, system_features: feature_entities.SystemFeatureModel) -> None:
+        """Fill the branding payload from the environment for non-ENTERPRISE deployments.
+
+        Upstream only populates SystemFeatures.branding for the ENTERPRISE edition via the
+        closed-source enterprise service. The frontend already renders this payload everywhere,
+        so filling it here rebrands the whole console and webapp without touching any frontend
+        code.
+
+        This runs before the caller's ENTERPRISE branch, so on a real enterprise deployment
+        _fulfill_params_from_enterprise overwrites these values afterwards and wins.
+        """
+        if not dify_config.STAFFOS_BRANDING_ENABLED:
+            return
+
+        system_features.branding.enabled = True
+        system_features.branding.application_title = dify_config.STAFFOS_BRANDING_APPLICATION_TITLE
+        system_features.branding.workspace_logo = dify_config.STAFFOS_BRANDING_WORKSPACE_LOGO
+        system_features.branding.login_page_logo = dify_config.STAFFOS_BRANDING_LOGIN_PAGE_LOGO
+        system_features.branding.favicon = dify_config.STAFFOS_BRANDING_FAVICON
+
+    # [staffos] injection point -- see docs/staffos/injection-points.md
+    @classmethod
+    def _fulfill_staffos_portal_access_from_env(cls, system_features: feature_entities.SystemFeatureModel) -> None:
+        """Make portal-access sign-in the only way in, through upstream's own sign-in flags.
+
+        The sign-in page renders a single SSO button off the first two fields, and its OAuth2
+        branch calls exactly the endpoints controllers/staffos_sso implements, so no frontend
+        component changes. The other methods are switched off here rather than left to separate
+        variables: with portal-access on, every console request needs a live portal session
+        (staffos.portal_access.guard), so an account signed in any other way is signed out again on
+        its first request -- offering those methods would only show a form that cannot work.
+        """
+        if not dify_config.STAFFOS_PLATFORM_ENABLED:
+            return
+
+        system_features.sso_enforced_for_signin = True
+        system_features.sso_enforced_for_signin_protocol = feature_entities.SSOProtocol.OAUTH2
+        system_features.enable_email_password_login = False
+        system_features.enable_email_code_login = False
+        system_features.enable_social_oauth_login = False
+        system_features.is_allow_register = False
 
     @classmethod
     def _fulfill_params_from_enterprise(cls, features: feature_entities.SystemFeatureModel) -> None:

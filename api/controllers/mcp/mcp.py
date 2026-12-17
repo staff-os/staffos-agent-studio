@@ -151,7 +151,7 @@ class MCPAppApi(Resource):
             # A plain session rather than sessions.begin(): app generation may commit this
             # session itself (e.g. when it creates a conversation) and keep using it, which a
             # begin() context manager rejects as operating on a closed transaction.
-            with sessions() as session:
+            with sessions(expire_on_commit=False) as session:
                 mcp_server, app = self._get_mcp_server_and_app(server_code, session)
                 self._validate_server_status(mcp_server)
                 if (mcp_server.id, app.id, app.tenant_id) != identity:

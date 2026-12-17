@@ -5,7 +5,7 @@ from hashlib import sha256
 from unittest.mock import Mock, create_autospec
 
 import pytest
-from sqlalchemy import Engine, event, select
+from sqlalchemy import Engine, event, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from machinery.context import RequestContext
@@ -23,6 +23,7 @@ from services.enterprise.base import EnterpriseRequest
 from services.errors.base import NoPermissionError, PersistenceCommitOutcomeUnknownError
 from services.errors.workspace import (
     WorkspaceAlreadyHasOwnerError,
+    WorkspaceManagementDeniedError,
     WorkspaceNotFoundError,
     WorkspaceNotLinkedError,
     WorkspaceOwnerNotFoundError,
@@ -938,10 +939,19 @@ class TestWorkspaceRepositoryCases:
         with sqlite_session_factory.begin() as session:
             session.add(make_upload_file(file_id="logo", tenant_id="w1"))
 
+        with sqlite_session_factory.begin() as session:
+            session.execute(
+                update(TenantAccountJoin)
+                .where(
+                    TenantAccountJoin.tenant_id == "w1",
+                    TenantAccountJoin.account_id == "a1",
+                )
+                .values(role=TenantAccountRole.OWNER)
+            )
         assert seeded.rename(workspace_id="w1", account_id="a1", name="New").name == "New"
         config = WorkspaceCustomConfig(False, "logo")
         seeded.update_custom_config(workspace_id="w1", account_id="a1", changes=config)
-        with pytest.raises(WorkspaceNotFoundError):
+        with pytest.raises(WorkspaceManagementDeniedError):
             seeded.rename(workspace_id="w1", account_id="other", name="Unauthorized")
         with sqlite_session_factory() as session:
             tenant = session.get(Tenant, "w1")
@@ -953,6 +963,16 @@ class TestWorkspaceRepositoryCases:
     def test_write_rolls_back_on_commit_failure(
         seeded: WorkspaceRepository, sqlite_session_factory: sessionmaker[Session]
     ) -> None:
+        with sqlite_session_factory.begin() as session:
+            session.execute(
+                update(TenantAccountJoin)
+                .where(
+                    TenantAccountJoin.tenant_id == "w1",
+                    TenantAccountJoin.account_id == "a1",
+                )
+                .values(role=TenantAccountRole.OWNER)
+            )
+
         def fail_flush(_session: Session, _flush_context: object, _instances: object) -> None:
             raise RuntimeError("write failed")
 
@@ -970,6 +990,15 @@ class TestWorkspaceRepositoryCases:
     def test_sessions_are_closed_before_feature_and_plan_io(
         seeded: WorkspaceRepository, sqlite_session_factory: sessionmaker[Session], sqlite_engine: Engine
     ) -> None:
+        with sqlite_session_factory.begin() as session:
+            session.execute(
+                update(TenantAccountJoin)
+                .where(
+                    TenantAccountJoin.tenant_id == "w1",
+                    TenantAccountJoin.account_id == "a1",
+                )
+                .values(role=TenantAccountRole.OWNER)
+            )
         checked_out = set()
 
         def checkout(connection: object, _record: object, _proxy: object) -> None:

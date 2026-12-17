@@ -6,6 +6,8 @@ import AppUnavailable from '@/app/components/base/app-unavailable'
 import { LoadingPlaceholder } from '@/app/components/base/loading-placeholder'
 import { reportRequestError } from '@/app/query-error-toast'
 import { useWebAppStore } from '@/context/web-app-context'
+import { useWebAppPortalGate } from '@/staffos/portal-access/webapp-portal-gate' // [staffos]
+import { WebAppPortalSigninNotice } from '@/staffos/portal-access/webapp-signin-notice' // [staffos]
 import { systemFeaturesQueryOptions } from '@/features/system-features/client'
 import { AccessMode } from '@/models/access-control'
 import { useRouter, useSearchParams } from '@/next/navigation'
@@ -25,6 +27,7 @@ const getServerOrigin = () => undefined
 function WebSSOForm() {
   const { t } = useTranslation(['login', 'share'])
   const { data: systemFeatures } = useSuspenseQuery(systemFeaturesQueryOptions())
+  const portalGate = useWebAppPortalGate(systemFeatures) // [staffos]
   const webAppAccessMode = useWebAppStore((s) => s.webAppAccessMode)
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -59,6 +62,15 @@ function WebSSOForm() {
   if (!loginRedirect) return <LoadingPlaceholder />
 
   if (!systemFeatures.webapp_auth.enabled) {
+    // [staffos] Under portal-access this is where an App wanting a portal session sends people.
+    if (portalGate === undefined) {
+      return (
+        <div className="flex h-full items-center justify-center">
+          <LoadingPlaceholder />
+        </div>
+      )
+    }
+    if (portalGate) return <WebAppPortalSigninNotice loginRedirect={loginRedirect} />
     return (
       <div className="flex h-full items-center justify-center">
         <p className="system-xs-regular text-text-tertiary">
